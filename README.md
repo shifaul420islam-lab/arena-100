@@ -18,6 +18,18 @@ secret `ONEINCH_API_KEY` before any live quote test. Never commit the key.
 The free tier and chain coverage are provider limits, not a claim that
 DexScreener's full all-chain universe is executable.
 
+To enable the live quote smoke test:
+
+1. Create a free 1inch developer account and application, then copy its API key.
+2. In this GitHub repository open **Settings → Secrets and variables → Actions → New repository secret**.
+3. Add the secret name `ONEINCH_API_KEY` and paste the key as its value. Never put the key in source code or chat.
+4. Open **Actions → ARENA 100 - 1inch quote smoke test → Run workflow**.
+5. Enter a supported chain, a token contract address and symbol, that chain's USDC contract address, and a market label.
+
+The workflow requests two read-only quotes and reports bid, ask, and spread. It does
+not place a trade. A successful smoke test is a prerequisite only; the full R1g
+market universe, candle freshness, and one-hour runner still need integration.
+
 ### Executable quote safety
 
 Market snapshots now fail closed when spread is missing. The quote-validation
