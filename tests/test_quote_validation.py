@@ -1,6 +1,6 @@
 import unittest
 
-from arena100.quote_validation import ExecutableQuote
+from arena100.quote_validation import ExecutableQuote, require_market_quote
 
 
 class ExecutableQuoteTests(unittest.TestCase):
@@ -49,6 +49,36 @@ class ExecutableQuoteTests(unittest.TestCase):
         quote = self.quote()
         with self.assertRaises(ValueError):
             quote.require_fresh(1_699_999_999)
+
+    def test_provider_must_match_exact_market_and_order_size(self):
+        class Provider:
+            def fetch_executable_quote(self, *args):
+                return ExecutableQuoteTests().quote()
+        with self.assertRaises(ValueError):
+            require_market_quote(
+                Provider(), "ethereum:other-pool", "TOKEN", "USDC",
+                100.0, 1_700_000_010,
+            )
+
+    def test_provider_quote_must_match_requested_notional(self):
+        class Provider:
+            def fetch_executable_quote(self, *args):
+                return ExecutableQuoteTests().quote(notional_usd=50.0)
+        with self.assertRaises(ValueError):
+            require_market_quote(
+                Provider(), "ethereum:pool-1", "TOKEN", "USDC",
+                100.0, 1_700_000_010,
+            )
+
+    def test_provider_quote_must_be_fresh(self):
+        class Provider:
+            def fetch_executable_quote(self, *args):
+                return ExecutableQuoteTests().quote()
+        with self.assertRaises(ValueError):
+            require_market_quote(
+                Provider(), "ethereum:pool-1", "TOKEN", "USDC",
+                100.0, 1_700_000_040,
+            )
 
 
 if __name__ == "__main__":
