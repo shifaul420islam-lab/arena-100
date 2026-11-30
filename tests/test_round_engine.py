@@ -23,8 +23,8 @@ class RoundEngineTests(unittest.TestCase):
 
     def test_returns_one_fresh_bankroll_per_bot(self):
         ticks = [
-            MarketTick("eth:pool-a", 1_700_000_000, snapshot()),
-            MarketTick("eth:pool-a", 1_700_000_060, snapshot(101)),
+            MarketTick("eth:pool-a", 1_700_000_000, snapshot(), 100.0, 100.0),
+            MarketTick("eth:pool-a", 1_700_000_060, snapshot(101), 101.0, 101.0),
         ]
         results = simulate_r1g(ticks)
         self.assertEqual(len(results), 100)
@@ -35,8 +35,8 @@ class RoundEngineTests(unittest.TestCase):
 
     def test_paper_fills_charge_both_side_fees(self):
         ticks = [
-            MarketTick("eth:pool-a", 1_700_000_000, snapshot()),
-            MarketTick("eth:pool-a", 1_700_000_060, snapshot()),
+            MarketTick("eth:pool-a", 1_700_000_000, snapshot(), 100.0, 100.0),
+            MarketTick("eth:pool-a", 1_700_000_060, snapshot(), 100.0, 100.0),
         ]
         buy_signal = Signal("BOT-001", "BUY", "test", 1.0, 2.0, 0.2, 8.0, 30)
         with patch("arena100.round_engine.evaluate_entry", return_value=buy_signal), \
@@ -50,14 +50,36 @@ class RoundEngineTests(unittest.TestCase):
 
     def test_rejects_observations_outside_one_hour(self):
         ticks = [
-            MarketTick("eth:pool-a", 1_700_000_000, snapshot()),
-            MarketTick("eth:pool-a", 1_700_003_601, snapshot()),
+            MarketTick("eth:pool-a", 1_700_000_000, snapshot(), 100.0, 100.0),
+            MarketTick("eth:pool-a", 1_700_003_601, snapshot(), 100.0, 100.0),
         ]
         with self.assertRaises(ValueError):
             simulate_r1g(ticks)
 
+    def test_buy_uses_ask_and_sell_uses_bid(self):
+        ticks = [
+            MarketTick("eth:pool-a", 1_700_000_000, snapshot(), 99.0, 101.0),
+            MarketTick("eth:pool-a", 1_700_000_060, snapshot(), 99.0, 101.0),
+        ]
+        buy_signal = Signal("BOT-001", "BUY", "test", 1.0, 2.0, 0.2, 8.0, 30)
+        with patch("arena100.round_engine.evaluate_entry", return_value=buy_signal), \\
+             patch("arena100.round_engine.should_exit", return_value=(False, "HOLD")):
+            first = simulate_r1g(ticks)[0]
+        self.assertEqual([trade.side for trade in first.trades], ["BUY", "SELL"])
+        self.assertEqual(first.trades[0].price, 101.0)
+        self.assertEqual(first.trades[1].price, 99.0)
+        expected_quantity = 80.0 / 101.0
+        expected_equity = 1000.0 - 80.0 - 0.4 + expected_quantity * 99.0 * 0.995
+        self.assertAlmostEqual(first.ending_equity, expected_equity, places=6)
+
+    def test_rejects_invalid_bid_ask(self):
+        with self.assertRaises(ValueError):
+            MarketTick("eth:pool-a", 1_700_000_000, snapshot(), 101.0, 100.0)
+        with self.assertRaises(ValueError):
+            MarketTick("eth:pool-a", 1_700_000_000, snapshot(), 0.0, 100.0)
+
     def test_rejects_duplicate_market_timestamps(self):
-        tick = MarketTick("eth:pool-a", 1_700_000_000, snapshot())
+        tick = MarketTick("eth:pool-a", 1_700_000_000, snapshot(), 100.0, 100.0)
         with self.assertRaises(ValueError):
             simulate_r1g([tick, tick])
 
