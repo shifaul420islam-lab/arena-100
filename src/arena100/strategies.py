@@ -62,7 +62,7 @@ class MarketSnapshot:
             raise ValueError("volume and ATR cannot be negative")
         if self.spread_pct is None:
             raise ValueError("A verified observed spread is required")
-        if not isinstance(self.spread_pct, (int, float)) or !math.isfinite(self.spread_pct) or self.spread_pct < 0:
+        if not isinstance(self.spread_pct, (int, float)) or not math.isfinite(self.spread_pct) or self.spread_pct < 0:
             raise ValueError("Spread must be finite and non-negative")
 
 @dataclass(frozen=True)
