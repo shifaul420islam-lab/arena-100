@@ -18,6 +18,9 @@ class BinanceSnapshotResult:
     candles_1h: int
     candles_4h: int
     requested_notional_usd: float
+    bid_price: float
+    ask_price: float
+    quote_received_at_seconds: int
 
 
 @dataclass(frozen=True)
@@ -123,4 +126,7 @@ def build_binance_snapshot(
         candles_1h=len(rows_1h),
         candles_4h=len(rows_4h),
         requested_notional_usd=requested_notional_usd,
+        bid_price=ticker.bid_price,
+        ask_price=ticker.ask_price,
+        quote_received_at_seconds=ticker.received_at_seconds,
     )
