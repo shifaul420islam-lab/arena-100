@@ -43,6 +43,13 @@ class StrategyCatalogTests(unittest.TestCase):
             self.assertGreater(signal.stop_distance_pct, 0)
             self.assertGreater(signal.target_distance_pct, signal.stop_distance_pct)
 
+    def test_missing_spread_is_rejected(self):
+        values = dict(self.market.__dict__)
+        values["spread_pct"] = None
+        market = MarketSnapshot(**values)
+        with self.assertRaises(ValueError):
+            evaluate_entry("BOT-001", market)
+
     def test_spread_filter_blocks_entry(self):
         m = MarketSnapshot(**{**self.market.__dict__, "spread_pct": 99})
         self.assertEqual(evaluate_entry("BOT-001", m).action, "HOLD")
