@@ -1,9 +1,10 @@
 import json
 import unittest
+from types import SimpleNamespace
 from urllib.parse import urlparse, parse_qs
 
 from arena100.oneinch_quotes import (
-    OneInchQuoteError, OneInchQuoteProvider, oneinch_chain_id,
+    OneInchQuoteError, OneInchQuoteProvider, oneinch_chain_id, quote_pair,
 )
 
 
@@ -93,6 +94,18 @@ class OneInchQuoteTests(unittest.TestCase):
     def test_missing_api_key_is_rejected(self):
         with self.assertRaises(ValueError):
             OneInchQuoteProvider(api_key="", opener=lambda *a, **k: None)
+
+    def test_dex_pair_is_converted_to_exact_market_quote(self):
+        captured = []
+        provider = self.provider([ask_payload(), bid_payload()], captured)
+        pair = SimpleNamespace(
+            chain_id="ethereum", pair_address="pool-1",
+            base_address=BASE, quote_address=USDC,
+            base_symbol="TOKEN", quote_symbol="USDC",
+        )
+        quote = quote_pair(provider, pair, 100.0, 1_700_000_010)
+        self.assertEqual(quote.market_id, "ethereum:pool-1")
+        self.assertAlmostEqual(quote.spread_pct, (1.0 - 0.999) / 0.9995 * 100)
 
 
 if __name__ == "__main__":
