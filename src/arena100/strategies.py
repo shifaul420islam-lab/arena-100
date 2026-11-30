@@ -4,6 +4,7 @@ Signals are advisory outputs from supplied market features. This module does not
 fetch prices, execute orders, or claim any measured strategy performance.
 """
 from dataclasses import dataclass, asdict
+import math
 from typing import Mapping, Any
 
 FAMILIES = (
@@ -61,7 +62,7 @@ class MarketSnapshot:
             raise ValueError("volume and ATR cannot be negative")
         if self.spread_pct is None:
             raise ValueError("A verified observed spread is required")
-        if not isinstance(self.spread_pct, (int, float)) or not __import__("math").isfinite(self.spread_pct) or self.spread_pct < 0:
+        if not isinstance(self.spread_pct, (int, float)) or !math.isfinite(self.spread_pct) or self.spread_pct < 0:
             raise ValueError("Spread must be finite and non-negative")
 
 @dataclass(frozen=True)
