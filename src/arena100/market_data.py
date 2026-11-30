@@ -195,12 +195,17 @@ def normalize_pair(pair: dict[str, Any], observed_at: str,
 class MarketDiscovery:
     def __init__(self, client: DexScreenerClient | None = None,
                  filters: PairFilters | None = None,
-                 queries: tuple[str, ...] = DISCOVERY_QUERIES):
+                 queries: tuple[str, ...] = DISCOVERY_QUERIES,
+                 max_token_expansions: int = 30):
         self.client = client or DexScreenerClient()
         self.filters = filters or PairFilters()
         self.queries = queries
+        if max_token_expansions < 0:
+            raise ValueError("max_token_expansions cannot be negative")
+        self.max_token_expansions = max_token_expansions
 
     def collect(self) -> DiscoveryResult:
+        request_count_before = self.client.request_count
         now = datetime.now(timezone.utc)
         observed_at = now.isoformat()
         now_ms = int(now.timestamp() * 1000)
@@ -220,7 +225,7 @@ class MarketDiscovery:
                     raw[key] = (pair, f"search:{query}")
         # Expand profile/boost tokens into their pools. API calls remain bounded
         # by endpoint pacing; each token gets one token-pairs request per cycle.
-        for (chain, address), source in discovered_tokens.items():
+        for (chain, address), source in list(discovered_tokens.items())[:self.max_token_expansions]:
             for pair in self.client.token_pairs(chain, address):
                 if isinstance(pair, dict) and pair.get("pairAddress"):
                     key = (str(pair.get("chainId", chain)), str(pair["pairAddress"]))
@@ -239,7 +244,7 @@ class MarketDiscovery:
         eligible.sort(key=lambda p: (p.chain_id, p.pair_address))
         chains = sorted({p.chain_id for p in eligible})
         return DiscoveryResult(observed_at, len(raw), len(eligible), chains,
-                               eligible, rejected, self.client.request_count)
+                               eligible, rejected, self.client.request_count - request_count_before)
 
 def append_observation_file(path: str | Path, result: DiscoveryResult) -> None:
     target = Path(path)
