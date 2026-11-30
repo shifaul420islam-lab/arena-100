@@ -205,8 +205,15 @@ def quote_pair(
     notional_usd: float,
     now_seconds: int,
 ) -> ExecutableQuote:
-    """Convert a normalized DexScreener pair into a validated 1inch quote."""
-    market_id = f"{pair.chain_id}:{pair.pair_address}"
+    """Quote the token pair through 1inch's aggregate route, not a specific pool.
+
+    1inch does not prove that the named DexScreener pool supplied the quote.
+    Keep the pool as discovery metadata and identify the quote by chain/tokens.
+    """
+    market_id = (
+        f"1inch-route:{pair.chain_id}:"
+        f"{pair.base_address.lower()}:{pair.quote_address.lower()}"
+    )
     return require_market_quote(
         provider=provider,
         market_id=market_id,
