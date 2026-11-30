@@ -27,9 +27,11 @@ fresh; stale, future-dated, inverted, mismatched, or incorrectly sized quotes
 are rejected. A pool fee, reserve balance, or last traded price is not a
 substitute for an executable quote.
 
-This is a validation interface, not yet a live quote-provider integration.
-Until a supported provider is implemented and verified, R1g remains blocked;
-no zero-spread assumption or synthetic tournament result is permitted.
+The 1inch adapter is implemented and unit-tested with mocked API responses,
+but it has not yet been verified against a live account/API key. R1g remains
+blocked until a real quote smoke test succeeds and the full market/candle
+pipeline is connected. No zero-spread assumption or synthetic tournament
+result is permitted.
 
 ## Stage 1 — Tournament foundation
 Tournament rules, round accounting, qualification, bracket seeding, scoring,
