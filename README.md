@@ -58,6 +58,23 @@ PYTHONPATH=src python -m arena100.market_data --interval 20
 
 Output defaults to `data/market/observations.jsonl`. No API key is required.
 
+## Stage 4 — Real OHLCV and indicator foundation
+Added a public GeckoTerminal OHLCV client and indicator calculations for
+completed 15m, 1h, and 4h candles. The provider validates candle structure,
+sorts timestamps, excludes a forming candle, and explicitly rejects unknown
+DexScreener-to-GeckoTerminal chain mappings instead of guessing. Indicators
+include EMA 9/21/200, RSI 14, MACD histogram, ATR 14, ADX 14, relative volume,
+VWAP gap, Bollinger %B, range position, breakout distance, and multi-timeframe
+momentum.
+
+GeckoTerminal's public API documentation describes an approximately 10
+requests/minute limit and one-minute caching. This means a full multi-chain
+100-bot tournament cannot honestly claim fresh OHLCV for every pool every 20
+seconds. The candle client is a data foundation only: no R1g runner, execution
+ledger, or tournament results are enabled yet. The strategy snapshot requires
+an observed spread input; it fails closed when that input is absent or invalid.
+API documentation: https://api.geckoterminal.com/docs/index.html
+
 ## Tournament rules
 - 100 bot slots; official rounds R1g, R2a, R3a, R4a, R5a, R6a, R7b.
 - Only R1g supplies seeding; 73 accepted qualifiers, seeds 1–64 enter knockout.
