@@ -137,7 +137,7 @@ class GeckoTerminalClient:
             # into a completed-candle strategy evaluation.
             seconds = {"minute": 60 * aggregate, "hour": 3600 * aggregate,
                        "day": 86400}[timeframe]
-            if now_seconds is not None and candle.timestamp + seconds > now_seconds:
+            if candle.timestamp + seconds > (now_seconds if now_seconds is not None else int(time.time())):
                 continue
             candles.append(candle)
         candles.sort(key=lambda item: item.timestamp)
