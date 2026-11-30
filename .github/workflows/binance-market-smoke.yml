@@ -1,0 +1,40 @@
+name: ARENA 100 - Binance public market-data smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: Binance Spot symbol (example BTCUSDT)
+        required: true
+        default: BTCUSDT
+        type: string
+      interval:
+        description: Candle interval
+        required: true
+        default: 15m
+        type: choice
+        options:
+          - 1m
+          - 5m
+          - 15m
+          - 1h
+          - 4h
+          - 1d
+
+permissions:
+  contents: read
+
+jobs:
+  public-market-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify public Binance Spot data (read-only)
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m arena100.binance_market_data --symbol "${{ inputs.symbol }}" --interval "${{ inputs.interval }}"
