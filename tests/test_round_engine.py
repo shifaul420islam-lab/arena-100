@@ -85,10 +85,7 @@ class RoundEngineTests(unittest.TestCase):
             98.9, 99.0,
         )
         buy_signal = Signal("BOT-001", "BUY", "test", 1.0, 2.0, 0.2, 8.0, 30)
-        with patch("arena100.round_engine.evaluate_entry", return_value=buy_signal), \\
-             patch("arena100.round_engine.should_exit", wraps=__import__(
-                 "arena100.strategies", fromlist=["should_exit"]
-             ).should_exit):
+        with patch("arena100.round_engine.evaluate_entry", return_value=buy_signal):
             result = simulate_r1g([buy_tick, loss_tick])[0]
         self.assertEqual([trade.side for trade in result.trades], ["BUY", "SELL"])
         self.assertEqual(result.trades[-1].timestamp_seconds, loss_tick.timestamp_seconds)
