@@ -32,9 +32,9 @@ jobs:
           import time
           from dataclasses import asdict
           from arena100.binance_market_data import BinanceSpotClient
-          from arena100.binance_snapshot import build_binance_snapshot
+          from arena100.binance_paper_feed import build_binance_market_tick
 
-          result = build_binance_snapshot(
+          tick = build_binance_market_tick(
               BinanceSpotClient(),
               os.environ["SYMBOL"],
               int(time.time()),
@@ -42,13 +42,14 @@ jobs:
           )
           print(json.dumps({
               "status": "PASS",
-              "symbol": result.symbol,
-              "observed_at_seconds": result.observed_at_seconds,
-              "candles_15m": result.candles_15m,
-              "candles_1h": result.candles_1h,
-              "candles_4h": result.candles_4h,
-              "snapshot": asdict(result.snapshot),
+              "market_id": tick.market_id,
+              "quote_timestamp_seconds": tick.timestamp_seconds,
+              "bid_price": tick.bid_price,
+              "ask_price": tick.ask_price,
+              "spread_pct": tick.snapshot.spread_pct,
+              "strategy_snapshot": asdict(tick.snapshot),
               "trading": False,
+              "paper_tick_built": True,
               "paper_round_started": False,
           }, sort_keys=True), flush=True)
           PY
