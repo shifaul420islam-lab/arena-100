@@ -17,64 +17,75 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify Binance Spot and DexScreener discovery (read-only)
+      - name: Verify combined hybrid orchestrator (read-only)
         env:
           PYTHONPATH: src
         run: |
           python - <<'PY'
           import json
           import sys
-          from arena100.binance_market_data import BinanceSpotClient
-          from arena100.market_data import MarketDiscovery
+          from arena100.hybrid_market import HybridMarketUniverse
 
           report = {
               "status": "FAIL",
               "providers": {},
+              "identity_separation": {
+                  "binance_is_executable_spot_universe": False,
+                  "dex_is_discovery_only": False,
+              },
               "trading": False,
               "paper_round_started": False,
           }
-          errors = []
 
           try:
-              client = BinanceSpotClient()
-              symbols = client.spot_symbols(stable_quotes_only=True)
-              report["providers"]["binance"] = {
-                  "status": "PASS",
-                  "stable_quote_spot_symbols": len(symbols),
-                  "quote_assets": sorted({item.quote_asset for item in symbols}),
-                  "sample_symbols": [item.symbol for item in symbols[:10]],
-                  "requests": client.request_count,
-              }
+              snapshot = HybridMarketUniverse().collect()
+              symbols = snapshot.binance_spot_symbols
+              dex = snapshot.dex_discovery
+
               if not symbols:
-                  raise RuntimeError("Binance returned no eligible stable-quote Spot symbols")
-          except Exception as exc:
-              report["providers"]["binance"] = {
-                  "status": "FAIL",
-                  "error": f"{type(exc).__name__}: {exc}",
-              }
-              errors.append("binance")
+                  raise RuntimeError("Hybrid snapshot has no eligible Binance Spot symbols")
+              if not snapshot.binance_provider.startswith("binance_"):
+                  raise RuntimeError("Unexpected Binance provider identity")
+              if snapshot.dex_provider != "dexscreener_discovery_only":
+                  raise RuntimeError("DEX provider is not marked discovery-only")
 
-          try:
-              discovery = MarketDiscovery().collect()
-              report["providers"]["dexscreener"] = {
-                  "status": "PASS",
-                  "raw_pairs": discovery.raw_pair_count,
-                  "eligible_stable_quote_pairs": discovery.eligible_pair_count,
-                  "chain_ids_with_eligible_pairs": discovery.chain_ids,
-                  "rejected_pairs_by_reason": discovery.rejected,
-                  "requests": discovery.requests,
-                  "coverage_note": "Feed/query-based discovery; not an exhaustive global pair listing.",
-              }
-          except Exception as exc:
-              report["providers"]["dexscreener"] = {
-                  "status": "FAIL",
-                  "error": f"{type(exc).__name__}: {exc}",
-              }
-              errors.append("dexscreener")
+              # Require chain + pool + token-address identity for every DEX
+              # observation. A matching ticker symbol is never a market identity.
+              for pair in dex.observations:
+                  if not all((pair.chain_id, pair.pair_address,
+                              pair.base_address, pair.quote_address)):
+                      raise RuntimeError("DEX observation is missing its exact market identity")
 
-          report["status"] = "PASS" if not errors else "FAIL"
-          report["provider_errors"] = errors
+              report["providers"] = {
+                  "binance": {
+                      "status": "PASS",
+                      "provider": snapshot.binance_provider,
+                      "stable_quote_spot_symbols": snapshot.binance_symbol_count,
+                      "quote_assets": sorted({item.quote_asset for item in symbols}),
+                      "sample_symbols": [item.symbol for item in symbols[:10]],
+                  },
+                  "dexscreener": {
+                      "status": "PASS",
+                      "provider": snapshot.dex_provider,
+                      "raw_pairs": dex.raw_pair_count,
+                      "eligible_stable_quote_pairs": snapshot.dex_pair_count,
+                      "chain_ids_with_eligible_pairs": dex.chain_ids,
+                      "rejected_pairs_by_reason": dex.rejected,
+                      "requests": dex.requests,
+                      "coverage_note": "Feed/query-based discovery; not an exhaustive global pair listing.",
+                  },
+              }
+              report["identity_separation"] = {
+                  "binance_is_executable_spot_universe": True,
+                  "dex_is_discovery_only": True,
+                  "dex_observations_have_chain_pool_and_token_addresses": True,
+                  "ticker_symbol_used_as_cross_market_identity": False,
+              }
+              report["status"] = "PASS"
+          except Exception as exc:
+              report["error"] = f"{type(exc).__name__}: {exc}"
+
           print(json.dumps(report, sort_keys=True), flush=True)
-          if errors:
+          if report["status"] != "PASS":
               sys.exit(1)
           PY
