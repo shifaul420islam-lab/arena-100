@@ -64,6 +64,45 @@ class ExecutableQuoteTests(unittest.TestCase):
                 "0x2222222222222222222222222222222222222222", 1_700_000_010,
             )
 
+    def test_provider_must_match_every_market_identity_field(self):
+        mismatches = [
+            {"chain_id": "base"},
+            {"base_address": "0x3333333333333333333333333333333333333333"},
+            {"quote_address": "0x4444444444444444444444444444444444444444"},
+            {"base_symbol": "OTHER"},
+            {"quote_symbol": "USDT"},
+        ]
+        for changes in mismatches:
+            class Provider:
+                def fetch_executable_quote(self, *args):
+                    return ExecutableQuoteTests().quote(**changes)
+            with self.subTest(changes=changes):
+                with self.assertRaises(ValueError):
+                    require_market_quote(
+                        Provider(), "ethereum:pool-1", "TOKEN", "USDC",
+                        100.0, "ethereum",
+                        "0x1111111111111111111111111111111111111111",
+                        "0x2222222222222222222222222222222222222222",
+                        1_700_000_010,
+                    )
+
+    def test_provider_must_return_supported_quote_type(self):
+        class Provider:
+            def fetch_executable_quote(self, *args):
+                return {"bid": 1, "ask": 2}
+        with self.assertRaises(ValueError):
+            require_market_quote(
+                Provider(), "ethereum:pool-1", "TOKEN", "USDC",
+                100.0, "ethereum",
+                "0x1111111111111111111111111111111111111111",
+                "0x2222222222222222222222222222222222222222",
+                1_700_000_010,
+            )
+
+    def test_quote_at_maximum_allowed_age_is_accepted(self):
+        quote = self.quote(observed_at_seconds=1_700_000_000)
+        self.assertAlmostEqual(quote.require_fresh(1_700_000_030, 30), 0.2)
+
     def test_provider_quote_must_match_requested_notional(self):
         class Provider:
             def fetch_executable_quote(self, *args):
