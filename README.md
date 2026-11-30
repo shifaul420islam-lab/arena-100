@@ -41,11 +41,18 @@ collector or by the smoke-test workflow.
 ### Optional 1inch DEX quote adapter
 
 
-A read-only 1inch Classic Swap v6.1 adapter now requests two quotes for each
-USDC market: USDC-to-token for the ask, then the exact acquired token amount
-back to USDC for the bid. It computes the full spread from those two effective
-prices. It does not sign or submit transactions. It uses the quote endpoint
-only and validates the returned token addresses and decimal precision.
+A read-only 1inch Classic Swap v6.1 adapter requests two aggregated route
+quotes for each USDC token pair: USDC-to-token for the ask, then the exact
+acquired token amount back to USDC for the bid. It computes the spread from
+those effective route prices. It does not sign or submit transactions.
+
+**Important market-identity limit:** 1inch returns an aggregated route, not
+a guarantee that a particular DexScreener pool supplied the quoted liquidity.
+The adapter identifies a quote by chain + base-token address + quote-token
+address. It must not be treated as a pool-specific quote or used to promote a
+particular DEX pool into the executable universe. Pool-specific execution
+needs a provider that binds the quote to that exact pool, or an independent
+pool-level quote mechanism.
 
 The adapter currently supports only the EVM chain IDs explicitly listed in
 `src/arena100/oneinch_quotes.py` and USDC-quoted pairs. Other chains and quote
@@ -63,8 +70,9 @@ To enable the live quote smoke test:
 4. Open **Actions → ARENA 100 - 1inch quote smoke test → Run workflow**.
 5. Enter a supported chain, a token contract address and symbol, that chain's USDC contract address, and a market label.
 
-The workflow requests two read-only quotes and reports bid, ask, and spread. It does
-not place a trade. A successful smoke test is a prerequisite only; the full R1g
+The workflow requests two read-only aggregated route quotes and reports bid,
+ask, and spread. It does not claim a specific DexScreener pool was used and
+does not place a trade. A successful smoke test is a prerequisite only; the full R1g
 market universe, candle freshness, and one-hour runner still need integration.
 
 ### Executable quote safety
