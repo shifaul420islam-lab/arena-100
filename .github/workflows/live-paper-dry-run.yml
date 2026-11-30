@@ -1,0 +1,42 @@
+name: ARENA 100 - Live-data paper dry run
+
+on:
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: Binance Spot stable-quote symbol (example BTCUSDT)
+        required: true
+        default: BTCUSDT
+        type: string
+      duration_minutes:
+        description: Observation duration; start with 1 minute for the smoke test
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "5"
+          - "60"
+
+permissions:
+  contents: read
+
+jobs:
+  paper-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run isolated 100-bot paper simulation (no real orders)
+        env:
+          PYTHONPATH: src
+          SYMBOL: ${{ inputs.symbol }}
+          DURATION_MINUTES: ${{ inputs.duration_minutes }}
+        run: |
+          python -m arena100.live_paper_runner \
+            --symbol "$SYMBOL" \
+            --duration-minutes "$DURATION_MINUTES" \
+            --observation-seconds 20
