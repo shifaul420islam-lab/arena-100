@@ -70,9 +70,21 @@ momentum.
 GeckoTerminal's public API documentation describes an approximately 10
 requests/minute limit and one-minute caching. This means a full multi-chain
 100-bot tournament cannot honestly claim fresh OHLCV for every pool every 20
-seconds. The candle client is a data foundation only: no R1g runner, execution
-ledger, or tournament results are enabled yet. The strategy snapshot requires
-an observed spread input; it fails closed when that input is absent or invalid.
+seconds. The candle client is a data foundation. The deterministic R1g paper execution
+engine is now implemented in `src/arena100/round_engine.py`: it assigns each
+bot a fresh $1,000 bankroll, sizes positions within each bot's risk/allocation
+limits, records paper fills, charges both 0.5% trading fees and configured
+network fees, accrues dollar-minute exposure, and applies the official
+qualification floor. It consumes only supplied timestamped completed-candle
+snapshots and never fetches or fabricates prices itself.
+
+**Live-start blocker:** the current DexScreener discovery and GeckoTerminal
+OHLCV sources do not provide a verified executable bid/ask spread for every
+discovered DEX pool. The strategy catalog has a spread ceiling and the snapshot
+builder requires a real spread input. The live adapter must obtain a verifiable
+pool quote/spread (or explicitly exclude that pool) before R1g can run. The
+paper engine's unit tests use synthetic fixtures strictly for accounting tests;
+those fixtures are not market data and do not constitute tournament results.
 API documentation: https://api.geckoterminal.com/docs/index.html
 
 ## Tournament rules
