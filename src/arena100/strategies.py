@@ -50,15 +50,19 @@ class MarketSnapshot:
     bb_percent_b: float
     range_position: float
     trend_strength: float
-    spread_pct: float = 0.0
+    spread_pct: float | None = None
 
     def validate(self) -> None:
         if self.close <= 0:
             raise ValueError("close must be positive")
         if not 0 <= self.rsi <= 100:
             raise ValueError("RSI must be between 0 and 100")
-        if self.volume_ratio < 0 or self.atr_pct < 0 or self.spread_pct < 0:
-            raise ValueError("volume, ATR, and spread cannot be negative")
+        if self.volume_ratio < 0 or self.atr_pct < 0:
+            raise ValueError("volume and ATR cannot be negative")
+        if self.spread_pct is None:
+            raise ValueError("A verified observed spread is required")
+        if not isinstance(self.spread_pct, (int, float)) or not __import__("math").isfinite(self.spread_pct) or self.spread_pct < 0:
+            raise ValueError("Spread must be finite and non-negative")
 
 @dataclass(frozen=True)
 class Signal:
