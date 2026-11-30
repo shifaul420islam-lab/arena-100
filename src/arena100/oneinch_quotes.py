@@ -15,7 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from .quote_validation import ExecutableQuote
+from .quote_validation import ExecutableQuote, require_market_quote
 
 BASE_URL = "https://api.1inch.com"
 ONEINCH_CHAIN_IDS = {
@@ -196,3 +196,26 @@ class OneInchQuoteProvider:
             )
         except ValueError as exc:
             raise OneInchQuoteError(f"1inch returned an invalid two-sided market: {exc}") from exc
+
+
+
+def quote_pair(
+    provider: OneInchQuoteProvider,
+    pair: Any,
+    notional_usd: float,
+    now_seconds: int,
+) -> ExecutableQuote:
+    """Convert a normalized DexScreener pair into a validated 1inch quote."""
+    market_id = f"{pair.chain_id}:{pair.pair_address}"
+    return require_market_quote(
+        provider=provider,
+        market_id=market_id,
+        base_symbol=pair.base_symbol,
+        quote_symbol=pair.quote_symbol,
+        notional_usd=notional_usd,
+        chain_id=pair.chain_id,
+        base_address=pair.base_address,
+        quote_address=pair.quote_address,
+        now_seconds=now_seconds,
+        max_age_seconds=30,
+    )
