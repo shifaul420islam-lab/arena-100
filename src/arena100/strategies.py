@@ -124,8 +124,12 @@ def _make_catalog() -> tuple[BotSpec, ...]:
                 "exit_score": round(0.20 + i * 0.025, 3),
                 "spread_ceiling_pct": round(0.15 + i * 0.035, 3),
             }
-            risk = round(0.20 + i * 0.055, 3)
-            position = round(8 + i * 2.2, 2)
+            # Spread risk and allocation across the full 100-bot catalog, not
+            # just within each family. This keeps every risk/position/hold
+            # profile distinct while respecting the tournament ceilings.
+            catalog_index = family_index * 10 + i
+            risk = round(0.20 + catalog_index * 0.008, 3)
+            position = round(8 + catalog_index * 0.32, 2)
             stop_atr = round(1.2 + i * 0.16, 2)
             target_r = round(1.3 + i * 0.19, 2)
             hold = 15 + i * 4
