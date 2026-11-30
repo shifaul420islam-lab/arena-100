@@ -240,13 +240,22 @@ def evaluate_entry(bot: BotSpec | str, market: MarketSnapshot) -> Signal:
                   spec.max_hold_minutes)
 
 def should_exit(bot: BotSpec | str, market: MarketSnapshot,
-                unrealized_pnl_pct: float, held_minutes: int) -> tuple[bool, str]:
+                unrealized_pnl_pct: float, held_minutes: int, *,
+                stop_distance_pct: float | None = None,
+                target_distance_pct: float | None = None) -> tuple[bool, str]:
     spec = get_bot(bot) if isinstance(bot, str) else bot
     market.validate()
     p = spec.parameters
-    if unrealized_pnl_pct <= -max(market.atr_pct * spec.stop_atr, 0.05):
+    fixed_stop = (max(market.atr_pct * spec.stop_atr, 0.05)
+                  if stop_distance_pct is None else stop_distance_pct)
+    fixed_target = (fixed_stop * spec.target_r
+                    if target_distance_pct is None else target_distance_pct)
+    if (not math.isfinite(fixed_stop) or not math.isfinite(fixed_target)
+            or fixed_stop <= 0 or fixed_target <= 0):
+        raise ValueError("Stop and target distances must be finite and positive")
+    if unrealized_pnl_pct <= -fixed_stop:
         return True, "STOP_LOSS"
-    if unrealized_pnl_pct >= max(market.atr_pct * spec.stop_atr, 0.05) * spec.target_r:
+    if unrealized_pnl_pct >= fixed_target:
         return True, "TAKE_PROFIT"
     if held_minutes >= spec.max_hold_minutes:
         return True, "MAX_HOLD_TIME"
