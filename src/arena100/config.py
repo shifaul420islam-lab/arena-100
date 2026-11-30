@@ -17,7 +17,7 @@ class TournamentConfig:
     sell_fee_rate: float = 0.005
     min_cumulative_buys: float = 100.0
     min_dollar_minutes: float = 1000.0
-    market_universe: str = "ALL_DEXSCREENER_SUPPORTED_CHAINS"
+    market_universe: str = "HYBRID_BINANCE_SPOT_PLUS_DEXSCREENER_DISCOVERY"
 
     def __post_init__(self):
         if self.bot_slots != 100:
