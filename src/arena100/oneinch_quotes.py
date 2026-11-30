@@ -159,7 +159,9 @@ class OneInchQuoteProvider:
         # Ask: spend the requested USDC notional to acquire the base token.
         ask = self._get_quote(chain, quote_address, base_address, stable_raw)
         base_decimals, _ = self._token_info(ask, "dstToken", base_address)
-        self._token_info(ask, "srcToken", quote_address)
+        ask_usdc_decimals, _ = self._token_info(ask, "srcToken", quote_address)
+        if ask_usdc_decimals != USDC_DECIMALS:
+            raise OneInchQuoteError("USDC source decimals must be six")
         base_raw = str(ask.get("dstAmount", ""))
         base_units = self._positive_decimal(base_raw, "ask output")
         base_quantity = base_units / (Decimal(10) ** base_decimals)
