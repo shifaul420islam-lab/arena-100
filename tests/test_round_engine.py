@@ -62,8 +62,7 @@ class RoundEngineTests(unittest.TestCase):
             MarketTick("eth:pool-a", 1_700_000_060, snapshot(), 99.0, 101.0),
         ]
         buy_signal = Signal("BOT-001", "BUY", "test", 1.0, 2.0, 0.2, 8.0, 30)
-        with patch("arena100.round_engine.evaluate_entry", return_value=buy_signal), \\
-             patch("arena100.round_engine.should_exit", return_value=(False, "HOLD")):
+        with patch("arena100.round_engine.evaluate_entry", return_value=buy_signal), patch("arena100.round_engine.should_exit", return_value=(False, "HOLD")):
             first = simulate_r1g(ticks)[0]
         self.assertEqual([trade.side for trade in first.trades], ["BUY", "SELL"])
         self.assertEqual(first.trades[0].price, 101.0)
