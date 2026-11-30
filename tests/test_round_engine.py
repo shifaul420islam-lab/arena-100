@@ -7,11 +7,11 @@ from arena100.strategies import MarketSnapshot, Signal
 
 def snapshot(price=100.0):
     return MarketSnapshot(
-        close=price, ema_fast=101, ema_slow=100, ema_long=99,
-        rsi=55, volume_ratio=2, adx=25, atr_pct=1,
-        macd_hist=0.2, breakout_pct=0.5, vwap_gap_pct=0.2,
-        momentum_15m=0.3, momentum_1h=0.2, momentum_4h=0.1,
-        bb_percent_b=0.7, range_position=0.8, trend_strength=25,
+        close=price, ema_fast=98, ema_slow=99, ema_long=100,
+        rsi=85, volume_ratio=0.1, adx=5, atr_pct=0.1,
+        macd_hist=-0.2, breakout_pct=-1.0, vwap_gap_pct=-1.0,
+        momentum_15m=-0.3, momentum_1h=-0.2, momentum_4h=-0.1,
+        bb_percent_b=0.9, range_position=0.1, trend_strength=5,
         spread_pct=0.05,
     )
 
