@@ -142,7 +142,13 @@ def pair_rejection(pair: dict[str, Any], filters: PairFilters,
     chain = pair.get("chainId")
     pair_address = pair.get("pairAddress")
     base, quote = pair.get("baseToken"), pair.get("quoteToken")
-    if not chain or not pair_address or not isinstance(base, dict) or not isinstance(quote, dict):
+    if (
+        not isinstance(chain, str) or not chain.strip()
+        or not isinstance(pair_address, str) or not pair_address.strip()
+        or not isinstance(base, dict) or not isinstance(quote, dict)
+        or not isinstance(base.get("address"), str) or not base["address"].strip()
+        or not isinstance(quote.get("address"), str) or not quote["address"].strip()
+    ):
         return "missing_identity"
     price = _number(pair.get("priceUsd"))
     if price is None or price <= 0:
