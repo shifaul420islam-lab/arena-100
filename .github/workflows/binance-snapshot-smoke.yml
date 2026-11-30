@@ -1,0 +1,54 @@
+name: ARENA 100 - Binance strategy snapshot smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: Binance Spot symbol (example BTCUSDT)
+        required: true
+        default: BTCUSDT
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  strategy-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build a strategy snapshot from live Binance data (read-only)
+        env:
+          PYTHONPATH: src
+          SYMBOL: ${{ inputs.symbol }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import time
+          from dataclasses import asdict
+          from arena100.binance_market_data import BinanceSpotClient
+          from arena100.binance_snapshot import build_binance_snapshot
+
+          result = build_binance_snapshot(
+              BinanceSpotClient(),
+              os.environ["SYMBOL"],
+              int(time.time()),
+              requested_notional_usd=100.0,
+          )
+          print(json.dumps({
+              "status": "PASS",
+              "symbol": result.symbol,
+              "observed_at_seconds": result.observed_at_seconds,
+              "candles_15m": result.candles_15m,
+              "candles_1h": result.candles_1h,
+              "candles_4h": result.candles_4h,
+              "snapshot": asdict(result.snapshot),
+              "trading": False,
+              "paper_round_started": False,
+          }, sort_keys=True), flush=True)
+          PY
