@@ -75,7 +75,15 @@ def build_binance_snapshot(
 
     server_ms = client.server_time_ms()
     ticker = client.book_ticker(pair)
-    ticker.require_fresh(now_seconds, max_quote_age_seconds)
+    # The caller may have sampled time just before the HTTP request. Use the
+    # client's clock after receipt so a one-second boundary cannot make a
+    # freshly received quote look future-dated. Mock clients without a clock
+    # use the later of the supplied time and their recorded receive time.
+    client_clock = getattr(client, "clock", None)
+    observed_now = int(client_clock()) if callable(client_clock) else max(
+        now_seconds, ticker.received_at_seconds
+    )
+    ticker.require_fresh(observed_now, max_quote_age_seconds)
     if ticker.symbol != pair:
         raise ValueError("Binance returned a quote for a different symbol")
     if ticker.bid_price * ticker.bid_quantity < requested_notional_usd:
@@ -102,13 +110,13 @@ def build_binance_snapshot(
         [_to_strategy_candle(row) for row in rows_1h],
         [_to_strategy_candle(row) for row in rows_4h],
         executable_quote,
-        now_seconds,
+        observed_now,
         pair,
     )
     snapshot.validate()
     return BinanceSnapshotResult(
         symbol=pair,
-        observed_at_seconds=now_seconds,
+        observed_at_seconds=observed_now,
         snapshot=snapshot,
         candles_15m=len(rows_15m),
         candles_1h=len(rows_1h),
