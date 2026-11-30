@@ -1,0 +1,55 @@
+import unittest
+
+from arena100.quote_validation import ExecutableQuote
+
+
+class ExecutableQuoteTests(unittest.TestCase):
+    def quote(self, **changes):
+        values = dict(
+            market_id="ethereum:pool-1",
+            base_symbol="TOKEN",
+            quote_symbol="USDC",
+            bid_price=0.999,
+            ask_price=1.001,
+            notional_usd=100.0,
+            observed_at_seconds=1_700_000_000,
+            provider="test-executable-quote-provider",
+        )
+        values.update(changes)
+        return ExecutableQuote(**values)
+
+    def test_spread_is_calculated_from_real_bid_and_ask(self):
+        quote = self.quote()
+        self.assertAlmostEqual(quote.mid_price, 1.0)
+        self.assertAlmostEqual(quote.spread_pct, 0.2)
+        self.assertAlmostEqual(quote.require_fresh(1_700_000_010), 0.2)
+
+    def test_zero_spread_requires_an_explicit_two_sided_quote(self):
+        quote = self.quote(bid_price=1.0, ask_price=1.0)
+        self.assertEqual(quote.spread_pct, 0.0)
+
+    def test_rejects_inverted_market(self):
+        with self.assertRaises(ValueError):
+            self.quote(bid_price=1.01, ask_price=1.0)
+
+    def test_rejects_missing_provider(self):
+        with self.assertRaises(ValueError):
+            self.quote(provider=" ")
+
+    def test_rejects_non_finite_quote(self):
+        with self.assertRaises(ValueError):
+            self.quote(ask_price=float("nan"))
+
+    def test_stale_quote_is_rejected(self):
+        quote = self.quote()
+        with self.assertRaises(ValueError):
+            quote.require_fresh(1_700_000_031, max_age_seconds=30)
+
+    def test_future_quote_is_rejected(self):
+        quote = self.quote()
+        with self.assertRaises(ValueError):
+            quote.require_fresh(1_699_999_999)
+
+
+if __name__ == "__main__":
+    unittest.main()
