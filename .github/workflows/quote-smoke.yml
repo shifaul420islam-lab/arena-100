@@ -1,0 +1,87 @@
+name: ARENA 100 - 1inch quote smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      chain_id:
+        description: "DexScreener chain ID (must be supported by 1inch adapter)"
+        required: true
+        default: "ethereum"
+        type: string
+      market_id:
+        description: "Unique market label, e.g. ethereum:POOL_ADDRESS"
+        required: true
+        type: string
+      base_address:
+        description: "Base token contract address"
+        required: true
+        type: string
+      base_symbol:
+        description: "Base token symbol"
+        required: true
+        type: string
+      quote_address:
+        description: "USDC contract address on this chain"
+        required: true
+        type: string
+      notional_usd:
+        description: "Quote notional in USDC"
+        required: true
+        default: "100"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  quote-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+      ONEINCH_API_KEY: ${{ secrets.ONEINCH_API_KEY }}
+      MARKET_CHAIN_ID: ${{ inputs.chain_id }}
+      MARKET_ID: ${{ inputs.market_id }}
+      BASE_ADDRESS: ${{ inputs.base_address }}
+      BASE_SYMBOL: ${{ inputs.base_symbol }}
+      QUOTE_ADDRESS: ${{ inputs.quote_address }}
+      NOTIONAL_USD: ${{ inputs.notional_usd }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Request and validate two-sided paper quote
+        run: |
+          python - <<'PY'
+          import os
+          import time
+          from arena100.oneinch_quotes import OneInchQuoteProvider
+          from arena100.quote_validation import require_market_quote
+
+          provider = OneInchQuoteProvider()
+          now = int(time.time())
+          quote = require_market_quote(
+              provider=provider,
+              market_id=os.environ["MARKET_ID"],
+              base_symbol=os.environ["BASE_SYMBOL"],
+              quote_symbol="USDC",
+              notional_usd=float(os.environ["NOTIONAL_USD"]),
+              chain_id=os.environ["MARKET_CHAIN_ID"],
+              base_address=os.environ["BASE_ADDRESS"],
+              quote_address=os.environ["QUOTE_ADDRESS"],
+              now_seconds=now,
+              max_age_seconds=30,
+          )
+          print("LIVE QUOTE CHECK PASSED")
+          print(f"market_id={quote.market_id}")
+          print(f"provider={quote.provider}")
+          print(f"notional_usd={quote.notional_usd:.2f}")
+          print(f"bid_price={quote.bid_price:.12g}")
+          print(f"ask_price={quote.ask_price:.12g}")
+          print(f"spread_pct={quote.spread_pct:.6f}")
+          print(f"observed_at_seconds={quote.observed_at_seconds}")
+          print(f"requests={provider.request_count}")
+          PY
