@@ -1,0 +1,80 @@
+name: ARENA 100 - Hybrid market discovery smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hybrid-market-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Binance Spot and DexScreener discovery (read-only)
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import json
+          import sys
+          from arena100.binance_market_data import BinanceSpotClient
+          from arena100.market_data import MarketDiscovery
+
+          report = {
+              "status": "FAIL",
+              "providers": {},
+              "trading": False,
+              "paper_round_started": False,
+          }
+          errors = []
+
+          try:
+              client = BinanceSpotClient()
+              symbols = client.spot_symbols(stable_quotes_only=True)
+              report["providers"]["binance"] = {
+                  "status": "PASS",
+                  "stable_quote_spot_symbols": len(symbols),
+                  "quote_assets": sorted({item.quote_asset for item in symbols}),
+                  "sample_symbols": [item.symbol for item in symbols[:10]],
+                  "requests": client.request_count,
+              }
+              if not symbols:
+                  raise RuntimeError("Binance returned no eligible stable-quote Spot symbols")
+          except Exception as exc:
+              report["providers"]["binance"] = {
+                  "status": "FAIL",
+                  "error": f"{type(exc).__name__}: {exc}",
+              }
+              errors.append("binance")
+
+          try:
+              discovery = MarketDiscovery().collect()
+              report["providers"]["dexscreener"] = {
+                  "status": "PASS",
+                  "raw_pairs": discovery.raw_pair_count,
+                  "eligible_stable_quote_pairs": discovery.eligible_pair_count,
+                  "chain_ids_with_eligible_pairs": discovery.chain_ids,
+                  "rejected_pairs_by_reason": discovery.rejected,
+                  "requests": discovery.requests,
+                  "coverage_note": "Feed/query-based discovery; not an exhaustive global pair listing.",
+              }
+          except Exception as exc:
+              report["providers"]["dexscreener"] = {
+                  "status": "FAIL",
+                  "error": f"{type(exc).__name__}: {exc}",
+              }
+              errors.append("dexscreener")
+
+          report["status"] = "PASS" if not errors else "FAIL"
+          report["provider_errors"] = errors
+          print(json.dumps(report, sort_keys=True), flush=True)
+          if errors:
+              sys.exit(1)
+          PY
