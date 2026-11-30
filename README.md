@@ -84,11 +84,14 @@ fresh; stale, future-dated, inverted, mismatched, or incorrectly sized quotes
 are rejected. A pool fee, reserve balance, or last traded price is not a
 substitute for an executable quote.
 
-The 1inch adapter is implemented and unit-tested with mocked API responses,
-but it has not yet been verified against a live account/API key. R1g remains
-blocked until a real quote smoke test succeeds and the full market/candle
-pipeline is connected. No zero-spread assumption or synthetic tournament
-result is permitted.
+The 1inch adapter is implemented and unit-tested with mocked API responses.
+A live, read-only smoke test succeeded on 2026-11-30 for Ethereum WETH/USDC
+at $100 notional, validating two aggregated route quotes and their effective
+spread. This confirms API connectivity and quote parsing only; it does not
+verify liquidity from a particular DexScreener pool or authorize DEX paper
+execution. R1g remains blocked until the full market/candle pipeline and
+one-hour runner are connected and verified. No zero-spread assumption or
+synthetic tournament result is permitted.
 
 ## Stage 1 — Tournament foundation
 Tournament rules, round accounting, qualification, bracket seeding, scoring,
