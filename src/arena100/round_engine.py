@@ -70,7 +70,7 @@ def simulate_r1g(
         network_fees = 0.0
         last_time = start
         last_price = None
-        trade_count = 0
+        entry_count = 0
 
         for tick in rows:
             if position is not None:
@@ -91,11 +91,11 @@ def simulate_r1g(
                         trades.append(Trade("SELL", gross, market.close,
                                             tick.timestamp_seconds, network_fee_per_trade))
                         position = None
-                        trade_count += 1
+
             last_time = tick.timestamp_seconds
             last_price = tick.snapshot.close if position and position.market_id == tick.market_id else last_price
 
-            if position is None and trade_count < bot.max_trades_per_round:
+            if position is None and entry_count < bot.max_trades_per_round:
                 signal = evaluate_entry(bot, tick.snapshot)
                 if signal.action == "BUY":
                     equity = cash
@@ -119,7 +119,7 @@ def simulate_r1g(
                                                  signal.stop_distance_pct,
                                                  signal.target_distance_pct, notional)
                             last_price = tick.snapshot.close
-                            trade_count += 1
+                            entry_count += 1
                         else:
                             cash += notional + fee + network_fee_per_trade
                             network_fees -= network_fee_per_trade
