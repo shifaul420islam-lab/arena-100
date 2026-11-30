@@ -49,6 +49,7 @@ def simulate_r1g(
     ticks: Iterable[MarketTick],
     config: TournamentConfig | None = None,
     network_fee_per_trade: float = 0.0,
+    round_id: str = "R1g",
 ) -> list[RoundResult]:
     """Run all 100 bots against real supplied ticks for a single R1g window.
 
@@ -59,6 +60,8 @@ def simulate_r1g(
     and timestamps within a single 60-minute window.
     """
     cfg = config or TournamentConfig()
+    if round_id not in {"R1g", "PAPER-DRY-RUN"}:
+        raise ValueError("Unsupported paper round identifier")
     if network_fee_per_trade < 0:
         raise ValueError("network fee cannot be negative")
     rows = sorted(list(ticks), key=lambda t: (t.timestamp_seconds, t.market_id))
@@ -152,7 +155,7 @@ def simulate_r1g(
         equity = cash
         qualification = evaluate_qualification(cumulative_buys, dollar_minutes, cfg)
         results.append(RoundResult(
-            bot_id=bot.bot_id, round_id="R1g", seed=None,
+            bot_id=bot.bot_id, round_id=round_id, seed=None,
             starting_cash=cfg.starting_cash, ending_equity=equity,
             cumulative_buys=cumulative_buys, dollar_minutes=dollar_minutes,
             qualified=qualification.qualified, trades=trades,
