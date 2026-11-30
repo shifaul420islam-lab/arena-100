@@ -65,9 +65,14 @@ class OneInchQuoteProvider:
         timeout: float = 15.0,
         min_request_interval: float = 1.05,
     ):
-        self.api_key = api_key or os.environ.get("ONEINCH_API_KEY", "")
+        raw_api_key = api_key if api_key is not None else os.environ.get("ONEINCH_API_KEY", "")
+        # GitHub Actions secrets can accidentally contain a copied trailing newline.
+        # Remove surrounding whitespace, but reject embedded control characters.
+        self.api_key = raw_api_key.strip()
         if not self.api_key:
             raise ValueError("ONEINCH_API_KEY is required for live executable quotes")
+        if any(ord(char) < 32 or ord(char) == 127 for char in self.api_key):
+            raise ValueError("ONEINCH_API_KEY contains an invalid control character")
         self.opener = opener or urlopen
         self.clock = clock
         self.sleeper = sleeper
