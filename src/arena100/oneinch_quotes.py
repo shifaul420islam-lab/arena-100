@@ -86,7 +86,7 @@ class OneInchQuoteProvider:
             delay = self.min_request_interval - (self.clock() - self.last_request)
             if delay > 0:
                 self.sleeper(delay)
-        params = urlencode({"src": src, "dst": dst, "amount": amount})
+        params = urlencode({"src": src, "dst": dst, "amount": amount, "includeTokensInfo": "true"})
         url = f"{BASE_URL}/swap/v6.1/{chain}/quote?{params}"
         request = Request(url, headers={
             "Authorization": f"Bearer {self.api_key}",
