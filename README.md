@@ -2,6 +2,22 @@
 
 Independent 100-bot crypto spot-trading tournament research platform.
 
+### 1inch quote adapter
+
+A read-only 1inch Classic Swap v6.1 adapter now requests two quotes for each
+USDC market: USDC-to-token for the ask, then the exact acquired token amount
+back to USDC for the bid. It computes the full spread from those two effective
+prices. It does not sign or submit transactions. It uses the quote endpoint
+only and validates the returned token addresses and decimal precision.
+
+The adapter currently supports only the EVM chain IDs explicitly listed in
+`src/arena100/oneinch_quotes.py` and USDC-quoted pairs. Other chains and quote
+assets are excluded, not silently mapped. The free 1inch developer tier
+requires an API key and is rate-limited; configure it as the GitHub Actions
+secret `ONEINCH_API_KEY` before any live quote test. Never commit the key.
+The free tier and chain coverage are provider limits, not a claim that
+DexScreener's full all-chain universe is executable.
+
 ### Executable quote safety
 
 Market snapshots now fail closed when spread is missing. The quote-validation
