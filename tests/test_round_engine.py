@@ -71,6 +71,28 @@ class RoundEngineTests(unittest.TestCase):
         expected_equity = 1000.0 - 80.0 - 0.4 + expected_quantity * 99.0 * 0.995
         self.assertAlmostEqual(first.ending_equity, expected_equity, places=6)
 
+    def test_entry_stop_remains_fixed_when_later_atr_expands(self):
+        buy_tick = MarketTick(
+            "binance:spot:BTCUSDT", 1_700_000_000, snapshot(),
+            100.0, 101.0,
+        )
+        later_market = snapshot(99.0)
+        later_market = MarketSnapshot(**{
+            **later_market.__dict__, "atr_pct": 10.0,
+        })
+        loss_tick = MarketTick(
+            "binance:spot:BTCUSDT", 1_700_000_060, later_market,
+            98.9, 99.0,
+        )
+        buy_signal = Signal("BOT-001", "BUY", "test", 1.0, 2.0, 0.2, 8.0, 30)
+        with patch("arena100.round_engine.evaluate_entry", return_value=buy_signal), \\
+             patch("arena100.round_engine.should_exit", wraps=__import__(
+                 "arena100.strategies", fromlist=["should_exit"]
+             ).should_exit):
+            result = simulate_r1g([buy_tick, loss_tick])[0]
+        self.assertEqual([trade.side for trade in result.trades], ["BUY", "SELL"])
+        self.assertEqual(result.trades[-1].timestamp_seconds, loss_tick.timestamp_seconds)
+
     def test_rejects_invalid_bid_ask(self):
         with self.assertRaises(ValueError):
             MarketTick("eth:pool-a", 1_700_000_000, snapshot(), 101.0, 100.0)
