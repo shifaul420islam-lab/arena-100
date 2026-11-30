@@ -10,7 +10,7 @@ def make_rows(count, interval_ms):
     for i in range(count):
         close = 100.0 + i * 0.01
         rows.append(BinanceCandle(
-            open_time_ms=i * interval_ms,
+            open_time_ms=(i + 1) * interval_ms,
             open=close - 0.02,
             high=close + 0.05,
             low=close - 0.05,
