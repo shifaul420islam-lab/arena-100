@@ -19,10 +19,18 @@ class MarketTick:
     market_id: str
     timestamp_seconds: int
     snapshot: MarketSnapshot
+    bid_price: float
+    ask_price: float
 
     def __post_init__(self):
+        import math
+
         if not self.market_id or self.timestamp_seconds <= 0:
             raise ValueError("Market identity and positive timestamp are required")
+        if (not math.isfinite(self.bid_price) or not math.isfinite(self.ask_price)
+                or self.bid_price <= 0 or self.ask_price <= 0
+                or self.ask_price < self.bid_price):
+            raise ValueError("A valid positive bid/ask quote is required")
         self.snapshot.validate()
 
 
@@ -44,9 +52,11 @@ def simulate_r1g(
 ) -> list[RoundResult]:
     """Run all 100 bots against real supplied ticks for a single R1g window.
 
-    Buy/sell fees are charged on notional. Stops/targets are evaluated against
-    completed-candle closes, not intrabar highs/lows. The adapter must supply
-    timestamps within a single 60-minute window and observed spread values.
+    Buy/sell fees are charged on notional. BUY fills use the observed ask;
+    SELL fills and open-position marks use the observed bid. Stops/targets are
+    evaluated using the completed candle's indicators and the executable bid,
+    not a candle-close fill. The adapter must supply fresh bid/ask observations
+    and timestamps within a single 60-minute window.
     """
     cfg = config or TournamentConfig()
     if network_fee_per_trade < 0:
@@ -80,20 +90,20 @@ def simulate_r1g(
                     dollar_minutes += marked * elapsed_minutes
                 if position.market_id == tick.market_id:
                     market = tick.snapshot
-                    unrealized_pct = (market.close / position.entry_price - 1.0) * 100.0
+                    unrealized_pct = (tick.bid_price / position.entry_price - 1.0) * 100.0
                     held_minutes = int((tick.timestamp_seconds - position.entry_timestamp) / 60)
                     exit_now, reason = should_exit(bot, market, unrealized_pct, held_minutes)
                     if exit_now:
-                        gross = position.quantity * market.close
+                        gross = position.quantity * tick.bid_price
                         fee = gross * cfg.sell_fee_rate
                         cash += gross - fee - network_fee_per_trade
                         network_fees += network_fee_per_trade
-                        trades.append(Trade("SELL", gross, market.close,
+                        trades.append(Trade("SELL", gross, tick.bid_price,
                                             tick.timestamp_seconds, network_fee_per_trade))
                         position = None
 
             last_time = tick.timestamp_seconds
-            last_price = tick.snapshot.close if position and position.market_id == tick.market_id else last_price
+            last_price = tick.bid_price if position and position.market_id == tick.market_id else last_price
 
             if position is None and entry_count < bot.max_trades_per_round and tick.timestamp_seconds < end:
                 signal = evaluate_entry(bot, tick.snapshot)
@@ -109,16 +119,16 @@ def simulate_r1g(
                         fee = notional * cfg.buy_fee_rate
                         cash -= notional + fee + network_fee_per_trade
                         if cash >= -1e-8:
-                            quantity = notional / tick.snapshot.close
+                            quantity = notional / tick.ask_price
                             network_fees += network_fee_per_trade
-                            trades.append(Trade("BUY", notional, tick.snapshot.close,
+                            trades.append(Trade("BUY", notional, tick.ask_price,
                                                 tick.timestamp_seconds, network_fee_per_trade))
                             cumulative_buys += notional
                             position = _Position(tick.market_id, quantity,
-                                                 tick.snapshot.close, tick.timestamp_seconds,
+                                                 tick.ask_price, tick.timestamp_seconds,
                                                  signal.stop_distance_pct,
                                                  signal.target_distance_pct, notional)
-                            last_price = tick.snapshot.close
+                            last_price = tick.bid_price
                             entry_count += 1
                         else:
                             cash += notional + fee + network_fee_per_trade
@@ -127,12 +137,12 @@ def simulate_r1g(
         if position is not None:
             matching = [t for t in rows if t.market_id == position.market_id]
             final_tick = matching[-1]
-            gross = position.quantity * final_tick.snapshot.close
+            gross = position.quantity * final_tick.bid_price
             fee = gross * cfg.sell_fee_rate
             cash += gross - fee - network_fee_per_trade
             network_fees += network_fee_per_trade
-            trades.append(Trade("SELL", gross, final_tick.snapshot.close,
-                                end, network_fee_per_trade))
+            trades.append(Trade("SELL", gross, final_tick.bid_price,
+                                final_tick.timestamp_seconds, network_fee_per_trade))
             position = None
 
         equity = cash
