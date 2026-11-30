@@ -3,34 +3,60 @@
 Independent 100-bot crypto spot-trading tournament research platform.
 
 ## Stage 1 — Tournament foundation
-The repository contains tournament rules, round accounting, qualification,
-bracket seeding, scoring, persistence, reporting, and audit-status representation.
+Tournament rules, round accounting, qualification, bracket seeding, scoring,
+persistence, reporting, and audit-status representation.
 
 ## Stage 2 — 100 original strategies
-The strategy catalog contains exactly 100 distinct bot specifications:
-10 families × 10 independently parameterized variants.
+Exactly 100 distinct bot specifications: 10 families × 10 independently
+parameterized variants. Families are trend, momentum, breakout, mean reversion,
+volume expansion, volatility regime, multi-timeframe, regime adaptive, price
+action/VWAP, and hybrid composite.
 
-Families:
-1. Trend following
-2. Momentum
-3. Breakout
-4. Mean reversion
-5. Volume expansion
-6. Volatility regime
-7. Multi-timeframe alignment
-8. Regime adaptive
-9. Price action / VWAP structure
-10. Hybrid composite
+Each bot has separate entry/exit descriptions, thresholds, risk budget, maximum
+position allocation, ATR stop multiplier, reward/risk target, holding time, and
+trade-count cap. These strategies are original ARENA logic, not copied private
+competitor prompts. They have not been backtested or ranked; no win rate or
+profitability is asserted.
 
-Each bot has its own entry and exit description, thresholds, risk budget,
-maximum position allocation, ATR stop multiplier, reward/risk target, maximum
-holding time, and trade-count cap. The Python evaluator accepts a normalized
-market-feature snapshot and returns BUY/HOLD plus explicit reasons and risk
-distances. Exit checks return named exit reasons.
+## Stage 3 — DexScreener market discovery
+The read-only collector uses the public DexScreener API:
+- latest token profiles and latest boosted-token feeds as *discovery inputs only*;
+- pair search using common quote-asset queries (USDC, USDT, WETH, SOL, BNB, ETH);
+- bounded token-pairs expansion for up to 30 discovered profile/boost tokens per cycle;
+- dynamic chain-ID collection (no hardcoded chain allowlist);
+- stable-quote, valid-price, minimum-liquidity, minimum-24h-volume,
+  minimum-1h-transactions, and minimum-pool-age filters;
+- timestamped normalized pair observations and rejection counts in JSONL.
 
-These are original ARENA 100 strategies, not claims about private Rubicon bot
-prompts or undisclosed competitor logic. They have not yet been backtested or
-ranked. No win rate or profitability is asserted.
+DexScreener documents 300 requests/minute for pair/search endpoints and 60/minute
+for profile/boost endpoints. The client paces calls below those published limits.
+API reference: https://docs.dexscreener.com/api/reference
+
+**Coverage limitation:** DexScreener does not document a global all-chains/all-pairs
+enumeration endpoint. This implementation discovers chains and pairs surfaced by
+the public feeds and query seeds; it must not be represented as a guaranteed,
+exhaustive snapshot of every supported chain or pool. Promotion feeds never
+confer a trading advantage and are not signals.
+
+**Data limitation:** DexScreener pair responses provide spot price, liquidity,
+volume, transaction counts, and price-change summaries, not the OHLCV candle
+history needed to calculate RSI, EMA, MACD, ATR, or VWAP. The collector does not
+invent candles or populate the strategy engine with fabricated indicators.
+Candle sourcing/indicator computation is a separate stage. Twenty-second
+collection timestamps are local fetch times; the upstream API may return cached
+data, so they do not prove that the underlying market data changed every 20s.
+
+Run one snapshot:
+```bash
+PYTHONPATH=src python -m arena100.market_data --once
+```
+
+Run repeated discovery/observation cycles (minimum 20 seconds):
+```bash
+PYTHONPATH=src python -m arena100.market_data --interval 20
+```
+
+Output defaults to `data/market/observations.jsonl`. No API key is required.
 
 ## Tournament rules
 - 100 bot slots; official rounds R1g, R2a, R3a, R4a, R5a, R6a, R7b.
@@ -46,14 +72,10 @@ ranked. No win rate or profitability is asserted.
 - Eight random controls, one BUZZ-DIP rule control, and a cash reference remain
   outside the winner pool.
 
-## Market universe and execution status
-The intended market universe is all DexScreener-supported chains. Live discovery,
-pair eligibility, market filters, timestamped observation ingestion, paper fills,
-and round orchestration are not implemented yet. Strategy evaluation is not a
-live-data connection or execution engine.
-
-## Safety
-Paper-only. No wallets, private keys, exchange credentials, or real orders.
+## Safety and status
+Paper-only architecture. No wallets, private keys, exchange credentials, or real
+orders. Stage 3 is discovery/observation only: it does not place paper fills,
+create candles, run rounds, or calculate tournament results.
 
 ## Tests
 ```bash
