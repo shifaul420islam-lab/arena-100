@@ -7,6 +7,9 @@ class ExecutableQuoteTests(unittest.TestCase):
     def quote(self, **changes):
         values = dict(
             market_id="ethereum:pool-1",
+            chain_id="ethereum",
+            base_address="0x1111111111111111111111111111111111111111",
+            quote_address="0x2222222222222222222222222222222222222222",
             base_symbol="TOKEN",
             quote_symbol="USDC",
             bid_price=0.999,
@@ -57,7 +60,8 @@ class ExecutableQuoteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             require_market_quote(
                 Provider(), "ethereum:other-pool", "TOKEN", "USDC",
-                100.0, 1_700_000_010,
+                100.0, "ethereum", "0x1111111111111111111111111111111111111111",
+                "0x2222222222222222222222222222222222222222", 1_700_000_010,
             )
 
     def test_provider_quote_must_match_requested_notional(self):
@@ -67,7 +71,8 @@ class ExecutableQuoteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             require_market_quote(
                 Provider(), "ethereum:pool-1", "TOKEN", "USDC",
-                100.0, 1_700_000_010,
+                100.0, "ethereum", "0x1111111111111111111111111111111111111111",
+                "0x2222222222222222222222222222222222222222", 1_700_000_010,
             )
 
     def test_provider_quote_must_be_fresh(self):
@@ -77,7 +82,8 @@ class ExecutableQuoteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             require_market_quote(
                 Provider(), "ethereum:pool-1", "TOKEN", "USDC",
-                100.0, 1_700_000_040,
+                100.0, "ethereum", "0x1111111111111111111111111111111111111111",
+                "0x2222222222222222222222222222222222222222", 1_700_000_040,
             )
 
 
