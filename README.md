@@ -2,7 +2,44 @@
 
 Independent 100-bot crypto spot-trading tournament research platform.
 
-### 1inch quote adapter
+### Hybrid live-market data (selected)
+
+The selected market universe is **Binance Spot + DexScreener discovery**.
+Binance is the primary public live-data source for exchange-listed spot pairs:
+public exchange metadata, best bid/ask, and completed OHLCV candles are
+available without an API key. The adapter uses only the unauthenticated
+`data-api.binance.vision` REST endpoints and never calls account, order,
+withdrawal, or signed endpoints.
+
+Run a read-only Binance smoke check:
+```bash
+PYTHONPATH=src python -m arena100.binance_market_data --symbol BTCUSDT --interval 15m
+```
+
+GitHub Actions also provides a manual check at **Actions → ARENA 100 -
+Binance public market-data smoke test → Run workflow**:
+https://github.com/shifaul420islam-lab/arena-100/actions/workflows/binance-market-smoke.yml
+No API key or repository secret is required. The check prints the current
+best bid/ask, calculated spread, and latest completed candle. REST
+`bookTicker` has no exchange event timestamp, so the adapter records local
+receive time; freshness means recent receipt, not a guarantee of exchange-side
+event age. For lower-latency continuous updates, a later stage can use
+Binance's public Spot WebSocket market streams.
+
+DexScreener remains the cross-chain discovery layer. Its discovered tokens
+and pools are kept separate from Binance-listed assets. A matching ticker
+symbol is **not** proof that two tokens are the same asset. A DEX market must
+have its own verified executable quote and supported candle feed before it
+can enter paper execution. Unsupported DEX pairs remain discovery-only.
+Neither provider is treated as an exhaustive listing of every global market.
+
+The hybrid collector is available as `arena100.hybrid_market.HybridMarketUniverse`.
+It returns Binance stable-quote Spot symbols and DexScreener discovery
+observations separately. The paper engine and R1g are not started by this
+collector or by the smoke-test workflow.
+
+### Optional 1inch DEX quote adapter
+
 
 A read-only 1inch Classic Swap v6.1 adapter now requests two quotes for each
 USDC market: USDC-to-token for the ask, then the exact acquired token amount
