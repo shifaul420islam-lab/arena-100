@@ -95,6 +95,14 @@ class OneInchQuoteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             OneInchQuoteProvider(api_key="", opener=lambda *a, **k: None)
 
+    def test_api_key_trims_surrounding_newline(self):
+        provider = OneInchQuoteProvider(api_key="  test-key\\n", opener=lambda *a, **k: None)
+        self.assertEqual(provider.api_key, "test-key")
+
+    def test_api_key_rejects_embedded_control_characters(self):
+        with self.assertRaisesRegex(ValueError, "invalid control character"):
+            OneInchQuoteProvider(api_key="test\\n-key", opener=lambda *a, **k: None)
+
     def test_dex_pair_is_converted_to_aggregate_route_quote_not_pool_quote(self):
         captured = []
         provider = self.provider([ask_payload(), bid_payload()], captured)
