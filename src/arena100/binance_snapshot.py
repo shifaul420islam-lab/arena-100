@@ -61,8 +61,9 @@ def build_binance_snapshot(
 
     # For Binance Spot, the pair symbol is the market identity. The quote
     # validation structure is reused with explicit Binance identity labels.
-    base = pair[:-4] if pair.endswith(("USDT", "USDC", "FDUSD", "TUSD", "USDP", "BUSD", "DAI")) else pair
-    quote = pair[len(base):] if base != pair else "UNKNOWN"
+    quote_assets = ("FDUSD", "USDT", "USDC", "TUSD", "USDP", "BUSD", "DAI")
+    quote = next((asset for asset in quote_assets if pair.endswith(asset)), "UNKNOWN")
+    base = pair[:-len(quote)] if quote != "UNKNOWN" else pair
     executable_quote = ExecutableQuote(
         market_id=pair,
         chain_id="binance_spot",
