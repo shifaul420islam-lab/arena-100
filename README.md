@@ -2,6 +2,19 @@
 
 Independent 100-bot crypto spot-trading tournament research platform.
 
+### Executable quote safety
+
+Market snapshots now fail closed when spread is missing. The quote-validation
+contract requires a provider to return a two-sided executable bid/ask quote
+for the exact pool, token pair, and requested USD notional. Quotes must be
+fresh; stale, future-dated, inverted, mismatched, or incorrectly sized quotes
+are rejected. A pool fee, reserve balance, or last traded price is not a
+substitute for an executable quote.
+
+This is a validation interface, not yet a live quote-provider integration.
+Until a supported provider is implemented and verified, R1g remains blocked;
+no zero-spread assumption or synthetic tournament result is permitted.
+
 ## Stage 1 — Tournament foundation
 Tournament rules, round accounting, qualification, bracket seeding, scoring,
 persistence, reporting, and audit-status representation.
