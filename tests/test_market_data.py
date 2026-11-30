@@ -49,6 +49,31 @@ class MarketDataTests(unittest.TestCase):
         pair.pop("pairCreatedAt")
         self.assertEqual(pair_rejection(pair, PairFilters(), NOW), "pair_too_new_or_unknown_age")
 
+    def test_rejects_malformed_pair_and_nested_market_fields(self):
+        self.assertEqual(pair_rejection(None, PairFilters(), NOW), "invalid_pair")
+        cases = [
+            ("baseToken", []),
+            ("quoteToken", None),
+            ("liquidity", "not-an-object"),
+            ("volume", []),
+            ("txns", "not-an-object"),
+        ]
+        for field, value in cases:
+            pair = sample_pair()
+            pair[field] = value
+            self.assertIsNotNone(pair_rejection(pair, PairFilters(), NOW), field)
+
+    def test_rejects_missing_price_volume_and_transaction_data(self):
+        pair = sample_pair()
+        pair.pop("priceUsd")
+        self.assertEqual(pair_rejection(pair, PairFilters(), NOW), "invalid_price")
+        pair = sample_pair()
+        pair["volume"] = {}
+        self.assertEqual(pair_rejection(pair, PairFilters(), NOW), "low_or_missing_volume")
+        pair = sample_pair()
+        pair.pop("txns")
+        self.assertEqual(pair_rejection(pair, PairFilters(), NOW), "insufficient_h1_transactions")
+
     def test_rejects_missing_token_addresses(self):
         for token_field in ("baseToken", "quoteToken"):
             pair = sample_pair()
@@ -84,6 +109,18 @@ class MarketDiscoveryIdentityTests(unittest.TestCase):
         client.latest_boosts.return_value = []
         client.search_pairs.side_effect = lambda query: query_results[query]
         return client
+
+    def test_malformed_provider_rows_are_rejected_without_crashing_cycle(self):
+        good = self._pair("ethereum", "pool-good")
+        malformed = self._pair("ethereum", "pool-bad")
+        malformed["liquidity"] = "broken"
+        client = self._client({"USDC": [None, {"chainId": "ethereum"}, malformed, good]})
+        result = MarketDiscovery(client=client, queries=("USDC",),
+                                 max_token_expansions=0).collect()
+        self.assertEqual(result.raw_pair_count, 2)
+        self.assertEqual(result.eligible_pair_count, 1)
+        self.assertEqual(len(result.observations), 1)
+        self.assertEqual(result.rejected.get("low_or_missing_liquidity"), 1)
 
     def test_duplicate_pool_from_multiple_queries_is_counted_once(self):
         pair = self._pair("ethereum", "pool-same")
