@@ -95,7 +95,7 @@ class OneInchQuoteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             OneInchQuoteProvider(api_key="", opener=lambda *a, **k: None)
 
-    def test_dex_pair_is_converted_to_exact_market_quote(self):
+    def test_dex_pair_is_converted_to_aggregate_route_quote_not_pool_quote(self):
         captured = []
         provider = self.provider([ask_payload(), bid_payload()], captured)
         pair = SimpleNamespace(
@@ -104,7 +104,7 @@ class OneInchQuoteTests(unittest.TestCase):
             base_symbol="TOKEN", quote_symbol="USDC",
         )
         quote = quote_pair(provider, pair, 100.0, 1_700_000_010)
-        self.assertEqual(quote.market_id, "ethereum:pool-1")
+        self.assertEqual(quote.market_id, f"1inch-route:ethereum:{BASE.lower()}:{USDC.lower()}")
         self.assertAlmostEqual(quote.spread_pct, (1.0 - 0.999) / 0.9995 * 100)
 
 
