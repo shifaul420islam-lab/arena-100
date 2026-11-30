@@ -121,13 +121,14 @@ network fees, accrues dollar-minute exposure, and applies the official
 qualification floor. It consumes only supplied timestamped completed-candle
 snapshots and never fetches or fabricates prices itself.
 
-**Live-start blocker:** the current DexScreener discovery and GeckoTerminal
-OHLCV sources do not provide a verified executable bid/ask spread for every
-discovered DEX pool. The strategy catalog has a spread ceiling and the snapshot
-builder requires a real spread input. The live adapter must obtain a verifiable
-pool quote/spread (or explicitly exclude that pool) before R1g can run. The
-paper engine's unit tests use synthetic fixtures strictly for accounting tests;
-those fixtures are not market data and do not constitute tournament results.
+**Live-start blocker:** the 1inch adapter currently covers only its explicitly
+supported EVM chains and USDC-quoted pools; unsupported chains and quote assets
+must be excluded. A GitHub Actions smoke test is available but has not yet been
+run with a real API key. The full pipeline must still connect eligible
+DexScreener pairs, verified quotes, completed multi-timeframe candles, and the
+one-hour runner before R1g can start. The paper engine's unit tests use
+synthetic fixtures strictly for accounting tests; those fixtures are not
+market data and do not constitute tournament results.
 API documentation: https://api.geckoterminal.com/docs/index.html
 
 ## Tournament rules
