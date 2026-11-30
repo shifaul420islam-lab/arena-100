@@ -75,7 +75,7 @@ def simulate_r1g(
         for tick in rows:
             if position is not None:
                 elapsed_minutes = max(0.0, (tick.timestamp_seconds - last_time) / 60.0)
-                if position.market_id == tick.market_id and last_price is not None:
+                if last_price is not None:
                     marked = position.quantity * last_price
                     dollar_minutes += marked * elapsed_minutes
                 if position.market_id == tick.market_id:
