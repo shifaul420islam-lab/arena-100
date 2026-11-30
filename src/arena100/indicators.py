@@ -5,6 +5,7 @@ import math
 from collections.abc import Sequence
 from .candles import Candle
 from .strategies import MarketSnapshot
+from .quote_validation import ExecutableQuote
 
 def _ema(values: Sequence[float], period: int) -> float:
     if len(values) < period:
@@ -77,14 +78,17 @@ def _adx(candles: Sequence[Candle], period: int = 14) -> float:
 def build_market_snapshot(candles_15m: Sequence[Candle],
                            candles_1h: Sequence[Candle],
                            candles_4h: Sequence[Candle],
-                           spread_pct: float) -> MarketSnapshot:
-    """Build one snapshot; spread_pct must come from a real quote source.
+                           quote: ExecutableQuote,
+                           now_seconds: int,
+                           market_id: str) -> MarketSnapshot:
+    """Build one snapshot from completed candles and a matching fresh quote.
 
     EMA fast/slow/long are EMA9/EMA21/EMA200 on 15m closes. Momentum values
     are percentage returns over 1, 1, and 1 completed candle respectively.
     """
-    if not math.isfinite(spread_pct) or spread_pct < 0:
-        raise ValueError("A finite, non-negative observed spread is required")
+    if quote.market_id != market_id:
+        raise ValueError("Executable quote belongs to a different market")
+    spread_pct = quote.require_fresh(now_seconds)
     for label, rows in (("15m", candles_15m), ("1h", candles_1h), ("4h", candles_4h)):
         if len(rows) < 2:
             raise ValueError(f"At least two completed {label} candles are required")
