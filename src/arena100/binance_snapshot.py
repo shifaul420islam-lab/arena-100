@@ -80,7 +80,8 @@ def build_binance_snapshot(
     # freshly received quote look future-dated. Mock clients without a clock
     # use the later of the supplied time and their recorded receive time.
     client_clock = getattr(client, "clock", None)
-    observed_now = int(client_clock()) if callable(client_clock) else max(
+    clock_value = client_clock() if callable(client_clock) else None
+    observed_now = int(clock_value) if isinstance(clock_value, (int, float)) else max(
         now_seconds, ticker.received_at_seconds
     )
     ticker.require_fresh(observed_now, max_quote_age_seconds)
