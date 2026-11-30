@@ -1,5 +1,7 @@
 import unittest
-from arena100.market_data import PairFilters, pair_rejection, normalize_pair
+from datetime import datetime, timezone
+from unittest.mock import Mock
+from arena100.market_data import MarketDiscovery, PairFilters, pair_rejection, normalize_pair
 
 NOW = 1_800_000_000_000
 
@@ -47,6 +49,18 @@ class MarketDataTests(unittest.TestCase):
         pair.pop("pairCreatedAt")
         self.assertEqual(pair_rejection(pair, PairFilters(), NOW), "pair_too_new_or_unknown_age")
 
+    def test_rejects_missing_token_addresses(self):
+        for token_field in ("baseToken", "quoteToken"):
+            pair = sample_pair()
+            pair[token_field]["address"] = ""
+            self.assertEqual(pair_rejection(pair, PairFilters(), NOW), "missing_identity")
+
+    def test_rejects_blank_chain_or_pool_address(self):
+        for field in ("chainId", "pairAddress"):
+            pair = sample_pair()
+            pair[field] = "  "
+            self.assertEqual(pair_rejection(pair, PairFilters(), NOW), "missing_identity")
+
     def test_normalizes_observation_without_indicators(self):
         item = normalize_pair(sample_pair(), "2026-11-30T00:00:00+00:00", "search:USDC")
         self.assertEqual(item.chain_id, "example-chain")
@@ -54,6 +68,44 @@ class MarketDataTests(unittest.TestCase):
         self.assertEqual(item.h1_buys, 8)
         self.assertEqual(item.source, "search:USDC")
         self.assertFalse(hasattr(item, "rsi"))
+
+class MarketDiscoveryIdentityTests(unittest.TestCase):
+    def _pair(self, chain, address):
+        pair = sample_pair()
+        pair["chainId"] = chain
+        pair["pairAddress"] = address
+        pair["pairCreatedAt"] = int(datetime.now(timezone.utc).timestamp() * 1000) - 86_400_000
+        return pair
+
+    def _client(self, query_results):
+        client = Mock()
+        client.request_count = 0
+        client.latest_profiles.return_value = []
+        client.latest_boosts.return_value = []
+        client.search_pairs.side_effect = lambda query: query_results[query]
+        return client
+
+    def test_duplicate_pool_from_multiple_queries_is_counted_once(self):
+        pair = self._pair("ethereum", "pool-same")
+        client = self._client({"USDC": [pair], "USDT": [dict(pair)]})
+        result = MarketDiscovery(client=client, queries=("USDC", "USDT"),
+                                 max_token_expansions=0).collect()
+        self.assertEqual(result.raw_pair_count, 1)
+        self.assertEqual(result.eligible_pair_count, 1)
+        self.assertEqual(len(result.observations), 1)
+        self.assertEqual(result.observations[0].pair_address, "pool-same")
+
+    def test_same_tickers_on_different_chains_remain_separate_pools(self):
+        first = self._pair("ethereum", "pool-eth")
+        second = self._pair("base", "pool-base")
+        client = self._client({"USDC": [first, second]})
+        result = MarketDiscovery(client=client, queries=("USDC",),
+                                 max_token_expansions=0).collect()
+        identities = {(item.chain_id, item.pair_address) for item in result.observations}
+        self.assertEqual(result.raw_pair_count, 2)
+        self.assertEqual(result.eligible_pair_count, 2)
+        self.assertEqual(identities, {("ethereum", "pool-eth"), ("base", "pool-base")})
+
 
 if __name__ == "__main__":
     unittest.main()
