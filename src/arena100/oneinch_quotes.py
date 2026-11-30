@@ -161,6 +161,11 @@ class OneInchQuoteProvider:
         notional = Decimal(str(notional_usd))
         stable_raw = self._raw_amount(notional, USDC_DECIMALS)
 
+        # Timestamp the quote attempt before network requests. The validator's
+        # caller captures its current time before fetching; timestamping after
+        # the second response can therefore appear to be in the future.
+        observed_at = int(self.clock())
+
         # Ask: spend the requested USDC notional to acquire the base token.
         ask = self._get_quote(chain, quote_address, base_address, stable_raw)
         base_decimals, _ = self._token_info(ask, "dstToken", base_address)
@@ -184,7 +189,6 @@ class OneInchQuoteProvider:
 
         ask_price = float(notional / base_quantity)
         bid_price = float(bid_usdc / base_quantity)
-        observed_at = int(self.clock())
         try:
             return ExecutableQuote(
                 market_id=market_id,
