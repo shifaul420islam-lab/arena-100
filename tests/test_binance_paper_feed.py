@@ -43,8 +43,8 @@ class BinancePaperFeedTests(unittest.TestCase):
             ask_price=100.1,
         )
         with patch("arena100.binance_paper_feed.build_binance_snapshot", return_value=result):
-            tick = build_binance_market_tick(object(), "BTCUSDT", 1_800_000_001)
-        self.assertEqual(tick.market_id, "binance:spot:ETHUSDT")
+            with self.assertRaisesRegex(ValueError, "different symbol"):
+                build_binance_market_tick(object(), "BTCUSDT", 1_800_000_001)
 
 
 if __name__ == "__main__":
