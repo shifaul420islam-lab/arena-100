@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from arena100.binance_market_data import BinanceSpotClient, BinanceCandle
 from arena100.candles import Candle
 from arena100.indicators import build_market_snapshot
-from arena100.quote_validation import ExecutableQuote
 from arena100.strategies import MarketSnapshot
 
 
@@ -21,8 +20,28 @@ class BinanceSnapshotResult:
     requested_notional_usd: float
 
 
+@dataclass(frozen=True)
+class _BinanceSnapshotQuote:
+    """Quote interface needed by indicators; no fabricated DEX token addresses."""
+    market_id: str
+    bid_price: float
+    ask_price: float
+    observed_at_seconds: int
+
+    @property
+    def spread_pct(self) -> float:
+        midpoint = (self.bid_price + self.ask_price) / 2.0
+        return (self.ask_price - self.bid_price) / midpoint * 100.0
+
+    def require_fresh(self, now_seconds: int, max_age_seconds: int = 30) -> float:
+        age = now_seconds - self.observed_at_seconds
+        if age < 0 or age > max_age_seconds:
+            raise ValueError("Binance Spot quote is future-dated or stale")
+        return self.spread_pct
+
+
 def _to_strategy_candle(row: BinanceCandle) -> Candle:
-    # Binance quote volume is denominated in the pair's quote asset (USDT/USDC).
+    # Binance quote volume is denominated in the pair's quote asset (e.g. USDT).
     return Candle(
         timestamp=row.open_time_ms // 1000,
         open=row.open,
@@ -51,41 +70,33 @@ def build_binance_snapshot(
         raise ValueError("A valid Binance symbol is required")
     if requested_notional_usd <= 0:
         raise ValueError("Requested notional must be positive")
+    if now_seconds <= 0:
+        raise ValueError("Current timestamp must be positive")
 
+    server_ms = client.server_time_ms()
     ticker = client.book_ticker(pair)
     ticker.require_fresh(now_seconds, max_quote_age_seconds)
+    if ticker.symbol != pair:
+        raise ValueError("Binance returned a quote for a different symbol")
     if ticker.bid_price * ticker.bid_quantity < requested_notional_usd:
         raise ValueError("Best bid quantity does not cover requested notional")
     if ticker.ask_price * ticker.ask_quantity < requested_notional_usd:
         raise ValueError("Best ask quantity does not cover requested notional")
 
-    # For Binance Spot, the pair symbol is the market identity. The quote
-    # validation structure is reused with explicit Binance identity labels.
-    quote_assets = ("FDUSD", "USDT", "USDC", "TUSD", "USDP", "BUSD", "DAI")
-    quote = next((asset for asset in quote_assets if pair.endswith(asset)), "UNKNOWN")
-    base = pair[:-len(quote)] if quote != "UNKNOWN" else pair
-    executable_quote = ExecutableQuote(
-        market_id=pair,
-        chain_id="binance_spot",
-        base_address=base,
-        quote_address=quote,
-        base_symbol=base,
-        quote_symbol=quote,
-        bid_price=ticker.bid_price,
-        ask_price=ticker.ask_price,
-        notional_usd=requested_notional_usd,
-        observed_at_seconds=ticker.received_at_seconds,
-        provider="binance_spot_book_ticker_top_of_book",
-    )
-
-    rows_15m = client.klines(pair, "15m", limit=250, now_ms=now_seconds * 1000)
-    rows_1h = client.klines(pair, "1h", limit=250, now_ms=now_seconds * 1000)
-    rows_4h = client.klines(pair, "4h", limit=250, now_ms=now_seconds * 1000)
+    rows_15m = client.klines(pair, "15m", limit=250, now_ms=server_ms)
+    rows_1h = client.klines(pair, "1h", limit=250, now_ms=server_ms)
+    rows_4h = client.klines(pair, "4h", limit=250, now_ms=server_ms)
     if len(rows_15m) < 201:
         raise ValueError(f"Need 201 completed 15m candles for EMA200; received {len(rows_15m)}")
     if len(rows_1h) < 2 or len(rows_4h) < 2:
         raise ValueError("Need at least two completed candles on both 1h and 4h")
 
+    executable_quote = _BinanceSnapshotQuote(
+        market_id=pair,
+        bid_price=ticker.bid_price,
+        ask_price=ticker.ask_price,
+        observed_at_seconds=ticker.received_at_seconds,
+    )
     snapshot = build_market_snapshot(
         [_to_strategy_candle(row) for row in rows_15m],
         [_to_strategy_candle(row) for row in rows_1h],
