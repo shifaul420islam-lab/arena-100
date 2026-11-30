@@ -25,6 +25,9 @@ def build_binance_market_tick(
         requested_notional_usd=requested_notional_usd,
         max_quote_age_seconds=max_quote_age_seconds,
     )
+    expected_symbol = symbol.upper().strip()
+    if result.symbol != expected_symbol:
+        raise ValueError("Binance snapshot returned a different symbol")
     # Namespace exchange markets so they cannot collide with DEX pool IDs.
     market_id = f"binance:spot:{result.symbol}"
     return MarketTick(
