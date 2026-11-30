@@ -92,7 +92,11 @@ def simulate_r1g(
                     market = tick.snapshot
                     unrealized_pct = (tick.bid_price / position.entry_price - 1.0) * 100.0
                     held_minutes = int((tick.timestamp_seconds - position.entry_timestamp) / 60)
-                    exit_now, reason = should_exit(bot, market, unrealized_pct, held_minutes)
+                    exit_now, reason = should_exit(
+                        bot, market, unrealized_pct, held_minutes,
+                        stop_distance_pct=position.stop_pct,
+                        target_distance_pct=position.target_pct,
+                    )
                     if exit_now:
                         gross = position.quantity * tick.bid_price
                         fee = gross * cfg.sell_fee_rate
