@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+from typing import Protocol
 
 
 @dataclass(frozen=True)
@@ -54,3 +55,38 @@ class ExecutableQuote:
         if age > max_age_seconds:
             raise ValueError("Executable quote is stale")
         return self.spread_pct
+
+
+class QuoteProvider(Protocol):
+    """Adapter contract for a source that can return executable two-sided quotes."""
+
+    def fetch_executable_quote(
+        self, market_id: str, base_symbol: str, quote_symbol: str,
+        notional_usd: float,
+    ) -> ExecutableQuote:
+        ...
+
+
+def require_market_quote(
+    provider: QuoteProvider,
+    market_id: str,
+    base_symbol: str,
+    quote_symbol: str,
+    notional_usd: float,
+    now_seconds: int,
+    max_age_seconds: int = 30,
+) -> ExecutableQuote:
+    """Fetch and validate an exact-market, exact-size, fresh executable quote."""
+    quote = provider.fetch_executable_quote(
+        market_id, base_symbol, quote_symbol, notional_usd
+    )
+    if not isinstance(quote, ExecutableQuote):
+        raise ValueError("Quote provider returned an unsupported quote object")
+    if (quote.market_id, quote.base_symbol.upper(), quote.quote_symbol.upper()) != (
+        market_id, base_symbol.upper(), quote_symbol.upper()
+    ):
+        raise ValueError("Quote provider returned a different market or token pair")
+    if not math.isclose(quote.notional_usd, notional_usd, rel_tol=1e-9, abs_tol=1e-9):
+        raise ValueError("Quote size does not match the requested order notional")
+    quote.require_fresh(now_seconds, max_age_seconds)
+    return quote
