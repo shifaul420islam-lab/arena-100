@@ -95,7 +95,7 @@ def simulate_r1g(
             last_time = tick.timestamp_seconds
             last_price = tick.snapshot.close if position and position.market_id == tick.market_id else last_price
 
-            if position is None and entry_count < bot.max_trades_per_round:
+            if position is None and entry_count < bot.max_trades_per_round and tick.timestamp_seconds < end:
                 signal = evaluate_entry(bot, tick.snapshot)
                 if signal.action == "BUY":
                     equity = cash
@@ -103,7 +103,7 @@ def simulate_r1g(
                     risk_cash = equity * signal.risk_budget_pct / 100.0
                     risk_limited_notional = risk_cash / stop_fraction if stop_fraction > 0 else 0.0
                     allocation_cap = equity * signal.max_position_pct / 100.0
-                    affordable = cash / (1.0 + cfg.buy_fee_rate)
+                    affordable = max(0.0, cash - network_fee_per_trade) / (1.0 + cfg.buy_fee_rate)
                     notional = min(risk_limited_notional, allocation_cap, affordable)
                     if notional >= 1.0:
                         fee = notional * cfg.buy_fee_rate
@@ -132,7 +132,7 @@ def simulate_r1g(
             cash += gross - fee - network_fee_per_trade
             network_fees += network_fee_per_trade
             trades.append(Trade("SELL", gross, final_tick.snapshot.close,
-                                final_tick.timestamp_seconds, network_fee_per_trade))
+                                end, network_fee_per_trade))
             position = None
 
         equity = cash
