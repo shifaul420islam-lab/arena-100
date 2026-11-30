@@ -8,10 +8,6 @@ on:
         required: true
         default: "ethereum"
         type: string
-      market_id:
-        description: "Unique market label, e.g. ethereum:POOL_ADDRESS"
-        required: true
-        type: string
       base_address:
         description: "Base token contract address"
         required: true
@@ -41,7 +37,6 @@ jobs:
       PYTHONPATH: src
       ONEINCH_API_KEY: ${{ secrets.ONEINCH_API_KEY }}
       MARKET_CHAIN_ID: ${{ inputs.chain_id }}
-      MARKET_ID: ${{ inputs.market_id }}
       BASE_ADDRESS: ${{ inputs.base_address }}
       BASE_SYMBOL: ${{ inputs.base_symbol }}
       QUOTE_ADDRESS: ${{ inputs.quote_address }}
@@ -61,11 +56,20 @@ jobs:
           from arena100.oneinch_quotes import OneInchQuoteProvider
           from arena100.quote_validation import require_market_quote
 
+          if not os.environ.get("ONEINCH_API_KEY"):
+              raise SystemExit("Missing repository secret ONEINCH_API_KEY; no quote request sent")
+          notional = float(os.environ["NOTIONAL_USD"])
+          if not (notional > 0 and notional < float("inf")):
+              raise SystemExit("NOTIONAL_USD must be finite and positive")
           provider = OneInchQuoteProvider()
           now = int(time.time())
           quote = require_market_quote(
               provider=provider,
-              market_id=os.environ["MARKET_ID"],
+              market_id=(
+                  "1inch-route:" + os.environ["MARKET_CHAIN_ID"] + ":"
+                  + os.environ["BASE_ADDRESS"].lower() + ":"
+                  + os.environ["QUOTE_ADDRESS"].lower()
+              ),
               base_symbol=os.environ["BASE_SYMBOL"],
               quote_symbol="USDC",
               notional_usd=float(os.environ["NOTIONAL_USD"]),
@@ -75,8 +79,9 @@ jobs:
               now_seconds=now,
               max_age_seconds=30,
           )
-          print("LIVE QUOTE CHECK PASSED")
-          print(f"market_id={quote.market_id}")
+          print("AGGREGATED ROUTE QUOTE CHECK PASSED")
+          print("market_scope=1inch_aggregated_token_route_not_specific_dex_pool")
+          print(f"route_id={quote.market_id}")
           print(f"provider={quote.provider}")
           print(f"notional_usd={quote.notional_usd:.2f}")
           print(f"bid_price={quote.bid_price:.12g}")
