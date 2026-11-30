@@ -2,57 +2,60 @@
 
 Independent 100-bot crypto spot-trading tournament research platform.
 
-## Current status — Stage 1 foundation
+## Stage 1 — Tournament foundation
+The repository contains tournament rules, round accounting, qualification,
+bracket seeding, scoring, persistence, reporting, and audit-status representation.
 
-This repository currently contains the tournament rules, round accounting models,
-qualification checks, bracket seeding, scoring, and unit tests. The Stage 1
-foundation does not yet connect to DexScreener, run strategies, simulate market
-fills, or provide a dashboard.
+## Stage 2 — 100 original strategies
+The strategy catalog contains exactly 100 distinct bot specifications:
+10 families × 10 independently parameterized variants.
+
+Families:
+1. Trend following
+2. Momentum
+3. Breakout
+4. Mean reversion
+5. Volume expansion
+6. Volatility regime
+7. Multi-timeframe alignment
+8. Regime adaptive
+9. Price action / VWAP structure
+10. Hybrid composite
+
+Each bot has its own entry and exit description, thresholds, risk budget,
+maximum position allocation, ATR stop multiplier, reward/risk target, maximum
+holding time, and trade-count cap. The Python evaluator accepts a normalized
+market-feature snapshot and returns BUY/HOLD plus explicit reasons and risk
+distances. Exit checks return named exit reasons.
+
+These are original ARENA 100 strategies, not claims about private Rubicon bot
+prompts or undisclosed competitor logic. They have not yet been backtested or
+ranked. No win rate or profitability is asserted.
 
 ## Tournament rules
-
-- 100 original strategy-bot slots.
-- Seven official rounds: R1g, R2a, R3a, R4a, R5a, R6a, R7b.
-- R1g is the only source of canonical seeding. Exactly 73 qualifiers are accepted;
-  seeds 1–64 enter the knockout bracket.
+- 100 bot slots; official rounds R1g, R2a, R3a, R4a, R5a, R6a, R7b.
+- Only R1g supplies seeding; 73 accepted qualifiers, seeds 1–64 enter knockout.
 - Six knockout rounds reduce 64 entrants to one champion.
-- Each bot receives a fresh $1,000 paper bankroll for every 60-minute round.
-  Round P&L is added without compounding.
-- Participation requires at least $100 cumulative buys AND 1,000 dollar-minutes
-  of exposure.
-- A non-qualifying bot forfeits. Otherwise, higher round P&L wins; ties go to
-  the better (lower-numbered) seed.
-- From R5a onward, a winner must both qualify and finish profitable.
-- Knockout observations are intended to refresh every 20 seconds.
-- Buy and sell fees are each 0.5%; configurable network fees are additional.
-- Simulated slippage is zero. Observed prices may gap beyond stop/target levels.
-- Eight random controls, one BUZZ-DIP rule control, and a cash reference are
+- Fresh $1,000 paper bankroll for every bot in every 60-minute round.
+- Participation requires at least $100 cumulative buys AND 1,000 dollar-minutes.
+- A non-qualifier forfeits; otherwise higher round P&L wins; ties go to better seed.
+- From R5a onward, a standing winner must qualify and be profitable.
+- Intended knockout market observations every 20 seconds.
+- 0.5% buy fee and 0.5% sell fee, plus configurable network fees.
+- Zero simulated slippage; observed prices may gap beyond stop/target levels.
+- Eight random controls, one BUZZ-DIP rule control, and a cash reference remain
   outside the winner pool.
 
-## Market universe and safety
+## Market universe and execution status
+The intended market universe is all DexScreener-supported chains. Live discovery,
+pair eligibility, market filters, timestamped observation ingestion, paper fills,
+and round orchestration are not implemented yet. Strategy evaluation is not a
+live-data connection or execution engine.
 
-The intended market source is DexScreener across all supported chains. Discovery,
-pair eligibility, liquidity/age filters, price observation, and execution
-simulation are future stages. This foundation does not claim that all chains
-have been queried yet.
+## Safety
+Paper-only. No wallets, private keys, exchange credentials, or real orders.
 
-Paper-only: no wallets, private keys, exchange credentials, or real orders.
-
-## Run tests
-
+## Tests
 ```bash
-python -m unittest discover -s tests -v
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
-
-## Roadmap
-
-1. Tournament rules and accounting foundation.
-2. Define 100 distinct original strategy specifications.
-3. DexScreener discovery across supported chains with explicit market filters.
-4. Deterministic paper execution using timestamped observations.
-5. Tournament orchestration, ledger reconciliation, and audit reporting.
-6. Web dashboard, charts, profiles, and rankings.
-
-All reported performance must come from recorded observations and executed
-paper-simulation events. Never fabricate qualifiers, seeds, trades, prices,
-returns, or audit results.
