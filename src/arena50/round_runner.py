@@ -1,0 +1,174 @@
+"""Clock-controlled 60-minute ARENA 50 paper round coordinator.
+
+The coordinator consumes caller-supplied live market bundles. It never fabricates
+prices, forces a trade, sleeps, fetches network data, or sends exchange orders.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any, Iterable
+
+from .config import Arena50Config, KNOCKOUT_ROUNDS
+from .manager import Arena50PaperManager, BotTickResult
+from .paper import PaperAccount
+from .qualification import evaluate_participation
+
+
+def _parse_aware(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("Round timestamps must include a timezone")
+    return parsed
+
+
+@dataclass(frozen=True)
+class BotRoundResult:
+    bot_id: str
+    summary: dict[str, Any]
+    qualified: bool
+    qualification_reasons: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class RoundSettlement:
+    round_id: str
+    started_at: str
+    settled_at: str
+    bot_results: tuple[BotRoundResult, ...]
+
+
+class Arena50RoundSession:
+    def __init__(
+        self,
+        round_id: str,
+        started_at: str,
+        accounts: dict[str, PaperAccount],
+        config: Arena50Config | None = None,
+    ):
+        self.config = config or Arena50Config()
+        if round_id not in KNOCKOUT_ROUNDS:
+            raise ValueError("Only the six official knockout rounds can be run here")
+        self.started = _parse_aware(started_at)
+        self.ends = self.started + timedelta(minutes=self.config.round_minutes)
+        self.round_id = round_id
+        expected = {account.bot_id for account in accounts.values()}
+        if len(accounts) != self.config.bot_count or len(expected) != self.config.bot_count:
+            raise ValueError("Round session requires exactly 50 unique bot accounts")
+        if any(account.round_id != round_id for account in accounts.values()):
+            raise ValueError("Every account must belong to this round")
+        self.accounts = accounts
+        self.manager = Arena50PaperManager(accounts)
+        self.last_tick: datetime | None = None
+        self.tick_count = 0
+        self.action_history: list[dict[str, Any]] = []
+        self.settled = False
+
+    def process_tick(
+        self,
+        timestamp: str,
+        bundles: Iterable[Any],
+        network_fees_by_symbol: dict[str, float] | None = None,
+    ) -> list[BotTickResult]:
+        if self.settled:
+            raise ValueError("Round is already settled")
+        now = _parse_aware(timestamp)
+        if now < self.started or now > self.ends:
+            raise ValueError("Tick timestamp is outside the 60-minute round")
+        if self.last_tick is not None:
+            elapsed = (now - self.last_tick).total_seconds()
+            if elapsed < self.config.observation_seconds:
+                raise ValueError("Market observations must be at least 20 seconds apart")
+            if elapsed > self.config.observation_seconds * 2:
+                raise ValueError("Missed the 20-second observation window; tick rejected")
+        items = list(bundles)
+        if not items:
+            raise ValueError("At least one live market bundle is required per tick")
+        symbols = [item.symbol for item in items]
+        if len(symbols) != len(set(symbols)):
+            raise ValueError("A market symbol may appear only once per tick")
+
+        fees = network_fees_by_symbol or {}
+        results: list[BotTickResult] = []
+        for item in items:
+            item.quote.require_fresh(int(now.timestamp()))
+            if item.quote_market_id != item.quote.market_id:
+                raise ValueError("Bundle quote market identity is inconsistent")
+            results.extend(self.manager.process_snapshot(
+                item.symbol, item.snapshot, timestamp,
+                network_fee_usd=fees.get(item.symbol, 0.0),
+                quote=item.quote, market_id=item.quote_market_id,
+            ))
+        self.last_tick = now
+        self.tick_count += 1
+        self.action_history.append({
+            "timestamp": timestamp,
+            "symbols": symbols,
+            "actions": [
+                {"bot_id": r.bot_id, "symbol": r.symbol, "action": r.action,
+                 "reason": r.reason, "trade_id": r.trade_id}
+                for r in results
+            ],
+        })
+        return results
+
+    def settle(
+        self,
+        timestamp: str,
+        final_bundles: Iterable[Any],
+        network_fees_by_symbol: dict[str, float] | None = None,
+    ) -> RoundSettlement:
+        if self.settled:
+            raise ValueError("Round is already settled")
+        now = _parse_aware(timestamp)
+        if now < self.ends:
+            raise ValueError("A 60-minute round cannot settle before its scheduled end")
+        items = list(final_bundles)
+        by_symbol = {item.symbol: item for item in items}
+        if len(by_symbol) != len(items):
+            raise ValueError("Final market bundles contain duplicate symbols")
+        required = {symbol for account in self.accounts.values()
+                    for symbol in account.positions}
+        missing = required - set(by_symbol)
+        if missing:
+            raise ValueError(
+                "Final executable bid quotes are missing for open positions: "
+                + ", ".join(sorted(missing))
+            )
+        final_prices: dict[str, float] = {}
+        for symbol in required:
+            item = by_symbol[symbol]
+            item.quote.require_fresh(int(now.timestamp()))
+            if item.quote_market_id != item.quote.market_id:
+                raise ValueError("Final bundle quote market identity is inconsistent")
+            final_prices[symbol] = item.quote.bid_price
+
+        fees = network_fees_by_symbol or {}
+        results: list[BotRoundResult] = []
+        for bot_id, account in self.accounts.items():
+            for symbol in list(account.positions):
+                account.sell(
+                    symbol, final_prices[symbol], timestamp,
+                    network_fee_usd=fees.get(symbol, 0.0),
+                    reason="ROUND_END",
+                )
+            summary = account.summary()
+            participation = evaluate_participation(
+                account.completed_round_trips,
+                account.cumulative_buys_usd,
+                account.dollar_minutes,
+                self.config,
+            )
+            results.append(BotRoundResult(
+                bot_id=bot_id,
+                summary=summary,
+                qualified=participation.qualified,
+                qualification_reasons=participation.reasons,
+            ))
+        self.settled = True
+        return RoundSettlement(
+            round_id=self.round_id,
+            started_at=self.started.isoformat(),
+            settled_at=now.isoformat(),
+            bot_results=tuple(results),
+        )
