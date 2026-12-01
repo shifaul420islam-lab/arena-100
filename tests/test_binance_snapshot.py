@@ -65,13 +65,13 @@ class BinanceSnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "201 completed 15m"):
             build_binance_snapshot(client, "BTCUSDT", 1000, 100.0)
 
-    def test_fails_when_top_of_book_cannot_cover_notional(self):
+    def test_fails_when_cumulative_ask_depth_cannot_cover_notional(self):
         client = Mock()
         client.book_ticker.return_value = BinanceBookTicker(
             "BTCUSDT", 100.0, 0.1, 100.01, 0.1, 1000
         )
         client.order_book_depth.return_value = make_depth(
-            bid_levels=[(100.0, 0.1)], ask_levels=[(100.01, 0.1)]
+            bid_levels=[(100.0, 10.0)], ask_levels=[(100.01, 0.1)]
         )
         with self.assertRaisesRegex(ValueError, "Cumulative ask depth"):
             build_binance_snapshot(client, "BTCUSDT", 1000, 100.0)
