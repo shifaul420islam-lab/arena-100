@@ -108,7 +108,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "WickReclaimer",
@@ -127,7 +129,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "FibRetraceFalcon",
@@ -146,7 +150,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "CloudSentinel",
@@ -165,7 +171,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "TrendHelix",
@@ -184,7 +192,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "VolumeDiver",
@@ -203,7 +213,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "PivotPhoenix",
@@ -222,7 +234,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "FlowAccumulator",
@@ -241,7 +255,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "SARStriker",
@@ -260,7 +276,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "KlingerPulse",
@@ -279,7 +297,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "BreadthBeacon",
@@ -298,7 +318,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "KalmanCompass",
@@ -317,7 +339,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "HurstNavigator",
@@ -336,7 +360,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "FractalEdge",
@@ -355,7 +381,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "AroonSentinel",
@@ -374,7 +402,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "VortexVoyager",
@@ -393,7 +423,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "TRIXVector",
@@ -412,7 +444,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "FisherTurn",
@@ -431,7 +465,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "CCIFrontier",
@@ -450,7 +486,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "ForceField",
@@ -469,7 +507,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "EaseOfMotion",
@@ -488,7 +528,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "ADLCompass",
@@ -507,7 +549,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "ElderRay",
@@ -526,7 +570,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "ChandeSurge",
@@ -545,7 +591,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "PPOPathfinder",
@@ -564,7 +612,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "KAMAAssassin",
@@ -583,7 +633,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "T3Glider",
@@ -602,7 +654,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "LinearChannel",
@@ -621,7 +675,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "MedianPricePilot",
@@ -640,7 +696,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "RangeExpansion",
@@ -659,7 +717,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "CandlePressure",
@@ -678,7 +738,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "ThreeBarReversal",
@@ -697,7 +759,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "InsideBarSpring",
@@ -716,7 +780,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "OutsideBarTrap",
@@ -735,7 +801,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "TweezerTurn",
@@ -754,7 +822,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "MarubozuDrive",
@@ -773,7 +843,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "GaplessSession",
@@ -792,7 +864,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "WeeklySeason",
@@ -811,7 +885,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "VolTargetPilot",
@@ -830,7 +906,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "CorrelationSentinel",
@@ -849,7 +927,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "PairSpreadArb",
@@ -868,7 +948,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "ResidualMomentum",
@@ -887,7 +969,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "BetaNeutralRotor",
@@ -906,7 +990,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "LiquidityVacuum",
@@ -925,7 +1011,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "TradeFlowImbalance",
@@ -944,7 +1032,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "OrderBookPressure",
@@ -963,7 +1053,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "AuctionReclaim",
@@ -982,7 +1074,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "RangeAcceptance",
@@ -1001,7 +1095,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "RegimeEnsemble",
@@ -1020,7 +1116,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     },
     {
       "bot_id": "DrawdownGuardian",
@@ -1039,7 +1137,9 @@
       "wins": 0,
       "losses": 0,
       "open_position": null,
-      "equity_curve": []
+      "equity_curve": [],
+      "participation_required_each_round": true,
+      "minimum_completed_trades_per_round": 1
     }
   ],
   "trades": [],
@@ -1060,7 +1160,11 @@
   "participation_floor": {
     "cumulative_bought_usd": 50,
     "exposure_dollar_minutes": 1000,
-    "source_text": "$50 cumulative bought AND 1,00 dollar-minutes of exposure; numeric formatting requires confirmation"
+    "minimum_completed_trades_per_bot_per_round": 1,
+    "mandatory_for_all_50_bots_each_round": true,
+    "qualifying_trade_definition": "At least one completed spot round trip: buy followed by sale, with cumulative bought notional and dollar-minute exposure floors satisfied.",
+    "noncompliance": "FORFEIT",
+    "note": "No bot may be silently exempted. A bot that does not complete the minimum qualifying trade in a round is recorded as a forfeit. Do not fabricate trades or bypass strategy/risk checks."
   },
   "official_scope": [
     "R1g",
@@ -1127,5 +1231,12 @@
       "R6a",
       "R7b"
     ]
+  },
+  "execution_requirements": {
+    "every_competitor_must_trade_each_round": true,
+    "minimum_completed_round_trips_per_bot_per_round": 1,
+    "enforce_participation_floor": true,
+    "controls_excluded_from_competitor_requirement": true,
+    "controls_note": "Random-selection, BUZZ-DIP and cash reference controls remain outside the 50-bot winner pool and are reported separately."
   }
 }
