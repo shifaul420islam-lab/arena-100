@@ -91,7 +91,9 @@ class PaperAccount:
             if elapsed < 0:
                 raise PaperTradingError("timestamps must be chronological")
             for symbol, position in self.positions.items():
-                price = prices.get(symbol, self._last_prices.get(symbol))
+                # Integrate the last known mark over the elapsed interval; the
+                # newly arrived quote applies only to the next interval.
+                price = self._last_prices.get(symbol, prices.get(symbol))
                 if price is not None:
                     self.dollar_minutes += position.quantity * price * elapsed
         self._last_mark_at = now
