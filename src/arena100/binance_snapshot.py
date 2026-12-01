@@ -64,9 +64,9 @@ def build_binance_snapshot(
 ) -> BinanceSnapshotResult:
     """Fetch complete 15m/1h/4h history and build one validated snapshot.
 
-    The best bid and ask quantities must each cover the requested notional.
-    This is a conservative top-of-book size check, not a full depth/slippage
-    model. No orders are submitted and no paper round is started.
+    Cumulative bid and ask depth within 0.5% of the best quote must each cover
+    the requested notional. This validates displayed liquidity but does not
+    model depth-weighted fills or slippage. No orders are submitted.
     """
     pair = symbol.upper().strip()
     if not pair or not pair.isalnum():
@@ -78,22 +78,27 @@ def build_binance_snapshot(
 
     server_ms = client.server_time_ms()
     ticker = client.book_ticker(pair)
-    # The caller may have sampled time just before the HTTP request. Use the
-    # client's clock after receipt so a one-second boundary cannot make a
-    # freshly received quote look future-dated. Mock clients without a clock
-    # use the later of the supplied time and their recorded receive time.
+    depth = client.order_book_depth(pair, limit=100)
+    # Use the client's clock after both HTTP responses so fresh observations
+    # are not rejected at a one-second boundary.
     client_clock = getattr(client, "clock", None)
     clock_value = client_clock() if callable(client_clock) else None
     observed_now = int(clock_value) if isinstance(clock_value, (int, float)) else max(
-        now_seconds, ticker.received_at_seconds
+        now_seconds, ticker.received_at_seconds, depth.received_at_seconds
     )
     ticker.require_fresh(observed_now, max_quote_age_seconds)
-    if ticker.symbol != pair:
-        raise ValueError("Binance returned a quote for a different symbol")
-    if ticker.bid_price * ticker.bid_quantity < requested_notional_usd:
-        raise ValueError("Best bid quantity does not cover requested notional")
-    if ticker.ask_price * ticker.ask_quantity < requested_notional_usd:
-        raise ValueError("Best ask quantity does not cover requested notional")
+    depth.require_fresh(observed_now, max_quote_age_seconds)
+    if ticker.symbol != pair or depth.symbol != pair:
+        raise ValueError("Binance returned market data for a different symbol")
+    # Do not require one price level alone to cover the whole paper allocation.
+    # Sum executable displayed notional across up to 100 levels, but only
+    # within 0.5% of the observed best quote to reject distant thin liquidity.
+    bid_depth_usd = depth.notional_within("bid", ticker.bid_price, 0.5)
+    ask_depth_usd = depth.notional_within("ask", ticker.ask_price, 0.5)
+    if bid_depth_usd < requested_notional_usd:
+        raise ValueError("Cumulative bid depth within 0.5% does not cover requested notional")
+    if ask_depth_usd < requested_notional_usd:
+        raise ValueError("Cumulative ask depth within 0.5% does not cover requested notional")
 
     rows_15m = client.klines(pair, "15m", limit=250, now_ms=server_ms)
     rows_1h = client.klines(pair, "1h", limit=250, now_ms=server_ms)
