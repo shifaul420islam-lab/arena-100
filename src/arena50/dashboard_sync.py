@@ -69,6 +69,12 @@ def merge_dashboard(latest: dict[str, Any],
 
     known = set(bot_by_id)
     for round_id, bundle in reports.items():
+        if round_id not in KNOCKOUT_ROUNDS or bundle.get("round_id") != round_id:
+            raise ValueError(f"{round_id}: report is outside official scope or has mismatched identity")
+        if bundle.get("schema_version") != 1 or bundle.get("ledger", {}).get("integrity") != "PASS":
+            raise ValueError(f"{round_id}: report schema or ledger integrity is invalid")
+        if len(bundle.get("bot_results", [])) != 50:
+            raise ValueError(f"{round_id}: expected exactly 50 bot results")
         ids = {row["bot_id"] for row in bundle["bot_results"]}
         if ids != known:
             raise ValueError(f"{round_id}: report bot IDs do not match dashboard catalog")
