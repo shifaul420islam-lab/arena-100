@@ -11,6 +11,7 @@ class Arena50FoundationTests(unittest.TestCase):
         self.assertEqual(len(BOT_CATALOG), 50)
         self.assertEqual(len(BOT_NAMES), 50)
         self.assertEqual(len({b.name for b in BOT_CATALOG}), 50)
+        self.assertEqual(len({b.family for b in BOT_CATALOG}), 10)
 
     def test_official_config(self):
         cfg = Arena50Config()
