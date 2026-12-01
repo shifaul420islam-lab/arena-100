@@ -1,12 +1,13 @@
 import unittest
 from types import SimpleNamespace
-from datetime import datetime, timezone
+from datetime import datetime
 
 from arena100.quote_validation import ExecutableQuote
 from arena100.strategies import MarketSnapshot
 from arena50.catalog import BOT_CATALOG
 from arena50.paper import new_round_accounts
 from arena50.round_runner import Arena50RoundSession
+from arena50.ledger import RoundLedger
 
 
 START = "2026-12-02T00:00:00+00:00"
@@ -47,12 +48,15 @@ class Arena50RoundRunnerTests(unittest.TestCase):
         self.accounts = new_round_accounts([b.bot_id for b in BOT_CATALOG], "R2a")
         self.session = Arena50RoundSession("R2a", START, self.accounts)
 
-    def test_tick_processes_all_50_without_forcing_trades(self):
+    def test_tick_processes_all_50_without_forcing_trades_and_records_ledger(self):
         rows = self.session.process_tick(START, [bundle()])
         self.assertEqual(len(rows), 50)
         self.assertTrue(all(row.action == "HOLD" for row in rows))
         self.assertEqual(self.session.tick_count, 1)
         self.assertTrue(all(not account.trades for account in self.accounts.values()))
+        valid, message = RoundLedger.verify_jsonl(self.session.ledger.to_jsonl())
+        self.assertTrue(valid, message)
+        self.assertEqual(len(self.session.ledger.events), 1)
 
     def test_rejects_ticks_less_than_20_seconds_apart(self):
         self.session.process_tick(START, [bundle()])
@@ -77,9 +81,11 @@ class Arena50RoundRunnerTests(unittest.TestCase):
         self.assertTrue(all(not row.qualified for row in result.bot_results))
         self.assertTrue(all("NO_QUALIFYING_COMPLETED_TRADE" in row.qualification_reasons
                             for row in result.bot_results))
+        self.assertEqual(self.session.ledger.events[-1]["event_type"], "ROUND_SETTLEMENT")
+        valid, message = RoundLedger.verify_jsonl(self.session.ledger.to_jsonl())
+        self.assertTrue(valid, message)
 
     def test_settlement_requires_final_bid_for_every_open_position(self):
-        # Use a deliberately valid entry snapshot to open at least one position.
         valid = market(
             close=100.0, ema_fast=102.0, ema_slow=100.0, ema_long=95.0,
             rsi=48.0, volume_ratio=2.5, adx=28.0, macd_hist=.5,
@@ -91,6 +97,8 @@ class Arena50RoundRunnerTests(unittest.TestCase):
         first = SimpleNamespace(**{**first.__dict__, "snapshot": valid})
         rows = self.session.process_tick(START, [first])
         self.assertTrue(any(row.action == "BUY" for row in rows))
+        event_types = [event["event_type"] for event in self.session.ledger.events]
+        self.assertIn("PAPER_TRADE", event_types)
         with self.assertRaisesRegex(ValueError, "missing"):
             self.session.settle("2026-12-02T01:00:00+00:00", [])
 
