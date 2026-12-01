@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from arena100.binance_market_data import BinanceBookTicker, BinanceCandle
+from arena100.binance_market_data import BinanceBookTicker, BinanceCandle, BinanceOrderBookDepth
 from arena100.binance_snapshot import build_binance_snapshot
 
 
@@ -23,12 +23,22 @@ def make_rows(count, interval_ms):
     return rows
 
 
+def make_depth(bid_levels=None, ask_levels=None, received_at=1000):
+    return BinanceOrderBookDepth(
+        "BTCUSDT",
+        tuple(bid_levels or [(100.0, 10.0)]),
+        tuple(ask_levels or [(100.01, 10.0)]),
+        received_at,
+    )
+
+
 class BinanceSnapshotTests(unittest.TestCase):
     def test_builds_snapshot_from_completed_multi_timeframe_data(self):
         client = Mock()
         client.book_ticker.return_value = BinanceBookTicker(
             "BTCUSDT", 100.0, 10.0, 100.01, 10.0, 1000
         )
+        client.order_book_depth.return_value = make_depth()
         client.klines.side_effect = [
             make_rows(220, 15 * 60 * 1000),
             make_rows(20, 60 * 60 * 1000),
@@ -59,8 +69,30 @@ class BinanceSnapshotTests(unittest.TestCase):
         client.book_ticker.return_value = BinanceBookTicker(
             "BTCUSDT", 100.0, 0.1, 100.01, 0.1, 1000
         )
-        with self.assertRaisesRegex(ValueError, "does not cover"):
+        client.order_book_depth.return_value = make_depth(
+            bid_levels=[(100.0, 0.1)], ask_levels=[(100.01, 0.1)]
+        )
+        with self.assertRaisesRegex(ValueError, "Cumulative ask depth"):
             build_binance_snapshot(client, "BTCUSDT", 1000, 100.0)
+
+    
+    def test_cumulative_depth_passes_when_best_level_alone_is_too_small(self):
+        client = Mock()
+        client.book_ticker.return_value = BinanceBookTicker(
+            "BTCUSDT", 100.0, 0.1, 100.01, 0.1, 1000
+        )
+        client.order_book_depth.return_value = make_depth(
+            bid_levels=[(100.0, 0.6), (99.9, 0.6)],
+            ask_levels=[(100.01, 0.6), (100.02, 0.6)],
+        )
+        client.klines.side_effect = [
+            make_rows(220, 15 * 60 * 1000),
+            make_rows(20, 60 * 60 * 1000),
+            make_rows(20, 4 * 60 * 60 * 1000),
+        ]
+        result = build_binance_snapshot(client, "BTCUSDT", 1000, 100.0)
+        self.assertEqual(result.symbol, "BTCUSDT")
+        self.assertEqual(client.order_book_depth.call_count, 1)
 
 
 if __name__ == "__main__":
