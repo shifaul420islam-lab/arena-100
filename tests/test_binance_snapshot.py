@@ -56,6 +56,7 @@ class BinanceSnapshotTests(unittest.TestCase):
         client.book_ticker.return_value = BinanceBookTicker(
             "BTCUSDT", 100.0, 10.0, 100.01, 10.0, 1000
         )
+        client.order_book_depth.return_value = make_depth()
         client.klines.side_effect = [
             make_rows(200, 15 * 60 * 1000),
             make_rows(20, 60 * 60 * 1000),
