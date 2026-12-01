@@ -5,11 +5,12 @@ prices, forces a trade, sleeps, fetches network data, or sends exchange orders.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from typing import Any, Iterable
 
 from .config import Arena50Config, KNOCKOUT_ROUNDS
+from .ledger import RoundLedger
 from .manager import Arena50PaperManager, BotTickResult
 from .paper import PaperAccount
 from .qualification import evaluate_participation
@@ -59,6 +60,7 @@ class Arena50RoundSession:
             raise ValueError("Every account must belong to this round")
         self.accounts = accounts
         self.manager = Arena50PaperManager(accounts)
+        self.ledger = RoundLedger(round_id)
         self.last_tick: datetime | None = None
         self.tick_count = 0
         self.action_history: list[dict[str, Any]] = []
@@ -99,17 +101,26 @@ class Arena50RoundSession:
                 network_fee_usd=fees.get(item.symbol, 0.0),
                 quote=item.quote, market_id=item.quote_market_id,
             ))
-        self.last_tick = now
-        self.tick_count += 1
-        self.action_history.append({
-            "timestamp": timestamp,
+        tick_event = {
             "symbols": symbols,
             "actions": [
                 {"bot_id": r.bot_id, "symbol": r.symbol, "action": r.action,
                  "reason": r.reason, "trade_id": r.trade_id}
                 for r in results
             ],
-        })
+        }
+        self.ledger.append("MARKET_TICK", timestamp, tick_event)
+        for result in results:
+            if result.trade_id is not None:
+                account = self.accounts[result.bot_id]
+                trade = account.trades[result.trade_id - 1]
+                self.ledger.append(
+                    "PAPER_TRADE", trade.timestamp,
+                    {"bot_id": result.bot_id, **asdict(trade)},
+                )
+        self.last_tick = now
+        self.tick_count += 1
+        self.action_history.append({"timestamp": timestamp, **tick_event})
         return results
 
     def settle(
@@ -145,6 +156,8 @@ class Arena50RoundSession:
 
         fees = network_fees_by_symbol or {}
         results: list[BotRoundResult] = []
+        prior_trade_counts = {bot_id: len(account.trades)
+                              for bot_id, account in self.accounts.items()}
         for bot_id, account in self.accounts.items():
             for symbol in list(account.positions):
                 account.sell(
@@ -165,10 +178,27 @@ class Arena50RoundSession:
                 qualified=participation.qualified,
                 qualification_reasons=participation.reasons,
             ))
-        self.settled = True
-        return RoundSettlement(
+
+        for bot_id, account in self.accounts.items():
+            for trade in account.trades[prior_trade_counts[bot_id]:]:
+                self.ledger.append(
+                    "PAPER_TRADE", trade.timestamp,
+                    {"bot_id": bot_id, **asdict(trade)},
+                )
+        settlement = RoundSettlement(
             round_id=self.round_id,
             started_at=self.started.isoformat(),
             settled_at=now.isoformat(),
             bot_results=tuple(results),
         )
+        self.ledger.append("ROUND_SETTLEMENT", timestamp, {
+            "tick_count": self.tick_count,
+            "bots": [
+                {"bot_id": row.bot_id, "summary": row.summary,
+                 "qualified": row.qualified,
+                 "qualification_reasons": list(row.qualification_reasons)}
+                for row in results
+            ],
+        })
+        self.settled = True
+        return settlement
