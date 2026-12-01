@@ -1,0 +1,96 @@
+"""Serialize completed ARENA 50 paper rounds for audit and dashboard ingestion."""
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from .ledger import RoundLedger
+from .round_runner import RoundSettlement, Arena50RoundSession
+
+
+def build_round_bundle(
+    session: Arena50RoundSession,
+    settlement: RoundSettlement,
+) -> dict[str, Any]:
+    if not session.settled or settlement.round_id != session.round_id:
+        raise ValueError("Only the matching, fully settled round can be exported")
+    ledger_text = session.ledger.to_jsonl()
+    valid, message = RoundLedger.verify_jsonl(ledger_text)
+    if not valid:
+        raise ValueError(f"Refusing to export an invalid ledger: {message}")
+
+    bot_results = []
+    trades = []
+    for result in settlement.bot_results:
+        account = session.accounts[result.bot_id]
+        bot_results.append({
+            "bot_id": result.bot_id,
+            "round_id": settlement.round_id,
+            "summary": result.summary,
+            "qualified": result.qualified,
+            "qualification_reasons": list(result.qualification_reasons),
+        })
+        for trade in account.trades:
+            trades.append({
+                "timestamp_utc": trade.timestamp,
+                "round_id": trade.round_id if hasattr(trade, "round_id") else settlement.round_id,
+                "bot_id": result.bot_id,
+                "symbol": trade.symbol,
+                "side": trade.side,
+                "price": trade.price,
+                "quantity": trade.quantity,
+                "notional": trade.gross_usd,
+                "fee": trade.fee_usd,
+                "network_fee": trade.network_fee_usd,
+                "slippage": 0.0,
+                "realized_pnl": trade.realized_pnl_usd,
+                "execution_class": "COMPETITOR",
+                "reason": trade.reason,
+                "trade_id": trade.trade_id,
+            })
+    return {
+        "schema_version": 1,
+        "tournament": "ARENA 50 · TOURNAMENT 03",
+        "round_id": settlement.round_id,
+        "started_at_utc": settlement.started_at,
+        "settled_at_utc": settlement.settled_at,
+        "tick_count": session.tick_count,
+        "bot_results": bot_results,
+        "trades": trades,
+        "ledger": {
+            "integrity": "PASS",
+            "verification": message,
+            "event_count": len(session.ledger.events),
+            "final_hash": session.ledger.events[-1]["event_hash"],
+            "events": session.ledger.events,
+        },
+    }
+
+
+def export_round_bundle(
+    session: Arena50RoundSession,
+    settlement: RoundSettlement,
+    output_dir: str | Path,
+) -> dict[str, str]:
+    bundle = build_round_bundle(session, settlement)
+    target = Path(output_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    round_path = target / f"{settlement.round_id}.json"
+    trades_path = target / f"{settlement.round_id}-trades.json"
+    ledger_path = target / f"{settlement.round_id}-ledger.jsonl"
+    round_path.write_text(
+        json.dumps(bundle, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    trades_path.write_text(
+        json.dumps(bundle["trades"], indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    ledger_path.write_text(session.ledger.to_jsonl(), encoding="utf-8")
+    return {
+        "round_report": str(round_path),
+        "trades": str(trades_path),
+        "ledger": str(ledger_path),
+    }
