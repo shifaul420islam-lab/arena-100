@@ -3,10 +3,6 @@ name: ARENA 50 engine tests
 on:
   push:
     branches: [arena50-engine]
-    paths:
-      - "src/arena50/**"
-      - "tests/test_arena50_*.py"
-      - ".github/workflows/arena50-engine-tests.yml"
   workflow_dispatch:
 
 permissions:
