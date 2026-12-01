@@ -9,10 +9,10 @@ from datetime import datetime
 from dataclasses import dataclass
 from typing import Any
 
-from arena100.strategies import should_exit
+from arena100.strategies import evaluate_entry, should_exit
 from .catalog import BOT_BY_ID, BOT_CATALOG
-from .paper import PaperAccount, PaperTradingError
-from .signals import evaluate_competitors, execute_paper_entry
+from .paper import PaperAccount
+from .signals import size_entry
 
 
 @dataclass(frozen=True)
@@ -65,12 +65,15 @@ class Arena50PaperManager:
                                                  "POSITION_OPEN", None))
                 continue
 
-            signal = __import__("arena100.strategies", fromlist=["evaluate_entry"]).evaluate_entry(spec, market)
+            if account.positions:
+                results.append(BotTickResult(spec.bot_id, symbol, "HOLD",
+                                             "ANOTHER_POSITION_ALREADY_OPEN", None))
+                continue
+            signal = evaluate_entry(spec, market)
             if signal.action != "BUY":
                 results.append(BotTickResult(spec.bot_id, symbol, "HOLD",
                                              signal.reason, None))
                 continue
-            from .signals import size_entry
             gross, _ = size_entry(spec, signal, account.cash, account.cash,
                                   market.close, account.buy_fee_rate)
             if gross <= 0:
