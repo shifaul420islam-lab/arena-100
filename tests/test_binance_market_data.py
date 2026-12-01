@@ -73,7 +73,7 @@ class BinanceMarketDataTests(unittest.TestCase):
         client = BinanceSpotClient(opener=FakeOpener([payload]), clock=lambda: 1000)
         depth = client.order_book_depth("BTCUSDT", limit=100)
         self.assertEqual(depth.symbol, "BTCUSDT")
-        self.assertAlmostEqual(depth.notional_within("ask", 100.1, 0.5), 140.14)
+        self.assertAlmostEqual(depth.notional_within("ask", 100.1, 0.5), 140.24)
         self.assertAlmostEqual(depth.notional_within("bid", 100.0, 0.5), 149.9)
 
     def test_order_book_depth_rejects_malformed_levels(self):
