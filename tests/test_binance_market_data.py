@@ -64,6 +64,24 @@ class BinanceMarketDataTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ticker.require_fresh(111, max_age_seconds=10)
 
+    def test_order_book_depth_parses_and_sums_multiple_levels(self):
+        payload = {
+            "lastUpdateId": 7,
+            "bids": [["100", "0.5"], ["99.9", "1.0"]],
+            "asks": [["100.1", "0.4"], ["100.2", "1.0"]],
+        }
+        client = BinanceSpotClient(opener=FakeOpener([payload]), clock=lambda: 1000)
+        depth = client.order_book_depth("BTCUSDT", limit=100)
+        self.assertEqual(depth.symbol, "BTCUSDT")
+        self.assertAlmostEqual(depth.notional_within("ask", 100.1, 0.5), 140.14)
+        self.assertAlmostEqual(depth.notional_within("bid", 100.0, 0.5), 149.9)
+
+    def test_order_book_depth_rejects_malformed_levels(self):
+        payload = {"bids": [["100", "1"]], "asks": [["101", "0"], ["102", "1"]]}
+        client = BinanceSpotClient(opener=FakeOpener([payload]), clock=lambda: 1000)
+        with self.assertRaises(BinanceMarketDataError):
+            client.order_book_depth("BTCUSDT")
+
     def test_klines_exclude_forming_candle(self):
         rows = [
             [0, "10", "12", "9", "11", "100", 899, "1000", 10],
