@@ -1,4 +1,6 @@
 import unittest
+
+from arena100.quote_validation import ExecutableQuote
 from arena50.catalog import BOT_CATALOG
 from arena50.paper import new_round_accounts
 from arena50.manager import Arena50PaperManager
@@ -14,6 +16,16 @@ def snap(**changes):
              spread_pct=.03)
     d.update(changes)
     return MarketSnapshot(**d)
+
+
+def quote(timestamp, bid=100.0, ask=100.03, market_id="eth:pool"):
+    return ExecutableQuote(
+        market_id=market_id, chain_id="ethereum",
+        base_address="0xbase", quote_address="0xquote",
+        base_symbol="ABC", quote_symbol="USDC",
+        bid_price=bid, ask_price=ask, notional_usd=100.0,
+        observed_at_seconds=timestamp, provider="fixture",
+    )
 
 
 class Arena50ManagerTests(unittest.TestCase):
@@ -47,13 +59,49 @@ class Arena50ManagerTests(unittest.TestCase):
         bot = next((r.bot_id for r in first if r.action == "BUY"), None)
         if bot is None:
             self.skipTest("No BUY candidate in test snapshot")
-        # Strong price rise should hit the fixed take-profit, with exit first.
         second = self.manager.process_snapshot(
             "ABC/USDT", snap(close=103.0, ema_fast=104.0),
             "2026-12-02T00:05:00+00:00")
         result = next(r for r in second if r.bot_id == bot)
         self.assertEqual(result.action, "SELL")
         self.assertEqual(self.accounts[bot].completed_round_trips, 1)
+
+    def test_executable_quote_uses_ask_for_entry(self):
+        ts = "2026-12-02T00:00:00+00:00"
+        epoch = 1796169600
+        q = quote(epoch, bid=100.0, ask=100.03)
+        market = snap(spread_pct=q.spread_pct)
+        rows = self.manager.process_snapshot(
+            "ABC/USDT", market, ts, quote=q, market_id="eth:pool"
+        )
+        bot = next(r.bot_id for r in rows if r.action == "BUY")
+        self.assertAlmostEqual(self.accounts[bot].trades[0].price, 100.03)
+
+    def test_executable_quote_uses_bid_for_exit(self):
+        ts1 = "2026-12-02T00:00:00+00:00"
+        ts2 = "2026-12-02T00:05:00+00:00"
+        epoch1, epoch2 = 1796169600, 1796169900
+        q1 = quote(epoch1, bid=100.0, ask=100.03)
+        m1 = snap(spread_pct=q1.spread_pct)
+        first = self.manager.process_snapshot(
+            "ABC/USDT", m1, ts1, quote=q1, market_id="eth:pool"
+        )
+        bot = next(r.bot_id for r in first if r.action == "BUY")
+        q2 = quote(epoch2, bid=103.0, ask=103.03)
+        m2 = snap(close=103.0, ema_fast=104.0, spread_pct=q2.spread_pct)
+        second = self.manager.process_snapshot(
+            "ABC/USDT", m2, ts2, quote=q2, market_id="eth:pool"
+        )
+        self.assertEqual(next(r.action for r in second if r.bot_id == bot), "SELL")
+        self.assertAlmostEqual(self.accounts[bot].trades[-1].price, 103.0)
+
+    def test_rejects_mismatched_market_quote(self):
+        with self.assertRaisesRegex(ValueError, "market_id"):
+            self.manager.process_snapshot(
+                "ABC/USDT", snap(), "2026-12-02T00:00:00+00:00",
+                quote=quote(1796169600, market_id="wrong"),
+                market_id="eth:pool"
+            )
 
 
 if __name__ == "__main__":
