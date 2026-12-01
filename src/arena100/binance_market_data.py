@@ -66,6 +66,42 @@ class BinanceBookTicker:
 
 
 @dataclass(frozen=True)
+class BinanceOrderBookDepth:
+    symbol: str
+    bids: tuple[tuple[float, float], ...]
+    asks: tuple[tuple[float, float], ...]
+    received_at_seconds: int
+
+    def __post_init__(self) -> None:
+        if not self.symbol or self.received_at_seconds <= 0 or not self.bids or not self.asks:
+            raise ValueError("Order-book identity, timestamp, bids and asks are required")
+        for levels in (self.bids, self.asks):
+            for price, quantity in levels:
+                if not math.isfinite(price) or not math.isfinite(quantity) or price <= 0 or quantity <= 0:
+                    raise ValueError("Order-book levels must have finite positive prices and quantities")
+        if any(self.bids[i][0] < self.bids[i + 1][0] for i in range(len(self.bids) - 1)):
+            raise ValueError("Bid levels must be sorted from highest to lowest")
+        if any(self.asks[i][0] > self.asks[i + 1][0] for i in range(len(self.asks) - 1)):
+            raise ValueError("Ask levels must be sorted from lowest to highest")
+
+    def require_fresh(self, now_seconds: int, max_age_seconds: int = 10) -> None:
+        age = now_seconds - self.received_at_seconds
+        if age < 0 or age > max_age_seconds:
+            raise ValueError("Binance order book is future-dated or stale")
+
+    def notional_within(self, side: str, reference_price: float, max_distance_pct: float = 0.5) -> float:
+        if side not in {"bid", "ask"} or not math.isfinite(reference_price) or reference_price <= 0:
+            raise ValueError("A valid order-book side and reference price are required")
+        if not math.isfinite(max_distance_pct) or max_distance_pct < 0:
+            raise ValueError("Maximum order-book distance must be finite and non-negative")
+        levels = self.bids if side == "bid" else self.asks
+        boundary = reference_price * (1.0 - max_distance_pct / 100.0) if side == "bid" else reference_price * (1.0 + max_distance_pct / 100.0)
+        if side == "bid":
+            return sum(price * quantity for price, quantity in levels if price >= boundary)
+        return sum(price * quantity for price, quantity in levels if price <= boundary)
+
+
+@dataclass(frozen=True)
 class BinanceCandle:
     open_time_ms: int
     open: float
@@ -152,6 +188,35 @@ class BinanceSpotClient:
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise BinanceMarketDataError(f"Invalid Binance book ticker: {exc}") from exc
+
+    def order_book_depth(self, symbol: str, limit: int = 100) -> BinanceOrderBookDepth:
+        symbol = symbol.upper().strip()
+        if not symbol or not symbol.isalnum():
+            raise ValueError("A valid Binance symbol is required")
+        if not 5 <= limit <= 1000:
+            raise ValueError("Order-book depth limit must be between 5 and 1000")
+        payload = self._get("/api/v3/depth", {"symbol": symbol, "limit": limit})
+        if not isinstance(payload, dict):
+            raise BinanceMarketDataError("Invalid Binance order-book response")
+        try:
+            def parse_levels(raw: Any) -> tuple[tuple[float, float], ...]:
+                if not isinstance(raw, list) or not raw:
+                    raise ValueError("Order-book side is empty or malformed")
+                levels = []
+                for row in raw:
+                    if not isinstance(row, list) or len(row) != 2:
+                        raise ValueError("Malformed order-book level")
+                    levels.append((float(row[0]), float(row[1])))
+                return tuple(levels)
+
+            return BinanceOrderBookDepth(
+                symbol=symbol,
+                bids=parse_levels(payload["bids"]),
+                asks=parse_levels(payload["asks"]),
+                received_at_seconds=int(self.clock()),
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise BinanceMarketDataError(f"Invalid Binance order-book values: {exc}") from exc
 
     def klines(self, symbol: str, interval: str = "15m",
                limit: int = 300, now_ms: int | None = None) -> list[BinanceCandle]:
