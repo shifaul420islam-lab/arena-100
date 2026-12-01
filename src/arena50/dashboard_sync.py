@@ -1,0 +1,189 @@
+"""Merge verified ARENA 50 round exports into the static Pages dashboard.
+
+Only completed, hash-chain-verified official round bundles are accepted. Each
+round starts from its own $100 account; cumulative P&L is the sum of round P&Ls,
+never a compounded equity curve.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+OFFICIAL_SCOPE = ("R1g", "R2a", "R3a", "R4a", "R5a", "R6a", "R7b")
+KNOCKOUT_ROUNDS = OFFICIAL_SCOPE[1:]
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Cannot read JSON file {path}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"{path} must contain a JSON object")
+    return value
+
+
+def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
+    root = Path(reports_dir)
+    reports: dict[str, dict[str, Any]] = {}
+    if not root.exists():
+        return reports
+    for round_id in KNOCKOUT_ROUNDS:
+        path = root / f"{round_id}.json"
+        if not path.exists():
+            continue
+        bundle = _read_json(path)
+        if bundle.get("round_id") != round_id:
+            raise ValueError(f"{path}: round_id does not match filename")
+        if bundle.get("schema_version") != 1:
+            raise ValueError(f"{path}: unsupported schema_version")
+        if bundle.get("ledger", {}).get("integrity") != "PASS":
+            raise ValueError(f"{path}: ledger integrity is not PASS")
+        results = bundle.get("bot_results")
+        if not isinstance(results, list) or len(results) != 50:
+            raise ValueError(f"{path}: expected exactly 50 bot results")
+        ids = [row.get("bot_id") for row in results]
+        if any(not bot_id for bot_id in ids) or len(set(ids)) != 50:
+            raise ValueError(f"{path}: bot IDs must be 50 unique non-empty values")
+        trades = bundle.get("trades", [])
+        if not isinstance(trades, list):
+            raise ValueError(f"{path}: trades must be a list")
+        if any(t.get("round_id") != round_id for t in trades):
+            raise ValueError(f"{path}: trade belongs to a different round")
+        reports[round_id] = bundle
+    return reports
+
+
+def merge_dashboard(latest: dict[str, Any],
+                    reports: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    if latest.get("official_scope", latest.get("scope")) != list(OFFICIAL_SCOPE):
+        raise ValueError("Dashboard official scope must be exactly R1g and R2a–R7b")
+    bots = latest.get("bots")
+    if not isinstance(bots, list) or len(bots) != 50:
+        raise ValueError("Dashboard must contain exactly 50 named competitors")
+    bot_by_id = {row.get("bot_id"): row for row in bots}
+    if len(bot_by_id) != 50 or None in bot_by_id:
+        raise ValueError("Dashboard bot IDs must be unique and non-empty")
+
+    known = set(bot_by_id)
+    for round_id, bundle in reports.items():
+        ids = {row["bot_id"] for row in bundle["bot_results"]}
+        if ids != known:
+            raise ValueError(f"{round_id}: report bot IDs do not match dashboard catalog")
+
+    all_trades = []
+    for round_id in KNOCKOUT_ROUNDS:
+        if round_id in reports:
+            all_trades.extend(reports[round_id].get("trades", []))
+    all_trades.sort(key=lambda t: (t.get("timestamp_utc", ""), t.get("round_id", ""),
+                                   t.get("bot_id", ""), t.get("trade_id", 0)))
+
+    for bot_id, bot in bot_by_id.items():
+        history = []
+        for round_id in KNOCKOUT_ROUNDS:
+            bundle = reports.get(round_id)
+            if not bundle:
+                continue
+            result = next(row for row in bundle["bot_results"] if row["bot_id"] == bot_id)
+            summary = result.get("summary", {})
+            history.append({
+                "round_id": round_id,
+                "starting_balance": summary.get("starting_cash_usd", 100.0),
+                "round_equity": summary.get("equity_usd", 100.0),
+                "round_pnl": summary.get("round_pnl_usd", 0.0),
+                "realized_pnl": summary.get("realized_pnl_usd", 0.0),
+                "qualified": bool(result.get("qualified")),
+                "qualification_reasons": result.get("qualification_reasons", []),
+                "completed_round_trips": summary.get("completed_round_trips", 0),
+                "dollar_minutes": summary.get("dollar_minutes", 0.0),
+                "cumulative_buys": summary.get("cumulative_buys_usd", 0.0),
+                "fees_paid": summary.get("fees_paid_usd", 0.0),
+                "network_fees_paid": summary.get("network_fees_paid_usd", 0.0),
+                "trades": summary.get("trade_count", 0),
+            })
+        bot["round_history"] = history
+        bot["completed_rounds"] = len(history)
+        bot["round_pnl_total"] = round(sum(r["round_pnl"] for r in history), 8)
+        bot["net_pnl"] = bot["round_pnl_total"]
+        bot["trades"] = sum(r["trades"] for r in history)
+        if history:
+            last = history[-1]
+            bot["current_equity"] = last["round_equity"]
+            bot["starting_balance"] = last["starting_balance"]
+            bot["status"] = "QUALIFIED" if last["qualified"] else "FORFEIT"
+        else:
+            bot["current_equity"] = 100.0
+            bot["starting_balance"] = 100.0
+            bot["status"] = "WAITING"
+
+    rounds_by_id = {row["id"]: row for row in latest["rounds"]}
+    for round_id in KNOCKOUT_ROUNDS:
+        round_row = rounds_by_id.get(round_id)
+        if round_row is None:
+            raise ValueError(f"Dashboard is missing official round {round_id}")
+        if round_id in reports:
+            bundle = reports[round_id]
+            round_row["status"] = "COMPLETED"
+            round_row["completed_at_utc"] = bundle.get("settled_at_utc")
+            round_row["tick_count"] = bundle.get("tick_count", 0)
+            round_row["ledger_integrity"] = bundle["ledger"]["integrity"]
+            round_row["trades"] = len(bundle.get("trades", []))
+        else:
+            round_row["status"] = "PENDING"
+
+    latest["official_scope"] = list(OFFICIAL_SCOPE)
+    latest["scope"] = list(OFFICIAL_SCOPE)
+    latest["trades"] = all_trades
+    latest["round_reports"] = {
+        round_id: {
+            "settled_at_utc": reports[round_id].get("settled_at_utc"),
+            "tick_count": reports[round_id].get("tick_count", 0),
+            "trade_count": len(reports[round_id].get("trades", [])),
+            "ledger_integrity": "PASS",
+        }
+        for round_id in KNOCKOUT_ROUNDS if round_id in reports
+    }
+    latest["last_updated_utc"] = max(
+        (bundle.get("settled_at_utc", "") for bundle in reports.values()),
+        default=latest.get("last_updated_utc"),
+    )
+    completed = len(reports)
+    latest["status"] = "RESULTS_AVAILABLE" if completed else "NOT_STARTED"
+    latest["status_note"] = (
+        f"{completed} of 6 knockout rounds have verified reports. "
+        "Each round uses an independent $100 account; cumulative P&L sums "
+        "separate round results and does not compound bankroll."
+        if completed else
+        "No verified knockout reports are available. No tournament results are fabricated."
+    )
+    latest.setdefault("summary", {})["completed_rounds"] = completed
+    latest["summary"]["completed_matches"] = sum(
+        rounds_by_id[r]["matches"] or 0 for r in KNOCKOUT_ROUNDS if r in reports
+    )
+    latest["summary"]["active"] = 0
+    latest["summary"]["qualified"] = sum(
+        1 for bot in bots if bot.get("status") == "QUALIFIED"
+    )
+    latest["summary"]["eliminated"] = sum(
+        1 for bot in bots if bot.get("status") == "FORFEIT"
+    )
+    return latest
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--latest", default="docs/arena50/data/latest.json")
+    parser.add_argument("--reports-dir", default="data/arena50/rounds")
+    args = parser.parse_args()
+    latest_path = Path(args.latest)
+    latest = _read_json(latest_path)
+    reports = load_round_reports(args.reports_dir)
+    merged = merge_dashboard(latest, reports)
+    latest_path.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")
+    print(f"Updated dashboard with {len(reports)} verified knockout round report(s).")
+
+
+if __name__ == "__main__":
+    main()
