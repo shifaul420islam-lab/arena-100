@@ -177,7 +177,7 @@ def load_checkpoint(path: str | Path,
         raise ValueError("Checkpoint competitor roster does not match ARENA 50 catalog")
     seed_identity = payload.get("seed_identity")
     if seed_identity is not None:
-        required_seed_fields = {"source_round", "source_artifact", "ranking_sha256", "source_file", "source_file_sha256"}
+        required_seed_fields = {"source_round", "source_artifact", "ranking_sha256", "source_file", "source_file_sha256", "seeded_bot_ids"}
         if not isinstance(seed_identity, dict) or set(seed_identity) != required_seed_fields:
             raise ValueError("Checkpoint R1g seed identity is malformed")
         for field in ("ranking_sha256", "source_file_sha256"):
@@ -186,6 +186,18 @@ def load_checkpoint(path: str | Path,
                 raise ValueError("Checkpoint R1g seed fingerprint is invalid")
         if seed_identity.get("source_round") != "R1g" or not all(isinstance(seed_identity.get(k), str) and seed_identity[k].strip() for k in ("source_artifact", "source_file")):
             raise ValueError("Checkpoint R1g seed source identity is invalid")
+        seeded_ids = seed_identity.get("seeded_bot_ids")
+        if (not isinstance(seeded_ids, list) or len(seeded_ids) != 50
+                or len(set(seeded_ids)) != 50
+                or set(seeded_ids) != {spec.bot_id for spec in BOT_CATALOG}):
+            raise ValueError("Checkpoint R1g seeded bot order is invalid")
+        canonical = json.dumps(
+            [{"rank": rank, "bot_id": bot_id} for rank, bot_id in enumerate(seeded_ids, 1)],
+            sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        )
+        expected_ranking_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        if seed_identity.get("ranking_sha256") != expected_ranking_hash:
+            raise ValueError("Checkpoint R1g ranking fingerprint does not match seeded bot order")
     session = Arena50RoundSession(round_id, started, accounts, cfg, seed_identity=seed_identity)
     if last_tick is None or last_tick < session.started or last_tick > session.ends:
         raise ValueError("Checkpoint last tick is outside its round")
