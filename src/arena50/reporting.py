@@ -81,7 +81,9 @@ def build_round_bundle(
         "execution_model": {
             "type": "MODELED_AGGREGATED_ROUTE_REFERENCE",
             "quote_provider": "1inch aggregated token route",
-            "quote_reference_notionals_usd": sorted({\n                float(row["quote_notional_usd"]) for row in quote_observations.values()\n            }),
+            "quote_reference_notionals_usd": sorted({
+                float(row["quote_notional_usd"]) for row in quote_observations.values()
+            }),
             "quote_is_exact_for_each_bot_order": False,
             "quote_is_from_dexscreener_pool": False,
             "slippage_assumption": 0.0,
