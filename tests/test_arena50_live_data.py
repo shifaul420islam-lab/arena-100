@@ -12,13 +12,13 @@ USDC = "0x2222222222222222222222222222222222222222"
 ROUTE_ID = f"1inch-route:ethereum:{BASE}:{USDC}"
 
 
-def candles(count, interval):
+def candles(count, interval, scale=1.0):
     last = (NOW // interval) * interval - interval
     result = []
-    previous = 100.0
+    previous = 100.0 * scale
     for i in range(count):
         timestamp = last - (count - 1 - i) * interval
-        close = 100 + i * .025 + ((i % 7) - 3) * .012
+        close = (100 + i * .025 + ((i % 7) - 3) * .012) * scale
         result.append(Candle(timestamp, previous, max(previous, close) * 1.002,
                              min(previous, close) * .998, close, 10000 + i * 10))
         previous = close
@@ -26,13 +26,15 @@ def candles(count, interval):
 
 
 class FakeCandleClient:
-    def __init__(self):
+    def __init__(self, inverted=False):
         self.calls = []
-    def fetch_pool_ohlcv(self, chain, pool, timeframe, aggregate, limit, now):
-        self.calls.append((chain, pool, timeframe, aggregate, limit, now))
+        self.inverted = inverted
+    def fetch_pool_ohlcv(self, chain, pool, timeframe, aggregate, limit, now, token="base"):
+        self.calls.append((chain, pool, timeframe, aggregate, limit, now, token))
         interval = 900 if timeframe == "minute" else aggregate * 3600
         count = 240 if timeframe == "minute" else 30
-        return candles(count, interval)
+        scale = 0.01 if self.inverted and token == "base" else 1.0
+        return candles(count, interval, scale)
 
 
 class FakeQuoteProvider:
@@ -45,7 +47,7 @@ class FakeQuoteProvider:
             market_id=self.market_id, chain_id=chain_id,
             base_address=base_address, quote_address=quote_address,
             base_symbol=base_symbol, quote_symbol=quote_symbol,
-            bid_price=1.0, ask_price=1.0003, notional_usd=notional,
+            bid_price=105.9, ask_price=106.0, notional_usd=notional,
             observed_at_seconds=self.quote_time, provider="test-aggregated-route",
         )
 
@@ -66,11 +68,24 @@ class Arena50LiveDataTests(unittest.TestCase):
         )
         bundle = service.fetch(pair(), NOW, 100.0)
         self.assertEqual(len(candle_client.calls), 3)
+        self.assertTrue(all(call[-1] == "base" for call in candle_client.calls))
+        self.assertEqual(bundle.candle_token, "base")
         self.assertEqual(bundle.symbol, "TOKEN/USDC")
         self.assertEqual(bundle.quote_market_id, ROUTE_ID)
         self.assertEqual(len(bundle.candles_15m), 240)
         self.assertGreater(bundle.snapshot.close, 0)
         self.assertAlmostEqual(bundle.snapshot.spread_pct, bundle.quote.spread_pct)
+
+    def test_uses_quote_side_candles_when_pool_base_orientation_is_inverted(self):
+        candle_client = FakeCandleClient(inverted=True)
+        service = Arena50LiveMarketData(
+            FakeQuoteProvider(), candle_client, clock=lambda: NOW
+        )
+        bundle = service.fetch(pair(), NOW, 100.0)
+        self.assertEqual(bundle.candle_token, "quote")
+        self.assertEqual(len(candle_client.calls), 6)
+        self.assertTrue(all(call[-1] == "quote" for call in candle_client.calls[3:]))
+        self.assertLess(abs(bundle.snapshot.close - bundle.quote.mid_price) / bundle.quote.mid_price, 0.10)
 
     def test_rejects_non_usdc_pair_before_fetching(self):
         candle_client = FakeCandleClient()
