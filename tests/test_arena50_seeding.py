@@ -79,5 +79,54 @@ class Arena50SeedingTests(unittest.TestCase):
             validate_r1g_seed_payload(payload)
 
 
+    def test_loads_valid_seed_file(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from arena50.seeding import load_r1g_seed_file
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "r1g-seeds.json"
+            path.write_text(json.dumps(valid_payload()), encoding="utf-8")
+            result = load_r1g_seed_file(path)
+        self.assertEqual(result["seed_count"], 50)
+        self.assertEqual(result["source_artifact"], "TEST FIXTURE ONLY")
+
+    def test_missing_seed_file_fails_closed(self):
+        import tempfile
+        from pathlib import Path
+        from arena50.seeding import load_r1g_seed_file
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "missing.json"
+            with self.assertRaisesRegex(ValueError, "not found"):
+                load_r1g_seed_file(path)
+
+    def test_malformed_json_seed_file_fails_closed(self):
+        import tempfile
+        from pathlib import Path
+        from arena50.seeding import load_r1g_seed_file
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "broken.json"
+            path.write_text('{"source_round": ', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "not valid JSON"):
+                load_r1g_seed_file(path)
+
+    def test_valid_json_with_invalid_payload_fails_closed(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from arena50.seeding import load_r1g_seed_file
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "wrong-source.json"
+            payload = valid_payload()
+            payload["source_round"] = "R2a"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "exactly R1g"):
+                load_r1g_seed_file(path)
+
+
 if __name__ == "__main__":
     unittest.main()
