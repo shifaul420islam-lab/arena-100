@@ -182,6 +182,10 @@ def main() -> None:
             "status": "PASS",
             "first_tick_observed_at_utc": first.observed_at_utc,
             "second_tick_observed_at_utc": second.observed_at_utc,
+            "indicators": first.snapshot_diagnostics,
+            "interpretation": (
+                "Indicators are the exact shared market snapshot evaluated by all 50 bots."
+            ),
         }
     else:
         candle_client = GeckoTerminalClient()
