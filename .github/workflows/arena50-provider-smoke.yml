@@ -1,5 +1,6 @@
 name: ARENA 50 read-only provider smoke test
 
+# Manual dispatch is also exposed from the default branch; this branch copy runs the engine.
 on:
   push:
     branches: [arena50-engine]
