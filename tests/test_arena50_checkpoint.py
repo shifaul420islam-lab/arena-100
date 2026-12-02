@@ -73,7 +73,14 @@ class Arena50CheckpointTests(unittest.TestCase):
             "ranking_sha256": "a" * 64,
             "source_file": "data/arena50/seeding/r1g-seeds.json",
             "source_file_sha256": "b" * 64,
+            "seeded_bot_ids": [spec.bot_id for spec in BOT_CATALOG],
         }
+        import hashlib
+        canonical = json.dumps(
+            [{"rank": rank, "bot_id": bot_id} for rank, bot_id in enumerate(session.seed_identity["seeded_bot_ids"], 1)],
+            sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        )
+        session.seed_identity["ranking_sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
         session.process_tick(START, [bundle()])
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "checkpoint.json"
