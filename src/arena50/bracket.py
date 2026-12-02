@@ -112,11 +112,20 @@ def _validate_round_results(results: dict) -> None:
     """Require one settled result for every competitor, including eliminated bots."""
     if not isinstance(results, dict) or set(results) != set(BOT_BY_ID):
         raise ValueError("Every round must contain settled results for all 50 ARENA 50 bots")
+    seeds = []
     for bot_id, result in results.items():
         if getattr(result, "bot_id", None) != bot_id:
             raise ValueError("Round result key and bot ID do not match")
-        if not isinstance(getattr(result, "seed", None), int) or isinstance(result.seed, bool):
+        seed = getattr(result, "seed", None)
+        if not isinstance(seed, int) or isinstance(seed, bool):
             raise ValueError("Every round result must carry its verified R1g seed")
+        seeds.append(seed)
+        if not isinstance(getattr(result, "qualified", None), bool):
+            raise ValueError("Every round result must include qualification status")
+        if not isinstance(getattr(result, "pnl_usd", None), (int, float)):
+            raise ValueError("Every round result must include numeric net P&L")
+    if set(seeds) != set(range(1, 51)):
+        raise ValueError("Every round must preserve the unique verified seed ranks 1 through 50")
 
 
 def resolve_opening_round(bracket: dict, results: dict) -> dict:
