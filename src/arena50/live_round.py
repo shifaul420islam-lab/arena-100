@@ -17,7 +17,7 @@ from arena100.oneinch_quotes import oneinch_chain_id
 from arena100.strategies import evaluate_entry
 
 from .catalog import BOT_CATALOG
-from .bracket import build_opening_round_bracket
+from .seeding import load_r1g_seed_file
 from .checkpoint import save_checkpoint
 from .market import Arena50Market, TrackedPair
 from .round_runner import Arena50RoundSession
@@ -71,7 +71,7 @@ class Arena50LiveRoundDriver:
         *,
         quote_notional_usd: float = 40.0,
         official_bracket_confirmed: bool = False,
-        seeded_bot_ids: list[str] | tuple[str, ...] | None = None,
+        seed_artifact_path: str | None = None,
         paper_enabled: bool = False,
         checkpoint_path: str | None = None,
         clock: Callable[[], float] = time.time,
@@ -85,12 +85,13 @@ class Arena50LiveRoundDriver:
         self.official_bracket_confirmed = bool(official_bracket_confirmed)
         self.opening_bracket = None
         if self.official_bracket_confirmed:
-            if seeded_bot_ids is None:
-                raise RuntimeError("R1g seed order is not verified; paper round remains blocked")
+            if seed_artifact_path is None:
+                raise RuntimeError("R1g seed artifact is not loaded; paper round remains blocked")
             try:
-                self.opening_bracket = build_opening_round_bracket(seeded_bot_ids)
-            except (TypeError, ValueError) as exc:
-                raise RuntimeError(f"R1g seed order is invalid; paper round remains blocked: {exc}") from exc
+                self.seed_artifact = load_r1g_seed_file(seed_artifact_path)
+                self.opening_bracket = self.seed_artifact["bracket"]
+            except (OSError, TypeError, ValueError) as exc:
+                raise RuntimeError(f"R1g seed artifact is invalid; paper round remains blocked: {exc}") from exc
         self.paper_enabled = paper_enabled
         self.checkpoint_path = checkpoint_path
         self.clock = clock
