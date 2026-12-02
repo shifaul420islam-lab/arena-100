@@ -22,9 +22,7 @@ def main() -> None:
             min_pair_age_minutes=60,
             require_stable_quote=True,
         ),
-        queries=("USDC",),
-        max_token_expansions=0,
-    ).collect()
+        queries=("USDC", "WETH USDC", "ETH USDC", "USDC WETH", "USDC ETH",\n                 "WBTC USDC", "USDC WBTC", "LINK USDC", "USDC LINK",\n                 "AAVE USDC", "USDC AAVE"),\n        max_token_expansions=0,\n    ).collect()
 
     has_1inch_key = bool(os.environ.get("ONEINCH_API_KEY", "").strip())
     candidates = []
@@ -52,7 +50,7 @@ def main() -> None:
     rejected_pools = []
     if has_1inch_key:
         service = Arena50LiveMarketData()
-        for pair in candidates[:5]:
+        for pair in candidates[:10]:
             try:
                 bundle = service.fetch(pair, now, 100.0)
                 selected = pair
@@ -63,7 +61,7 @@ def main() -> None:
                 rejected_pools.append({"pair": pair.pair_address, "reason": str(exc)})
         if bundle is None:
             raise SystemExit(
-                "GeckoTerminal returned 404 for the first five eligible candidate pools; "
+                "GeckoTerminal returned 404 for the first ten eligible candidate pools; "
                 f"tried={json.dumps(rejected_pools)}"
             )
     else:
