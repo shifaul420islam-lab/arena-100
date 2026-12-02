@@ -28,3 +28,13 @@ authoritative.
 
 The importer rejects incomplete, duplicated, unknown, or non-R1g data. The
 sample above is a format illustration only, not a valid 50-row seed file.
+
+## Provenance requirement
+
+The validator checks the JSON structure, declared R1g source label, all 50
+canonical bot IDs, and the complete rank sequence. The `source_artifact` field
+is a human-readable reference; it does **not** cryptographically authenticate
+the source report or prove that the rankings were copied correctly. Before
+confirming the official bracket, compare every row with the actual accepted
+R1g result artifact. Never treat a synthetic test fixture or the example above
+as tournament seeds.
