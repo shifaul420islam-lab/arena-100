@@ -92,8 +92,21 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(selected.pair_address, "pool-high")
         self.assertEqual(market.tracked[0].pair_address, "pool-high")
 
-    def test_preflight_evaluates_all_50_without_creating_paper_trades(self):
-        pair = make_pair("pool-1", 200_000, 500_000)
+    def test_excludes_stablecoin_base_pairs_from_directional_market_selection(self):
+        stable = SimpleNamespace(
+            chain_id="cronos", pair_address="stable-pool",
+            base_address=BASE, quote_address=USDC,
+            base_symbol="USDC", quote_symbol="USDC",
+            liquidity_usd=9_000_000, volume_24h_usd=9_000_000,
+        )
+        volatile = make_pair("volatile-pool", 200_000, 500_000)
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([stable, volatile]), FakeLiveData(), clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "volatile-pool")
+
+    def test_preflight_evaluates_all_50_without_creating_paper_trades(self):        pair = make_pair("pool-1", 200_000, 500_000)
         live_data = FakeLiveData()
         driver = Arena50LiveRoundDriver(
             FakeMarket([pair]), live_data, clock=lambda: NOW,
