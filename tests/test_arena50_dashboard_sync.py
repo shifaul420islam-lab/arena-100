@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from arena50.dashboard_sync import merge_dashboard, load_round_reports, OFFICIAL_SCOPE
+from arena50.ledger import RoundLedger
 
 
 def make_latest():
@@ -20,10 +21,12 @@ def make_latest():
 
 
 def make_bundle(round_id, pnl=2.5):
+    ledger = RoundLedger(round_id)
+    ledger.append("ROUND_SETTLED", "2026-12-01T12:00:00+00:00", {"round_id": round_id})
     return {
         "schema_version": 1, "round_id": round_id,
         "settled_at_utc": f"2026-12-01T{len(round_id):02d}:00:00+00:00",
-        "tick_count": 180, "ledger": {"integrity": "PASS"},
+        "tick_count": 180, "ledger": {"integrity": "PASS", "events": ledger.events,\n                                      "event_count": len(ledger.events),\n                                      "final_hash": ledger.events[-1]["event_hash"]},
         "bot_results": [
             {"bot_id": f"Bot{i:02d}", "qualified": True, "qualification_reasons": [],
              "summary": {"starting_cash_usd": 100, "equity_usd": 100 + pnl,
@@ -71,11 +74,26 @@ class DashboardSyncTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             merge_dashboard(make_latest(), {"R2a": bundle})
 
+    def test_load_reports_rejects_tampered_exported_ledger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = make_bundle("R2a")
+            Path(tmp, "R2a.json").write_text(json.dumps(bundle))
+            Path(tmp, "R2a-ledger.jsonl").write_text('{"tampered":true}\\n')
+            with self.assertRaises(ValueError):
+                load_round_reports(tmp)
+
+    def test_load_reports_requires_matching_verified_ledger_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "R2a.json").write_text(json.dumps(make_bundle("R2a")))
+            with self.assertRaises(ValueError):
+                load_round_reports(tmp)
+
     def test_load_reports_requires_exactly_50_unique_results(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad = make_bundle("R2a")
             bad["bot_results"].pop()
             Path(tmp, "R2a.json").write_text(json.dumps(bad))
+            ledger = RoundLedger("R2a")\n            ledger.append("ROUND_SETTLED", "2026-12-01T12:00:00+00:00", {"round_id": "R2a"})\n            Path(tmp, "R2a-ledger.jsonl").write_text(ledger.to_jsonl())
             with self.assertRaises(ValueError):
                 load_round_reports(tmp)
 
