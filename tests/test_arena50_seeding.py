@@ -24,6 +24,29 @@ class Arena50SeedingTests(unittest.TestCase):
         self.assertEqual(result["bracket"]["bye_count"], 14)
         self.assertEqual(result["bracket"]["match_count"], 18)
 
+    def test_ranking_fingerprint_is_stable_when_rows_are_reordered(self):
+        payload = valid_payload()
+        first = validate_r1g_seed_payload(payload)
+        payload["rankings"].reverse()
+        second = validate_r1g_seed_payload(payload)
+        self.assertEqual(first["ranking_sha256"], second["ranking_sha256"])
+        self.assertEqual(len(first["ranking_sha256"]), 64)
+
+    def test_seed_file_records_exact_source_file_fingerprint(self):
+        import hashlib
+        import json
+        import tempfile
+        from pathlib import Path
+        from arena50.seeding import load_r1g_seed_file
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "r1g-seeds.json"
+            raw = (json.dumps(valid_payload()) + "\\n").encode("utf-8")
+            path.write_bytes(raw)
+            result = load_r1g_seed_file(path)
+        self.assertEqual(result["source_file_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(len(result["source_file_sha256"]), 64)
+
     def test_input_row_order_does_not_override_explicit_rank(self):
         payload = valid_payload()
         payload["rankings"].reverse()
