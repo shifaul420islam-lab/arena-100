@@ -167,9 +167,31 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "pool-4")
-        self.assertEqual(len(live_data.quote_calls), 5)
+        self.assertEqual(len(live_data.quote_calls), 6)
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
         self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 8)
+
+    def test_skips_candidate_with_non_six_decimal_usdc_metadata(self):
+        incompatible = make_pair("pool-incompatible-usdc", 500_000, 900_000)
+        valid = make_pair("pool-valid-usdc", 300_000, 500_000)
+        live_data = FakeLiveData({"pool-valid-usdc": 0.20})
+        original_quote = live_data.quote
+
+        def quote_with_metadata_rejection(pair, now_seconds, quote_notional_usd):
+            if pair.pair_address == "pool-incompatible-usdc":
+                raise OneInchQuoteError("USDC source decimals must be six")
+            return original_quote(pair, now_seconds, quote_notional_usd)
+
+        live_data.quote = quote_with_metadata_rejection
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([incompatible, valid]), live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-valid-usdc")
+        self.assertIn(
+            "USDC source decimals must be six",
+            driver.market_selection_diagnostics["rejected_candidates"][0]["reason"],
+        )
 
     def test_skips_price_mismatched_pool_and_selects_next_reconciled_candidate(self):
         bad = make_pair("pool-mismatch", 500_000, 900_000)
