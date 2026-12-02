@@ -59,7 +59,7 @@ def make_bundle(round_id, pnl=2.5):
                     "symbol": "ETH/USDC", "price": 100.1, "quantity": 0.5,
                     "notional": 50.05, "fee": 0.25025, "network_fee": 0.0,
                     "realized_pnl": 0.0, "reason": "test",
-                    "quote_observation": quote,
+                    "quote_observation": dict(quote),
                     "execution_price_basis": "MODELED_AGGREGATED_ROUTE_REFERENCE",
                     "quote_notional_matches_trade": False}],
     }
