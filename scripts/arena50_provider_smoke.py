@@ -12,6 +12,7 @@ import time
 
 from arena100.candles import GeckoTerminalClient, gecko_network_for_dex_chain
 from arena100.market_data import MarketDiscovery, PairFilters
+from arena100.oneinch_quotes import oneinch_chain_id
 from arena50.live_data import Arena50LiveMarketData
 
 
@@ -36,10 +37,16 @@ def main() -> None:
             gecko_network_for_dex_chain(pair.chain_id)
         except ValueError:
             continue
+        if os.environ.get("ONEINCH_API_KEY", "").strip():
+            try:
+                oneinch_chain_id(pair.chain_id)
+            except ValueError:
+                continue
         candidates.append(pair)
     if not candidates:
         raise SystemExit(
-            "No eligible USDC pair with a verified GeckoTerminal network mapping "
+            "No eligible USDC pair with a verified GeckoTerminal mapping and, when "
+            "1inch credentials are present, a supported 1inch chain mapping "
             f"(raw={discovery.raw_pair_count}, eligible={discovery.eligible_pair_count})."
         )
 
