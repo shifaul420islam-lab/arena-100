@@ -159,6 +159,27 @@ def main() -> None:
             "first_tick_buy_signals": first.buy_signals,
             "second_tick_buy_signals": second.buy_signals,
             "family_diagnostics": family_diagnostics,
+            "bot_decisions": [
+                {
+                    "bot_id": row.bot_id,
+                    "bot_name": row.bot_name,
+                    "family": row.family,
+                    "variant": row.variant,
+                    "entry_rule": row.entry_rule,
+                    "parameters": row.parameters,
+                    "risk_per_trade_pct": row.risk_per_trade_pct,
+                    "max_position_pct": row.max_position_pct,
+                    "spread_pct": first.quote_spread_pct,
+                    "spread_ceiling_pct": row.spread_ceiling_pct,
+                    "spread_passed": row.spread_passed,
+                    "actual_decision": {"action": row.action, "reason": row.reason},
+                    "counterfactual_without_spread": {
+                        "action": row.raw_action_before_spread_filter,
+                        "reason": row.raw_reason_before_spread_filter,
+                    },
+                }
+                for row in first.decisions
+            ],
             "raw_strategy_buy_signals_before_spread_filter": sum(
                 row["raw_buys_before_spread_filter"]
                 for row in family_diagnostics.values()
