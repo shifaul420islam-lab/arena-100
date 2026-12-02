@@ -2,7 +2,7 @@ import unittest
 
 from arena50.catalog import BOT_CATALOG, BOT_NAMES, validate_catalog
 from arena50.config import Arena50Config, OFFICIAL_SCOPE, ROUND_ENTRANTS, ROUND_ADVANCERS, knockout_readiness
-from arena50.bracket import build_opening_round_bracket
+from arena50.bracket import build_opening_round_bracket, build_subsequent_round_bracket
 from arena50.qualification import evaluate_participation
 from arena50.scoring import CompetitorResult, decide_match
 
@@ -71,6 +71,24 @@ class Arena50FoundationTests(unittest.TestCase):
         self.assertEqual(len(participants), 50)
         self.assertTrue(bracket["bye_participation_required"])
         self.assertTrue(bracket["all_competitors_trade_each_round"])
+
+    def test_subsequent_round_pairings_preserve_seed_order(self):
+        competitors = [{"bot_id": f"A50-{i:02d}", "seed": i} for i in range(1, 33)]
+        bracket = build_subsequent_round_bracket("R3a", competitors)
+        self.assertEqual(bracket["entrant_count"], 32)
+        self.assertEqual(bracket["match_count"], 16)
+        self.assertEqual((bracket["matches"][0]["seed_a"],
+                          bracket["matches"][0]["seed_b"]), (1, 32))
+        self.assertEqual((bracket["matches"][-1]["seed_a"],
+                          bracket["matches"][-1]["seed_b"]), (16, 17))
+
+    def test_subsequent_round_rejects_wrong_field_or_duplicate_seeds(self):
+        with self.assertRaisesRegex(ValueError, "exactly 32"):
+            build_subsequent_round_bracket("R3a", [])
+        competitors = [{"bot_id": f"A50-{i:02d}", "seed": i} for i in range(1, 33)]
+        competitors[-1]["seed"] = 1
+        with self.assertRaisesRegex(ValueError, "seeds must be unique"):
+            build_subsequent_round_bracket("R3a", competitors)
 
     def test_opening_bracket_rejects_missing_or_duplicate_seeds(self):
         with self.assertRaisesRegex(ValueError, "exactly 50"):
