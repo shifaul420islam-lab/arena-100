@@ -84,6 +84,7 @@ class Arena50LiveDataTests(unittest.TestCase):
         )
         cached = Arena50CachedLiveMarketData(service)
         cached.quote(pair(), NOW, 40.0)
+        self.assertEqual(service.quote_provider.calls, 1)
         self.assertEqual(candle_client.calls, [])
         self.assertEqual(cached._cache, {})
 
