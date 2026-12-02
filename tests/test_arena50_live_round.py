@@ -150,6 +150,27 @@ class Arena50LiveRoundTests(unittest.TestCase):
             driver.market_selection_diagnostics["selected_spread_pct"], 0.20
         )
 
+    def test_probes_beyond_top_three_and_selects_best_executable_spread(self):
+        pairs = [
+            make_pair("pool-1", 900_000, 900_000),
+            make_pair("pool-2", 800_000, 800_000),
+            make_pair("pool-3", 700_000, 700_000),
+            make_pair("pool-4", 600_000, 600_000),
+            make_pair("pool-5", 500_000, 500_000),
+        ]
+        live_data = FakeLiveData({
+            "pool-1": 0.70, "pool-2": 0.60, "pool-3": 0.50,
+            "pool-4": 0.10, "pool-5": 0.20,
+        })
+        driver = Arena50LiveRoundDriver(
+            FakeMarket(pairs), live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-4")
+        self.assertEqual(len(live_data.quote_calls), 5)
+        self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
+        self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 8)
+
     def test_skips_price_mismatched_pool_and_selects_next_reconciled_candidate(self):
         bad = make_pair("pool-mismatch", 500_000, 900_000)
         good = make_pair("pool-good", 300_000, 500_000)
