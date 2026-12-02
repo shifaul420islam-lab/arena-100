@@ -72,6 +72,12 @@ class Arena50FoundationTests(unittest.TestCase):
         self.assertTrue(bracket["bye_participation_required"])
         self.assertTrue(bracket["all_competitors_trade_each_round"])
 
+    def test_opening_bracket_rejects_non_catalog_competitors(self):
+        ids = [f"A50-{i:02d}" for i in range(1, 51)]
+        ids[-1] = "OUTSIDE-BOT"
+        with self.assertRaisesRegex(ValueError, "exact ARENA 50 catalog"):
+            build_opening_round_bracket(ids)
+
     def test_subsequent_round_pairings_preserve_seed_order(self):
         competitors = [{"bot_id": f"A50-{i:02d}", "seed": i} for i in range(1, 33)]
         bracket = build_subsequent_round_bracket("R3a", competitors)
