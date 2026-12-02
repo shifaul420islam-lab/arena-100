@@ -113,6 +113,25 @@ class Arena50LiveRoundTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "R1g seed order is not verified"):
             driver.paper_tick()
 
+    def test_confirmed_bracket_requires_r1g_seed_order(self):
+        pair = make_pair("pool-1", 200_000, 500_000)
+        with self.assertRaisesRegex(RuntimeError, "R1g seed order is not verified"):
+            Arena50LiveRoundDriver(
+                FakeMarket([pair]), FakeLiveData(),
+                official_bracket_confirmed=True, paper_enabled=True,
+                clock=lambda: NOW,
+            )
+
+    def test_confirmed_bracket_rejects_incomplete_r1g_seed_order(self):
+        pair = make_pair("pool-1", 200_000, 500_000)
+        with self.assertRaisesRegex(RuntimeError, "R1g seed order is invalid"):
+            Arena50LiveRoundDriver(
+                FakeMarket([pair]), FakeLiveData(),
+                official_bracket_confirmed=True,
+                seeded_bot_ids=[spec.bot_id for spec in BOT_CATALOG[:-1]],
+                paper_enabled=True, clock=lambda: NOW,
+            )
+
     def test_paper_tick_requires_explicit_paper_enablement(self):
         pair = make_pair("pool-1", 200_000, 500_000)
         driver = Arena50LiveRoundDriver(
