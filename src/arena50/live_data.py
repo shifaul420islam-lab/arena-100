@@ -192,10 +192,19 @@ class Arena50LiveMarketData:
         self, pair: Any, now_seconds: int,
         quote_notional_usd: float = 100.0,
     ) -> LiveMarketBundle:
-        quote, _ = self._quote(pair, now_seconds, quote_notional_usd)
-        candle_set = self.fetch_candles(pair, now_seconds, quote.mid_price)
+        # The first quote is an orientation reference only. Candle requests
+        # can take long enough to age it beyond the strict 30-second limit.
+        orientation_quote, _ = self._quote(pair, now_seconds, quote_notional_usd)
+        candle_set = self.fetch_candles(
+            pair, now_seconds, orientation_quote.mid_price
+        )
+        # Re-quote after candle retrieval; never relax quote freshness.
+        fresh_quote, _ = self._quote(
+            pair, int(self.clock()), quote_notional_usd
+        )
         return self.build_bundle(
-            pair, now_seconds, quote_notional_usd, candle_set, quote=quote
+            pair, int(self.clock()), quote_notional_usd,
+            candle_set, quote=fresh_quote
         )
 
 
@@ -229,10 +238,12 @@ class Arena50CachedLiveMarketData:
             cached is None
             or now_seconds - cached.fetched_at_seconds >= self.candle_refresh_seconds
         )
+        candles_refreshed = False
         if due:
             cached = self.service.fetch_candles(
                 pair, now_seconds, reference_price=quote.mid_price
             )
+            candles_refreshed = True
         else:
             def gap(candles: tuple[Candle, ...]) -> float:
                 if not candles:
@@ -268,8 +279,15 @@ class Arena50CachedLiveMarketData:
                 cached = LiveCandleSet(
                     tuple(c15), tuple(c1h), tuple(c4h), alternate, now_seconds
                 )
+                candles_refreshed = True
+        if candles_refreshed:
+            # GeckoTerminal may take >30 seconds; refresh after those calls.
+            quote, _ = self.service._quote(
+                pair, int(self.service.clock()), quote_notional_usd
+            )
         bundle = self.service.build_bundle(
-            pair, now_seconds, quote_notional_usd, cached, quote=quote
+            pair, int(self.service.clock()), quote_notional_usd,
+            cached, quote=quote
         )
 
         self._cache[key] = cached
