@@ -1,8 +1,8 @@
 {
-  "tournament": "ARENA 50 · TOURNAMENT 03",
+  "tournament": "ARENA 50 \u00b7 TOURNAMENT 03",
   "format": "R1g seeding record followed by six 60-minute knockout rounds",
   "status": "NOT_STARTED",
-  "status_note": "Official rules configured. No tournament results have been recorded. R1g is the only seeding source; knockout rounds are R2a–R7b.",
+  "status_note": "No verified knockout reports are available. No tournament results are fabricated.",
   "currency": "USDT",
   "starting_capital_per_bot": 100,
   "round_duration_minutes": 60,
@@ -18,7 +18,8 @@
     "eliminated": 0,
     "completed_matches": 0,
     "total_matches": 0,
-    "champion": null
+    "champion": null,
+    "completed_rounds": 0
   },
   "rounds": [
     {
@@ -97,8 +98,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -110,7 +111,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "WickReclaimer",
@@ -118,8 +122,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -131,7 +135,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "FibRetraceFalcon",
@@ -139,8 +146,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -152,7 +159,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "CloudSentinel",
@@ -160,8 +170,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -173,7 +183,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "TrendHelix",
@@ -181,8 +194,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -194,7 +207,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "VolumeDiver",
@@ -202,8 +218,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -215,7 +231,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "PivotPhoenix",
@@ -223,8 +242,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -236,7 +255,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "FlowAccumulator",
@@ -244,8 +266,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -257,7 +279,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "SARStriker",
@@ -265,8 +290,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -278,7 +303,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "KlingerPulse",
@@ -286,8 +314,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -299,7 +327,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "BreadthBeacon",
@@ -307,8 +338,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -320,7 +351,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "KalmanCompass",
@@ -328,8 +362,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -341,7 +375,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "HurstNavigator",
@@ -349,8 +386,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -362,7 +399,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "FractalEdge",
@@ -370,8 +410,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -383,7 +423,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "AroonSentinel",
@@ -391,8 +434,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -404,7 +447,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "VortexVoyager",
@@ -412,8 +458,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -425,7 +471,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "TRIXVector",
@@ -433,8 +482,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -446,7 +495,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "FisherTurn",
@@ -454,8 +506,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -467,7 +519,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "CCIFrontier",
@@ -475,8 +530,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -488,7 +543,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "ForceField",
@@ -496,8 +554,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -509,7 +567,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "EaseOfMotion",
@@ -517,8 +578,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -530,7 +591,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "ADLCompass",
@@ -538,8 +602,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -551,7 +615,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "ElderRay",
@@ -559,8 +626,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -572,7 +639,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "ChandeSurge",
@@ -580,8 +650,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -593,7 +663,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "PPOPathfinder",
@@ -601,8 +674,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -614,7 +687,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "KAMAAssassin",
@@ -622,8 +698,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -635,7 +711,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "T3Glider",
@@ -643,8 +722,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -656,7 +735,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "LinearChannel",
@@ -664,8 +746,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -677,7 +759,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "MedianPricePilot",
@@ -685,8 +770,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -698,7 +783,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "RangeExpansion",
@@ -706,8 +794,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -719,7 +807,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "CandlePressure",
@@ -727,8 +818,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -740,7 +831,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "ThreeBarReversal",
@@ -748,8 +842,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -761,7 +855,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "InsideBarSpring",
@@ -769,8 +866,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -782,7 +879,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "OutsideBarTrap",
@@ -790,8 +890,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -803,7 +903,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "TweezerTurn",
@@ -811,8 +914,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -824,7 +927,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "MarubozuDrive",
@@ -832,8 +938,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -845,7 +951,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "GaplessSession",
@@ -853,8 +962,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -866,7 +975,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "WeeklySeason",
@@ -874,8 +986,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -887,7 +999,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "VolTargetPilot",
@@ -895,8 +1010,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -908,7 +1023,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "CorrelationSentinel",
@@ -916,8 +1034,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -929,7 +1047,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "PairSpreadArb",
@@ -937,8 +1058,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -950,7 +1071,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "ResidualMomentum",
@@ -958,8 +1082,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -971,7 +1095,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "BetaNeutralRotor",
@@ -979,8 +1106,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -992,7 +1119,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "LiquidityVacuum",
@@ -1000,8 +1130,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -1013,7 +1143,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "TradeFlowImbalance",
@@ -1021,8 +1154,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -1034,7 +1167,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "OrderBookPressure",
@@ -1042,8 +1178,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -1055,7 +1191,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "AuctionReclaim",
@@ -1063,8 +1202,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -1076,7 +1215,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "RangeAcceptance",
@@ -1084,8 +1226,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -1097,7 +1239,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "RegimeEnsemble",
@@ -1105,8 +1250,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -1118,7 +1263,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     },
     {
       "bot_id": "DrawdownGuardian",
@@ -1126,8 +1274,8 @@
       "rank": null,
       "status": "WAITING",
       "strategy": "Awaiting verified strategy implementation",
-      "starting_balance": 100,
-      "current_equity": 100,
+      "starting_balance": 100.0,
+      "current_equity": 100.0,
       "net_pnl": 0,
       "return_pct": 0,
       "win_rate_pct": null,
@@ -1139,7 +1287,10 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "round_history": [],
+      "completed_rounds": 0,
+      "round_pnl_total": 0
     }
   ],
   "trades": [],
@@ -1238,5 +1389,15 @@
     "enforce_participation_floor": true,
     "controls_excluded_from_competitor_requirement": true,
     "controls_note": "Random-selection, BUZZ-DIP and cash reference controls remain outside the 50-bot winner pool and are reported separately."
-  }
+  },
+  "scope": [
+    "R1g",
+    "R2a",
+    "R3a",
+    "R4a",
+    "R5a",
+    "R6a",
+    "R7b"
+  ],
+  "round_reports": {}
 }
