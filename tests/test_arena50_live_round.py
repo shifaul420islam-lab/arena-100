@@ -106,7 +106,8 @@ class Arena50LiveRoundTests(unittest.TestCase):
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "volatile-pool")
 
-    def test_preflight_evaluates_all_50_without_creating_paper_trades(self):        pair = make_pair("pool-1", 200_000, 500_000)
+    def test_preflight_evaluates_all_50_without_creating_paper_trades(self):
+        pair = make_pair("pool-1", 200_000, 500_000)
         live_data = FakeLiveData()
         driver = Arena50LiveRoundDriver(
             FakeMarket([pair]), live_data, clock=lambda: NOW,
