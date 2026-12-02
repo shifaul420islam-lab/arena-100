@@ -3,7 +3,10 @@ from types import SimpleNamespace
 
 from arena100.candles import Candle
 from arena100.quote_validation import ExecutableQuote
-from arena50.live_data import Arena50CachedLiveMarketData, Arena50LiveMarketData
+from arena50.live_data import (
+    Arena50CachedLiveMarketData, Arena50LiveMarketData, CandleQuoteMismatchError,
+)
+from arena50.gecko import GeckoTerminalError
 
 
 NOW = 2_000_000_000
@@ -122,6 +125,42 @@ class Arena50LiveDataTests(unittest.TestCase):
         self.assertEqual(second.candle_token, "quote")
         self.assertEqual(len(candle_client.calls), 6)
         self.assertEqual(quote_provider.calls, 3)
+
+    def test_cached_adapter_fails_closed_if_both_candle_orientations_disagree(self):
+        class AlwaysMismatchedClient(FakeCandleClient):
+            def fetch_pool_ohlcv(self, chain, pool, timeframe, aggregate, limit, now, token="base"):
+                self.calls.append((chain, pool, timeframe, aggregate, limit, now, token))
+                interval = 900 if timeframe == "minute" else aggregate * 3600
+                count = 240 if timeframe == "minute" else 30
+                return candles(count, interval, 0.01)
+
+        candle_client = AlwaysMismatchedClient()
+        service = Arena50LiveMarketData(
+            FakeQuoteProvider(), candle_client, clock=lambda: NOW + 20
+        )
+        cached = Arena50CachedLiveMarketData(service)
+        with self.assertRaises(CandleQuoteMismatchError):
+            cached.fetch(pair(), NOW, 40.0)
+        self.assertEqual(len(candle_client.calls), 6)
+        self.assertEqual(cached._cache, {})
+
+    def test_cached_adapter_does_not_cache_when_orientation_refresh_is_rate_limited(self):
+        class RateLimitedOnAlternateSide(FakeCandleClient):
+            def fetch_pool_ohlcv(self, chain, pool, timeframe, aggregate, limit, now, token="base"):
+                if token == "quote":
+                    raise GeckoTerminalError("GeckoTerminal HTTP 429")
+                return super().fetch_pool_ohlcv(
+                    chain, pool, timeframe, aggregate, limit, now, token
+                )
+
+        candle_client = RateLimitedOnAlternateSide(inverted=True)
+        service = Arena50LiveMarketData(
+            FakeQuoteProvider(), candle_client, clock=lambda: NOW + 20
+        )
+        cached = Arena50CachedLiveMarketData(service)
+        with self.assertRaisesRegex(GeckoTerminalError, "HTTP 429"):
+            cached.fetch(pair(), NOW, 40.0)
+        self.assertEqual(cached._cache, {})
 
     def test_rejects_non_usdc_pair_before_fetching(self):
         candle_client = FakeCandleClient()
