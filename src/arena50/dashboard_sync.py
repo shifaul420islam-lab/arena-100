@@ -65,13 +65,13 @@ def _verify_trade_rows(bundle: dict[str, Any], round_id: str) -> None:
         elif event.get("event_type") == "PAPER_TRADE":
             trade = dict(payload)
             bot_id = trade.pop("bot_id", None)
-            key = (str(bot_id), str(trade.get("timestamp")), int(trade.get("trade_id", 0)))
+            key = (str(bot_id), int(trade.get("trade_id", 0)))
             if key in ledger_trades:
                 raise ValueError(f"{round_id}: duplicate paper trade in ledger")
             ledger_trades[key] = trade
     report_trades = {}
     for row in bundle.get("trades", []):
-        key = (str(row.get("bot_id")), str(row.get("timestamp_utc")), int(row.get("trade_id", 0)))
+        key = (str(row.get("bot_id")), int(row.get("trade_id", 0)))
         if key in report_trades:
             raise ValueError(f"{round_id}: duplicate trade row in report")
         report_trades[key] = row
@@ -85,7 +85,9 @@ def _verify_trade_rows(bundle: dict[str, Any], round_id: str) -> None:
         for source_field, report_field in fields:
             if source.get(source_field) != row.get(report_field):
                 raise ValueError(f"{round_id}: trade {key} {report_field} differs from ledger")
-        quote = quote_map.get((key[1], str(row.get("symbol"))))
+        if source.get("timestamp") != row.get("timestamp_utc"):
+            raise ValueError(f"{round_id}: trade timestamp differs from signed ledger")
+        quote = quote_map.get((row.get("timestamp_utc"), str(row.get("symbol"))))
         if quote is None or row.get("quote_observation") != quote:
             raise ValueError(f"{round_id}: trade quote provenance differs from ledger")
         if row.get("execution_price_basis") != "MODELED_AGGREGATED_ROUTE_REFERENCE":
