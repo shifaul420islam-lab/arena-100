@@ -70,11 +70,24 @@ class Arena50LiveDataTests(unittest.TestCase):
         self.assertEqual(len(candle_client.calls), 3)
         self.assertTrue(all(call[-1] == "base" for call in candle_client.calls))
         self.assertEqual(bundle.candle_token, "base")
+        self.assertTrue(all(call[-1] == "base" for call in candle_client.calls))
+        self.assertEqual(bundle.candle_token, "base")
         self.assertEqual(bundle.symbol, "TOKEN/USDC")
         self.assertEqual(bundle.quote_market_id, ROUTE_ID)
         self.assertEqual(len(bundle.candles_15m), 240)
         self.assertGreater(bundle.snapshot.close, 0)
         self.assertAlmostEqual(bundle.snapshot.spread_pct, bundle.quote.spread_pct)
+
+    def test_uses_quote_side_candles_when_pool_base_orientation_is_inverted(self):
+        candle_client = FakeCandleClient(inverted=True)
+        service = Arena50LiveMarketData(
+            FakeQuoteProvider(), candle_client, clock=lambda: NOW
+        )
+        bundle = service.fetch(pair(), NOW, 100.0)
+        self.assertEqual(bundle.candle_token, "quote")
+        self.assertEqual(len(candle_client.calls), 6)
+        self.assertTrue(all(call[-1] == "quote" for call in candle_client.calls[3:]))
+        self.assertLess(abs(bundle.snapshot.close - bundle.quote.mid_price) / bundle.quote.mid_price, 0.10)
 
     def test_uses_quote_side_candles_when_pool_base_orientation_is_inverted(self):
         candle_client = FakeCandleClient(inverted=True)
