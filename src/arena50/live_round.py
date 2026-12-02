@@ -125,6 +125,7 @@ class Arena50LiveRoundDriver:
         self.selected_pair: Any | None = None
         self.market_selection_diagnostics: dict[str, Any] = {
             "status": "NOT_RUN",
+            "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
             "candidates_probed": 0,
             "selected_pair": None,
             "rejected_candidates": [],
@@ -246,6 +247,7 @@ class Arena50LiveRoundDriver:
             )
         self.market_selection_diagnostics = {
             "status": "PASS",
+            "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
             "candidates_probed": len(shortlist),
             "quoted_candidates": len(quoted),
             "selected_pair": self.selected_pair.pair_address,
