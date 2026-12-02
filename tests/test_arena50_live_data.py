@@ -66,6 +66,27 @@ def pair(quote_symbol="USDC"):
 
 
 class Arena50LiveDataTests(unittest.TestCase):
+    def test_quote_only_probe_does_not_request_candles(self):
+        candle_client = FakeCandleClient()
+        quote_provider = FakeQuoteProvider()
+        service = Arena50LiveMarketData(
+            quote_provider, candle_client, clock=lambda: NOW
+        )
+        quote = service.quote(pair(), NOW, 40.0)
+        self.assertEqual(quote.notional_usd, 40.0)
+        self.assertEqual(quote_provider.calls, 1)
+        self.assertEqual(candle_client.calls, [])
+
+    def test_cached_quote_only_probe_does_not_populate_candle_cache(self):
+        candle_client = FakeCandleClient()
+        service = Arena50LiveMarketData(
+            FakeQuoteProvider(), candle_client, clock=lambda: NOW
+        )
+        cached = Arena50CachedLiveMarketData(service)
+        cached.quote(pair(), NOW, 40.0)
+        self.assertEqual(candle_client.calls, [])
+        self.assertEqual(cached._cache, {})
+
     def test_fetches_three_timeframes_and_builds_valid_aggregated_route_snapshot(self):
         candle_client = FakeCandleClient()
         service = Arena50LiveMarketData(
