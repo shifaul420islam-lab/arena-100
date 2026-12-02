@@ -53,8 +53,12 @@ class Arena50LiveRoundOrchestrator:
         now_epoch = self.wall_clock()
         if now_epoch < started_epoch:
             raise RuntimeError("Local clock is before the official round start")
-        if now_epoch >= ends_epoch:
-            raise RuntimeError("Round window has elapsed; refusing an unobserved or catch-up round")
+        if now_epoch >= ends_epoch and (
+            self.session.last_tick is None or self.session.tick_count < 1
+        ):
+            raise RuntimeError(
+                "Round window elapsed without a valid checkpoint; refusing an unobserved round"
+            )
 
         mono_now = self.monotonic()
         # A restored checkpoint resumes with the next observation due 20 seconds
@@ -66,10 +70,10 @@ class Arena50LiveRoundOrchestrator:
             due_in = max(0.0, last_epoch + interval - now_epoch)
             next_deadline = mono_now + due_in
 
-        while True:
+        # A verified checkpoint may resume after the round boundary and
+        # proceed directly to final settlement. Missed ticks are never replayed.
+        while self.wall_clock() < ends_epoch:
             current_epoch = self.wall_clock()
-            if current_epoch >= ends_epoch:
-                break
             self._wait_until(next_deadline)
             if self.wall_clock() >= ends_epoch:
                 break
