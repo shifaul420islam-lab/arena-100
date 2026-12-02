@@ -121,12 +121,13 @@ def main() -> None:
             "candles_15m": len(bundle.candles_15m),
             "candles_1h": len(bundle.candles_1h),
             "candles_4h": len(bundle.candles_4h),
+            "candle_token_side": bundle.candle_token,
             "latest_15m_candle_utc": bundle.candles_15m[-1].timestamp,
         }
         result["oneinch"] = {
             "status": "PASS",
             "provider": bundle.quote.provider,
-            "quote_age_seconds": now - bundle.quote.observed_at_seconds,
+            "quote_age_seconds": int(time.time()) - bundle.quote.observed_at_seconds,
             "bid": bundle.quote.bid_price,
             "ask": bundle.quote.ask_price,
             "spread_pct": bundle.quote.spread_pct,
