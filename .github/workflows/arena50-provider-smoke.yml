@@ -5,6 +5,13 @@ on:
     branches: [arena50-engine]
     paths:
       - "scripts/arena50_provider_smoke.py"
+      - "src/arena50/**"
+      - "src/arena100/strategies.py"
+      - "src/arena100/candles.py"
+      - "src/arena100/market_data.py"
+      - "src/arena100/oneinch_quotes.py"
+      - "pyproject.toml"
+      - "requirements*.txt"
       - ".github/workflows/arena50-provider-smoke.yml"
   workflow_dispatch:
 
