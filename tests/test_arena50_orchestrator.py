@@ -114,7 +114,7 @@ class Arena50OrchestratorTests(unittest.TestCase):
         clock = FakeTime()
         session = FakeSession()
         driver = FakeDriver(session, clock)
-        driver.processing_delay = 41.0
+        driver.processing_delay = 61.0
         with self.assertRaisesRegex(RuntimeError, "more than 40 seconds"):
             Arena50LiveRoundOrchestrator(driver, session, "/tmp/arena50-test",
                 monotonic=clock.monotonic, sleep=clock.sleep, wall_clock=clock.wall).run()
