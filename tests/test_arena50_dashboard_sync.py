@@ -57,6 +57,7 @@ class DashboardSyncTests(unittest.TestCase):
         self.assertEqual(bot["starting_balance"], 100)
         self.assertEqual(bot["completed_rounds"], 2)
         self.assertEqual(bot["trades"], 4)
+        self.assertAlmostEqual(bot["return_pct"], 0.75)
         self.assertEqual(latest["summary"]["completed_rounds"], 2)
         self.assertEqual(latest["rounds"][0]["status"], "COMPLETED")
 
@@ -65,6 +66,10 @@ class DashboardSyncTests(unittest.TestCase):
         self.assertEqual(latest["status"], "NOT_STARTED")
         self.assertEqual(latest["trades"], [])
         self.assertEqual(latest["bots"][0]["round_pnl_total"], 0)
+
+    def test_later_round_cannot_skip_an_earlier_round(self):
+        with self.assertRaisesRegex(ValueError, "before all earlier rounds"):
+            merge_dashboard(make_latest(), {"R3a": make_bundle("R3a")})
 
     def test_wrong_bot_catalog_is_rejected(self):
         bundle = make_bundle("R2a")
