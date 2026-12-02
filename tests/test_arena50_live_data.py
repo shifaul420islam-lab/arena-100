@@ -162,7 +162,7 @@ class Arena50LiveDataTests(unittest.TestCase):
         self.assertEqual(len(candle_client.calls), 4)
         second = cached.fetch(pair(), NOW + 20, 40.0)
         self.assertEqual(second.candle_token, "quote")
-        self.assertEqual(len(candle_client.calls), 6)
+        self.assertEqual(len(candle_client.calls), 4)
         self.assertEqual(quote_provider.calls, 2)
 
     def test_cached_adapter_fails_closed_if_both_candle_orientations_disagree(self):
