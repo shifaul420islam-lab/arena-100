@@ -1,7 +1,8 @@
 import unittest
 
 from arena50.catalog import BOT_CATALOG, BOT_NAMES, validate_catalog
-from arena50.config import Arena50Config, OFFICIAL_SCOPE, knockout_readiness
+from arena50.config import Arena50Config, OFFICIAL_SCOPE, ROUND_ENTRANTS, ROUND_ADVANCERS, knockout_readiness
+from arena50.bracket import build_opening_round_bracket
 from arena50.qualification import evaluate_participation
 from arena50.scoring import CompetitorResult, decide_match
 
@@ -45,11 +46,39 @@ class Arena50FoundationTests(unittest.TestCase):
         b = CompetitorResult("A50-02", 2, 0.1, True, 1)
         self.assertEqual(decide_match(a, b, "R5a").winner_id, "A50-02")
 
-    def test_64_seed_gap_is_explicitly_blocked(self):
+    def test_50_seed_bracket_readiness_and_progression(self):
         ready, message = knockout_readiness(50)
-        self.assertFalse(ready)
-        self.assertIn("64", message)
-        self.assertTrue(knockout_readiness(64)[0])
+        self.assertTrue(ready, message)
+        self.assertIn("14 first-round byes", message)
+        self.assertFalse(knockout_readiness(64)[0])
+        self.assertEqual(ROUND_ENTRANTS, (50, 32, 16, 8, 4, 2))
+        self.assertEqual(ROUND_ADVANCERS, (32, 16, 8, 4, 2, 1))
+
+    def test_opening_bracket_has_14_byes_18_matches_and_32_slots(self):
+        ids = [f"A50-{i:02d}" for i in range(1, 51)]
+        bracket = build_opening_round_bracket(ids)
+        self.assertEqual(bracket["bye_count"], 14)
+        self.assertEqual(bracket["match_count"], 18)
+        self.assertEqual(bracket["advancing_slots"], 32)
+        self.assertEqual([row["bot_id"] for row in bracket["byes"]], ids[:14])
+        self.assertEqual((bracket["matches"][0]["seed_a"],
+                          bracket["matches"][0]["seed_b"]), (15, 50))
+        self.assertEqual((bracket["matches"][-1]["seed_a"],
+                          bracket["matches"][-1]["seed_b"]), (32, 33))
+        participants = [row["bot_id"] for row in bracket["byes"]]
+        participants += [row[key] for match in bracket["matches"] for key in ("bot_a", "bot_b")]
+        self.assertEqual(set(participants), set(ids))
+        self.assertEqual(len(participants), 50)
+        self.assertTrue(bracket["bye_participation_required"])
+        self.assertTrue(bracket["all_competitors_trade_each_round"])
+
+    def test_opening_bracket_rejects_missing_or_duplicate_seeds(self):
+        with self.assertRaisesRegex(ValueError, "exactly 50"):
+            build_opening_round_bracket(["A50-01"] * 49)
+        ids = [f"A50-{i:02d}" for i in range(1, 51)]
+        ids[-1] = ids[0]
+        with self.assertRaisesRegex(ValueError, "unique"):
+            build_opening_round_bracket(ids)
 
 if __name__ == "__main__":
     unittest.main()
