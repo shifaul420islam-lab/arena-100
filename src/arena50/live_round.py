@@ -24,6 +24,11 @@ from .round_runner import Arena50RoundSession
 from .live_data import CandleQuoteMismatchError
 
 
+# Probe a wider liquidity-ranked sample before choosing the tightest
+# reconciled executable route. This is a discovery cap, not a spread relaxation.
+MAX_EXECUTABLE_MARKET_CANDIDATES = 8
+
+
 @dataclass(frozen=True)
 class StrategyPreflight:
     bot_id: str
@@ -144,14 +149,14 @@ class Arena50LiveRoundDriver:
             raise RuntimeError(
                 "No discovered USDC pair has both GeckoTerminal and 1inch chain support"
             )
-        # Probe only the three strongest discovery candidates. Each must pass
+        # Probe a bounded set of the strongest discovery candidates. Each must pass
         # candle/route reconciliation before it can be selected. Provider errors,
         # including HTTP 429, propagate and stop selection; no stale fallback.
         candidates.sort(key=lambda p: (
             -float(p.liquidity_usd), -float(p.volume_24h_usd),
             str(p.chain_id), str(p.pair_address).lower(),
         ))
-        shortlist = candidates[:3]
+        shortlist = candidates[:MAX_EXECUTABLE_MARKET_CANDIDATES]
         quoted = []
         rejected = []
         quote_diagnostics = []
@@ -222,7 +227,8 @@ class Arena50LiveRoundDriver:
         if self.selected_pair is None:
             self.market_selection_diagnostics = {
                 "status": "NO_RECONCILED_CANDIDATE",
-                "candidates_probed": len(shortlist),
+                "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
+            "candidates_probed": len(shortlist),
                 "quoted_candidates": len(quoted),
                 "selected_pair": None,
                 "candidate_quotes": quote_diagnostics,
