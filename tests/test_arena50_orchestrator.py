@@ -89,6 +89,23 @@ class Arena50OrchestratorTests(unittest.TestCase):
         self.assertEqual(session.tick_count, 0)
         self.assertFalse(session.settled)
 
+
+    def test_checkpoint_recovery_after_round_end_skips_ticks_and_settles(self):
+        clock = FakeTime()
+        clock.epoch = START + 3605
+        session = FakeSession()
+        session.last_tick = datetime.fromtimestamp(START + 3580, timezone.utc)
+        session.tick_count = 179
+        driver = FakeDriver(session, clock)
+        with patch("arena50.orchestrator.export_round_bundle", return_value={"report": "R2a.json"}):
+            result = Arena50LiveRoundOrchestrator(
+                driver, session, "/tmp/arena50-test",
+                monotonic=clock.monotonic, sleep=clock.sleep, wall_clock=clock.wall,
+            ).run()
+        self.assertEqual(result["tick_count"], 179)
+        self.assertTrue(session.settled)
+        self.assertEqual(result["report_files"], {"report": "R2a.json"})
+
     def test_refuses_to_start_after_round_window(self):
         clock = FakeTime()
         clock.epoch = START + 3601
