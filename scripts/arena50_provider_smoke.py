@@ -12,6 +12,7 @@ from arena100.market_data import MarketDiscovery, PairFilters
 from arena100.oneinch_quotes import oneinch_chain_id
 from arena50.live_data import Arena50CachedLiveMarketData, Arena50LiveMarketData
 from arena50.live_round import Arena50LiveRoundDriver
+from arena50.catalog import BOT_CATALOG
 from arena50.market import Arena50Market
 
 
@@ -118,13 +119,35 @@ def main() -> None:
             "notional_usd": first.quote_notional_usd,
             "market_identity": "aggregated token route; not a specific DexScreener pool quote",
         }
+        specs_by_id = {spec.bot_id: spec for spec in BOT_CATALOG}
+        family_diagnostics = {}
+        for decision in first.decisions:
+            spec = specs_by_id[decision.bot_id]
+            family = family_diagnostics.setdefault(spec.family, {
+                "bots": 0, "buy_signals": 0, "hold_reasons": {},
+                "buy_bot_ids": [],
+            })
+            family["bots"] += 1
+            if decision.action == "BUY":
+                family["buy_signals"] += 1
+                family["buy_bot_ids"].append(decision.bot_id)
+            else:
+                reason = decision.reason
+                family["hold_reasons"][reason] = (
+                    family["hold_reasons"].get(reason, 0) + 1
+                )
         result["strategy_preflight"] = {
             "status": "PASS",
             "bots_evaluated_each_tick": first.bots_evaluated,
             "first_tick_buy_signals": first.buy_signals,
             "second_tick_buy_signals": second.buy_signals,
+            "family_diagnostics": family_diagnostics,
             "paper_trades_created": 0,
             "exchange_orders_sent": 0,
+            "interpretation": (
+                "A zero-signal result is a market/strategy observation, not a provider failure. "
+                "No strategy conditions are weakened and no trades are forced."
+            ),
         }
         result["market_snapshot"] = {
             "status": "PASS",
