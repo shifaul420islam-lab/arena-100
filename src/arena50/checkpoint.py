@@ -188,10 +188,15 @@ def load_checkpoint(path: str | Path,
         raise ValueError(f"Checkpoint ledger integrity failed: {message}")
     if any(event.get("round_id") != round_id for event in events):
         raise ValueError("Checkpoint ledger contains a different round")
+    tick_events = [event for event in events if event.get("event_type") == "MARKET_TICK"]
     tick_count = int(payload.get("tick_count", 0))
-    actual_ticks = sum(1 for event in events if event.get("event_type") == "MARKET_TICK")
-    if tick_count != actual_ticks or tick_count < 1:
+    if tick_count != len(tick_events) or tick_count < 1:
         raise ValueError("Checkpoint tick count does not match ledger")
+    if _aware(tick_events[-1].get("timestamp"), "ledger tick timestamp") != last_tick:
+        raise ValueError("Checkpoint last tick does not match the ledger")
+    if any(event.get("event_type") not in {"MARKET_TICK", "PAPER_TRADE"}
+           for event in events):
+        raise ValueError("Checkpoint ledger contains an unsupported event type")
     session.ledger.events = events
     session.last_tick = last_tick
     session.tick_count = tick_count
@@ -203,4 +208,11 @@ def load_checkpoint(path: str | Path,
         raise ValueError("Checkpoint action history has invalid timestamps")
     if _aware(history[-1]["timestamp"], "action timestamp") != last_tick:
         raise ValueError("Checkpoint last action timestamp does not match last tick")
+    for action, event in zip(history, tick_events):
+        if action.get("timestamp") != event.get("timestamp"):
+            raise ValueError("Checkpoint action history timestamp differs from ledger")
+        if action.get("symbols") != event.get("payload", {}).get("symbols"):
+            raise ValueError("Checkpoint action history symbols differ from ledger")
+        if action.get("actions") != event.get("payload", {}).get("actions"):
+            raise ValueError("Checkpoint action history decisions differ from ledger")
     return session
