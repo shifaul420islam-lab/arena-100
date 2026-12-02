@@ -148,7 +148,7 @@ class Arena50LiveMarketData:
 
     def quote(self, pair: Any, now_seconds: int,
               quote_notional_usd: float = 100.0) -> ExecutableQuote:
-        """Fetch and validate a fresh executable quote without candle requests."""
+        """Validate a fresh route quote only; this deliberately makes no candle calls."""
         quote, _ = self._quote(pair, now_seconds, quote_notional_usd)
         return quote
 
