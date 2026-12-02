@@ -31,6 +31,12 @@ class PriceObservation:
     source_url: str
     stale: bool = False
 
+STABLE_BASE_SYMBOLS = frozenset({
+    "USDC", "USDT", "DAI", "USDE", "USDS", "FRAX", "TUSD",
+    "FDUSD", "PYUSD", "LUSD", "USDP", "GUSD", "USDBC",
+    "USDC.E", "EURC", "USD0",
+})
+
 class MarketObservationError(RuntimeError):
     pass
 
