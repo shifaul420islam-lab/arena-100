@@ -27,6 +27,15 @@ from .live_data import CandleQuoteMismatchError
 @dataclass(frozen=True)
 class StrategyPreflight:
     bot_id: str
+    bot_name: str
+    family: str
+    variant: int
+    entry_rule: str
+    parameters: dict[str, float]
+    risk_per_trade_pct: float
+    max_position_pct: float
+    spread_ceiling_pct: float
+    spread_passed: bool
     action: str
     reason: str
     reference_price: float
@@ -275,6 +284,15 @@ class Arena50LiveRoundDriver:
         decisions = tuple(
             StrategyPreflight(
                 bot_id=spec.bot_id,
+                bot_name=spec.name,
+                family=spec.family,
+                variant=spec.variant,
+                entry_rule=spec.entry_rule,
+                parameters=dict(spec.parameters),
+                risk_per_trade_pct=float(spec.risk_per_trade_pct),
+                max_position_pct=float(spec.max_position_pct),
+                spread_ceiling_pct=float(spec.parameters["spread_ceiling_pct"]),
+                spread_passed=float(bundle.snapshot.spread_pct) <= float(spec.parameters["spread_ceiling_pct"]),
                 action=(signal.action if signal.action == "BUY" else "HOLD"),
                 reason=signal.reason,
                 reference_price=float(bundle.snapshot.close),
