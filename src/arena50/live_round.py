@@ -142,27 +142,54 @@ class Arena50LiveRoundDriver:
             str(p.chain_id), str(p.pair_address).lower(),
         ))
         shortlist = candidates[:3]
-        valid = []
+        quoted = []
         rejected = []
         for candidate in shortlist:
+            quote = self.live_data.quote(
+                candidate, int(self.clock()), self.quote_notional_usd
+            )
+            spread = float(quote.spread_pct)
+            if not (spread >= 0.0 and spread < float("inf")):
+                raise RuntimeError("Candidate returned an invalid executable spread")
+            pool_price = float(getattr(candidate, "price_usd", quote.mid_price))
+            pool_gap = abs(pool_price - quote.mid_price) / quote.mid_price
+            if pool_gap > 0.10:
+                rejected.append({
+                    "pair_address": candidate.pair_address,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "reason": f"DexScreener pool/route price gap {pool_gap:.4%} exceeds 10%",
+                })
+                continue
+            quoted.append((spread, candidate))
+        # Lowest spread is probed first. Full candle history is fetched only
+        # until the first candidate passes candle/route reconciliation.
+        quoted.sort(key=lambda row: (
+            row[0], -float(row[1].liquidity_usd),
+            -float(row[1].volume_24h_usd),
+            str(row[1].chain_id), str(row[1].pair_address).lower(),
+        ))
+        self.selected_pair = None
+        selected_spread = None
+        for spread, candidate in quoted:
             try:
-                bundle = self.live_data.fetch(
+                self.live_data.fetch(
                     candidate, int(self.clock()), self.quote_notional_usd
                 )
-                spread = float(bundle.quote.spread_pct)
-                if not (spread >= 0.0 and spread < float("inf")):
-                    raise RuntimeError("Candidate returned an invalid executable spread")
-                valid.append((spread, candidate))
             except CandleQuoteMismatchError as exc:
                 rejected.append({
                     "pair_address": candidate.pair_address,
                     "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
                     "reason": str(exc),
                 })
-        if not valid:
+                continue
+            self.selected_pair = candidate
+            selected_spread = spread
+            break
+        if self.selected_pair is None:
             self.market_selection_diagnostics = {
                 "status": "NO_RECONCILED_CANDIDATE",
                 "candidates_probed": len(shortlist),
+                "quoted_candidates": len(quoted),
                 "selected_pair": None,
                 "rejected_candidates": rejected,
             }
@@ -170,20 +197,13 @@ class Arena50LiveRoundDriver:
                 "No shortlisted market passed candle/quote reconciliation; "
                 "refusing to select a market"
             )
-        # Lowest executable spread wins; liquidity and volume break ties.
-        valid.sort(key=lambda row: (
-            row[0], -float(row[1].liquidity_usd),
-            -float(row[1].volume_24h_usd),
-            str(row[1].chain_id), str(row[1].pair_address).lower(),
-        ))
-        self.selected_pair = valid[0][1]
         self.market_selection_diagnostics = {
             "status": "PASS",
             "candidates_probed": len(shortlist),
-            "valid_candidates": len(valid),
+            "quoted_candidates": len(quoted),
             "selected_pair": self.selected_pair.pair_address,
             "selected_symbol": f"{self.selected_pair.base_symbol}/{self.selected_pair.quote_symbol}",
-            "selected_spread_pct": valid[0][0],
+            "selected_spread_pct": selected_spread,
             "rejected_candidates": rejected,
             "selection_rule": "lowest reconciled executable spread; liquidity/volume tie-break",
         }
