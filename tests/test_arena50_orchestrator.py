@@ -49,14 +49,18 @@ class FakeDriver:
         self.paper_enabled = True
         self.clock = clock
         self.fail = False
+        self.processing_delay = 0.0
+        self.final_quote_age_seconds = 0.0
     def paper_tick(self):
         if self.fail:
             raise RuntimeError("provider unavailable")
+        if self.processing_delay:
+            self.clock.sleep(self.processing_delay)
         stamp = datetime.fromtimestamp(self.clock.wall(), timezone.utc)
         self.session.last_tick = stamp
         self.session.tick_count += 1
     def _fetch_common_bundle(self):
-        stamp = datetime.fromtimestamp(self.clock.wall(), timezone.utc).isoformat()
+        stamp = datetime.fromtimestamp(self.clock.wall() - self.final_quote_age_seconds, timezone.utc).isoformat()
         return SimpleNamespace(), stamp
 
 
@@ -105,6 +109,27 @@ class Arena50OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["tick_count"], 179)
         self.assertTrue(session.settled)
         self.assertEqual(result["report_files"], {"report": "R2a.json"})
+
+    def test_stops_when_provider_work_falls_more_than_40_seconds_behind(self):
+        clock = FakeTime()
+        session = FakeSession()
+        driver = FakeDriver(session, clock)
+        driver.processing_delay = 41.0
+        with self.assertRaisesRegex(RuntimeError, "more than 40 seconds"):
+            Arena50LiveRoundOrchestrator(driver, session, "/tmp/arena50-test",
+                monotonic=clock.monotonic, sleep=clock.sleep, wall_clock=clock.wall).run()
+        self.assertEqual(session.tick_count, 1)
+        self.assertFalse(session.settled)
+
+    def test_rejects_final_quote_observed_before_round_end(self):
+        clock = FakeTime()
+        session = FakeSession()
+        driver = FakeDriver(session, clock)
+        driver.final_quote_age_seconds = 2.0
+        with self.assertRaisesRegex(RuntimeError, "predates the scheduled round end"):
+            Arena50LiveRoundOrchestrator(driver, session, "/tmp/arena50-test",
+                monotonic=clock.monotonic, sleep=clock.sleep, wall_clock=clock.wall).run()
+        self.assertFalse(session.settled)
 
     def test_refuses_to_start_after_round_window(self):
         clock = FakeTime()
