@@ -77,6 +77,23 @@ class Arena50CheckpointTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 load_checkpoint(path)
 
+    def test_rejects_negative_cash_even_when_outer_hash_is_recomputed(self):
+        session = self.make_session()
+        session.process_tick(START, [bundle()])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "checkpoint.json"
+            save_checkpoint(session, path)
+            envelope = json.loads(path.read_text())
+            first_bot = next(iter(envelope["payload"]["accounts"]))
+            envelope["payload"]["accounts"][first_bot]["cash"] = -1.0
+            import hashlib
+            canonical = json.dumps(envelope["payload"], sort_keys=True,
+                                   separators=(",", ":"), allow_nan=False)
+            envelope["sha256"] = hashlib.sha256(canonical.encode()).hexdigest()
+            path.write_text(json.dumps(envelope))
+            with self.assertRaisesRegex(ValueError, "cash cannot be negative"):
+                load_checkpoint(path)
+
     def test_rejects_checkpoint_with_tampered_event_chain(self):
         session = self.make_session()
         session.process_tick(START, [bundle()])
