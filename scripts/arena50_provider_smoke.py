@@ -85,6 +85,7 @@ def main() -> None:
         second = driver.preflight()
         result["market_selection"] = driver.market_selection_diagnostics
         # Selection diagnostics include quote ranking and candle reconciliation.
+        # This is still a read-only preflight; no orders or paper trades are produced.
         candle_requests_after_second = cached_data.service.candle_client.request_count
         if candle_requests_after_second != candle_requests_after_first:
             raise SystemExit(
