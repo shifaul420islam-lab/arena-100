@@ -11,11 +11,12 @@ import math
 import time
 from typing import Any, Callable
 
-from arena100.candles import Candle, GeckoTerminalClient
+from arena100.candles import Candle
 from arena100.oneinch_quotes import OneInchQuoteProvider
 from arena100.quote_validation import ExecutableQuote
 from arena100.strategies import MarketSnapshot
 from .snapshot import build_arena50_snapshot
+from .gecko import Arena50GeckoTerminalClient
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,7 @@ class LiveMarketBundle:
     symbol: str
     dex_pair_address: str
     quote_market_id: str
+    candle_token: str
     candles_15m: tuple[Candle, ...]
     candles_1h: tuple[Candle, ...]
     candles_4h: tuple[Candle, ...]
@@ -40,7 +42,7 @@ class Arena50LiveMarketData:
         clock: Callable[[], float] = time.time,
     ):
         self.quote_provider = quote_provider or OneInchQuoteProvider()
-        self.candle_client = candle_client or GeckoTerminalClient()
+        self.candle_client = candle_client or Arena50GeckoTerminalClient()
         self.clock = clock
 
     def fetch(
@@ -54,13 +56,16 @@ class Arena50LiveMarketData:
         if quote_notional_usd <= 0 or not math.isfinite(quote_notional_usd):
             raise ValueError("Quote notional must be finite and positive")
         c15 = self.candle_client.fetch_pool_ohlcv(
-            pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds
+            pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds,
+            token="base",
         )
         c1h = self.candle_client.fetch_pool_ohlcv(
-            pair.chain_id, pair.pair_address, "hour", 1, 250, now_seconds
+            pair.chain_id, pair.pair_address, "hour", 1, 250, now_seconds,
+            token="base",
         )
         c4h = self.candle_client.fetch_pool_ohlcv(
-            pair.chain_id, pair.pair_address, "hour", 4, 250, now_seconds
+            pair.chain_id, pair.pair_address, "hour", 4, 250, now_seconds,
+            token="base",
         )
 
         # Validate freshness after the network call, not before it. The 1inch
@@ -92,6 +97,37 @@ class Arena50LiveMarketData:
         validation_now = max(now_seconds, int(self.clock()))
         quote.require_fresh(validation_now)
 
+        # GeckoTerminal's pool-base token can be the opposite side from the
+        # DexScreener base token. Compare the last candle with the independent
+        # executable mid-price; if it is on the wrong side, request quote-side
+        # candles and select only the orientation that matches the quote.
+        def price_gap(candles: tuple[Candle, ...] | list[Candle]) -> float:
+            if not candles:
+                return float("inf")
+            return abs(candles[-1].close - quote.mid_price) / quote.mid_price
+
+        candle_token = "base"
+        if price_gap(c15) > 0.10:
+            c15 = self.candle_client.fetch_pool_ohlcv(
+                pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds,
+                token="quote",
+            )
+            c1h = self.candle_client.fetch_pool_ohlcv(
+                pair.chain_id, pair.pair_address, "hour", 1, 250, now_seconds,
+                token="quote",
+            )
+            c4h = self.candle_client.fetch_pool_ohlcv(
+                pair.chain_id, pair.pair_address, "hour", 4, 250, now_seconds,
+                token="quote",
+            )
+            candle_token = "quote"
+        gap = price_gap(c15)
+        if gap > 0.10:
+            raise ValueError(
+                "GeckoTerminal candle price does not match the executable quote "
+                f"within 10% (relative gap={gap:.4%})"
+            )
+
         snapshot = build_arena50_snapshot(
             c15, c1h, c4h, quote, validation_now, quote.market_id
         )
@@ -99,6 +135,7 @@ class Arena50LiveMarketData:
             symbol=f"{pair.base_symbol}/{pair.quote_symbol}",
             dex_pair_address=pair.pair_address,
             quote_market_id=quote.market_id,
+            candle_token=candle_token,
             candles_15m=tuple(c15),
             candles_1h=tuple(c1h),
             candles_4h=tuple(c4h),
