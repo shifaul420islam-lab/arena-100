@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from arena100.candles import Candle
 from arena100.quote_validation import ExecutableQuote
-from arena50.live_data import Arena50LiveMarketData
+from arena50.live_data import Arena50CachedLiveMarketData, Arena50LiveMarketData
 
 
 NOW = 2_000_000_000
@@ -41,8 +41,10 @@ class FakeQuoteProvider:
     def __init__(self, quote_time=NOW - 5, market_id=ROUTE_ID):
         self.quote_time = quote_time
         self.market_id = market_id
+        self.calls = 0
     def fetch_executable_quote(self, market_id, chain_id, base_address,
                                quote_address, base_symbol, quote_symbol, notional):
+        self.calls += 1
         return ExecutableQuote(
             market_id=self.market_id, chain_id=chain_id,
             base_address=base_address, quote_address=quote_address,
@@ -88,6 +90,38 @@ class Arena50LiveDataTests(unittest.TestCase):
         self.assertEqual(len(candle_client.calls), 6)
         self.assertTrue(all(call[-1] == "quote" for call in candle_client.calls[3:]))
         self.assertLess(abs(bundle.snapshot.close - bundle.quote.mid_price) / bundle.quote.mid_price, 0.10)
+
+    def test_cached_adapter_refreshes_quotes_without_refetching_candles_each_tick(self):
+        candle_client = FakeCandleClient()
+        quote_provider = FakeQuoteProvider()
+        service = Arena50LiveMarketData(
+            quote_provider, candle_client, clock=lambda: NOW + 20
+        )
+        cached = Arena50CachedLiveMarketData(service)
+        first = cached.fetch(pair(), NOW, 40.0)
+        first_calls = len(candle_client.calls)
+        second = cached.fetch(pair(), NOW + 20, 40.0)
+        self.assertEqual(first_calls, 3)
+        self.assertEqual(len(candle_client.calls), first_calls)
+        self.assertEqual(quote_provider.calls, 2)
+        self.assertEqual(first.quote.notional_usd, 40.0)
+        self.assertEqual(second.quote.notional_usd, 40.0)
+        self.assertEqual(second.candle_token, first.candle_token)
+
+    def test_cached_adapter_resolves_inverted_pool_once_then_reuses_orientation(self):
+        candle_client = FakeCandleClient(inverted=True)
+        quote_provider = FakeQuoteProvider()
+        service = Arena50LiveMarketData(
+            quote_provider, candle_client, clock=lambda: NOW + 20
+        )
+        cached = Arena50CachedLiveMarketData(service)
+        first = cached.fetch(pair(), NOW, 40.0)
+        self.assertEqual(first.candle_token, "quote")
+        self.assertEqual(len(candle_client.calls), 6)
+        second = cached.fetch(pair(), NOW + 20, 40.0)
+        self.assertEqual(second.candle_token, "quote")
+        self.assertEqual(len(candle_client.calls), 6)
+        self.assertEqual(quote_provider.calls, 3)
 
     def test_rejects_non_usdc_pair_before_fetching(self):
         candle_client = FakeCandleClient()
