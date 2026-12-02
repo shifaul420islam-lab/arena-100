@@ -19,7 +19,7 @@ from arena100.strategies import evaluate_entry
 from .catalog import BOT_CATALOG
 from .seeding import load_r1g_seed_file
 from .checkpoint import save_checkpoint
-from .market import Arena50Market, TrackedPair
+from .market import Arena50Market, TrackedPair, STABLE_BASE_SYMBOLS
 from .round_runner import Arena50RoundSession
 
 
@@ -114,6 +114,8 @@ class Arena50LiveRoundDriver:
         candidates = []
         for pair in self.market.discovered_pairs:
             if str(pair.quote_symbol).upper() != "USDC":
+                continue
+            if str(pair.base_symbol).upper() in STABLE_BASE_SYMBOLS:
                 continue
             try:
                 gecko_network_for_dex_chain(pair.chain_id)
