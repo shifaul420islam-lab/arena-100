@@ -5,6 +5,7 @@ from pathlib import Path
 
 from arena50.dashboard_sync import merge_dashboard, load_round_reports, OFFICIAL_SCOPE
 from arena50.ledger import RoundLedger
+from arena50.ledger import RoundLedger
 
 
 def make_latest():
@@ -88,11 +89,28 @@ class DashboardSyncTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_round_reports(tmp)
 
+    def test_load_reports_rejects_tampered_exported_ledger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = make_bundle("R2a")
+            Path(tmp, "R2a.json").write_text(json.dumps(bundle))
+            Path(tmp, "R2a-ledger.jsonl").write_text('{"tampered":true}\\n')
+            with self.assertRaises(ValueError):
+                load_round_reports(tmp)
+
+    def test_load_reports_requires_matching_verified_ledger_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "R2a.json").write_text(json.dumps(make_bundle("R2a")))
+            with self.assertRaises(ValueError):
+                load_round_reports(tmp)
+
     def test_load_reports_requires_exactly_50_unique_results(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad = make_bundle("R2a")
             bad["bot_results"].pop()
             Path(tmp, "R2a.json").write_text(json.dumps(bad))
+            ledger = RoundLedger("R2a")
+            ledger.append("ROUND_SETTLED", "2026-12-01T12:00:00+00:00", {"round_id": "R2a"})
+            Path(tmp, "R2a-ledger.jsonl").write_text(ledger.to_jsonl())
             ledger = RoundLedger("R2a")\n            ledger.append("ROUND_SETTLED", "2026-12-01T12:00:00+00:00", {"round_id": "R2a"})\n            Path(tmp, "R2a-ledger.jsonl").write_text(ledger.to_jsonl())
             with self.assertRaises(ValueError):
                 load_round_reports(tmp)
