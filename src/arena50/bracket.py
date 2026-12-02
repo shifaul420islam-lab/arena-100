@@ -2,6 +2,7 @@
 from collections.abc import Sequence
 
 from .config import FIRST_ROUND_BYES, FIRST_ROUND_MATCHES
+from .catalog import BOT_BY_ID
 
 
 def build_opening_round_bracket(seeded_bot_ids: Sequence[str]) -> dict:
@@ -18,6 +19,13 @@ def build_opening_round_bracket(seeded_bot_ids: Sequence[str]) -> dict:
         raise ValueError("Every seed must have a non-empty bot ID")
     if len(set(ids)) != 50:
         raise ValueError("Opening bracket bot IDs must be unique")
+    if set(ids) != set(BOT_BY_ID):
+        missing = sorted(set(BOT_BY_ID) - set(ids))
+        unknown = sorted(set(ids) - set(BOT_BY_ID))
+        raise ValueError(
+            f"R1g seed order must contain the exact ARENA 50 catalog; "
+            f"missing={missing}, unknown={unknown}"
+        )
 
     byes = [
         {"seed": seed, "bot_id": ids[seed - 1]}
@@ -75,6 +83,8 @@ def build_subsequent_round_bracket(round_id: str, advancing_competitors: Sequenc
         raise ValueError("Advancing competitor IDs must be unique")
     if len({item["seed"] for item in normalized}) != expected:
         raise ValueError("Advancing seeds must be unique")
+    if any(item["bot_id"] not in BOT_BY_ID for item in normalized):
+        raise ValueError("Advancing competitors must be canonical ARENA 50 bots")
     normalized.sort(key=lambda item: item["seed"])
     matches = []
     half = expected // 2
