@@ -1,10 +1,13 @@
-"""Official Tournament 03 rules, isolated from ARENA 100 configuration."""
+"""Official Tournament 03 rules, isolated from ARENA 50 configuration."""
 from dataclasses import dataclass
 
 OFFICIAL_SCOPE = ("R1g", "R2a", "R3a", "R4a", "R5a", "R6a", "R7b")
 KNOCKOUT_ROUNDS = OFFICIAL_SCOPE[1:]
-ROUND_ENTRANTS = (64, 32, 16, 8, 4, 2)
+# R2a is the 50-entry opening stage: 18 matches + 14 seeded byes = 32.
+ROUND_ENTRANTS = (50, 32, 16, 8, 4, 2)
 ROUND_ADVANCERS = (32, 16, 8, 4, 2, 1)
+FIRST_ROUND_BYES = 14
+FIRST_ROUND_MATCHES = 18
 QUARTERFINAL_ONWARD = frozenset(("R5a", "R6a", "R7b"))
 
 @dataclass(frozen=True)
@@ -35,7 +38,7 @@ class Arena50Config:
             raise ValueError("Every competitor must complete at least one round trip per round")
 
 def knockout_readiness(seed_count: int) -> tuple[bool, str]:
-    """Do not silently invent the 14 seed positions missing from a 50-bot roster."""
-    if seed_count != 64:
-        return False, f"Knockout blocked: official bracket requires 64 canonical seeds; received {seed_count}."
-    return True, "64 canonical seeds verified."
+    """Validate the accepted 50-competitor field; no phantom seeds are allowed."""
+    if seed_count != 50:
+        return False, f"Knockout blocked: ARENA 50 requires exactly 50 canonical seeds; received {seed_count}."
+    return True, "50 canonical seeds verified; 14 first-round byes and 18 opening matches."
