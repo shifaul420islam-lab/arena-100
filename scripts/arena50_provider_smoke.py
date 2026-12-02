@@ -28,6 +28,7 @@ def main() -> None:
             "AAVE USDC", "USDC AAVE",
         ),
         max_token_expansions=0,
+    ).collect()
 
     has_1inch_key = bool(os.environ.get("ONEINCH_API_KEY", "").strip())
     candidates = []
