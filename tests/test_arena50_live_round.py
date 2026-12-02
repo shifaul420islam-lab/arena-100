@@ -74,10 +74,41 @@ class FakeMarket:
 
 
 class FakeLiveData:
+    def __init__(self, spread_by_pair=None, mismatched_pairs=()):
+        self.spread_by_pair = spread_by_pair or {}
+        self.mismatched_pairs = set(mismatched_pairs)
+        self.fetch_calls = []
+
     def fetch(self, pair, now_seconds, quote_notional_usd):
         self.pair = pair
         self.notional = quote_notional_usd
-        return make_bundle(pair)
+        self.fetch_calls.append(pair.pair_address)
+        if pair.pair_address in self.mismatched_pairs:
+            from arena50.live_data import CandleQuoteMismatchError
+            raise CandleQuoteMismatchError("test candle/route mismatch")
+        bundle = make_bundle(pair)
+        spread = self.spread_by_pair.get(pair.pair_address)
+        if spread is not None:
+            mid = 100.0
+            half = mid * spread / 200.0
+            quote = ExecutableQuote(
+                market_id=ROUTE, chain_id="ethereum",
+                base_address=BASE, quote_address=USDC,
+                base_symbol="TOKEN", quote_symbol="USDC",
+                bid_price=mid-half, ask_price=mid+half,
+                notional_usd=quote_notional_usd,
+                observed_at_seconds=NOW, provider="test-aggregate",
+            )
+            bundle.quote = quote
+            bundle.snapshot = MarketSnapshot(
+                close=100.0, ema_fast=90.0, ema_slow=100.0, ema_long=110.0,
+                rsi=95.0, volume_ratio=.1, adx=5.0, atr_pct=1.0,
+                macd_hist=-.5, breakout_pct=0.0, vwap_gap_pct=-1.0,
+                momentum_15m=-.5, momentum_1h=-.5, momentum_4h=-.5,
+                bb_percent_b=1.0, range_position=.1, trend_strength=5.0,
+                spread_pct=quote.spread_pct,
+            )
+        return bundle
 
 
 class Arena50LiveRoundTests(unittest.TestCase):
@@ -91,6 +122,58 @@ class Arena50LiveRoundTests(unittest.TestCase):
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "pool-high")
         self.assertEqual(market.tracked[0].pair_address, "pool-high")
+
+    def test_prefers_lowest_reconciled_executable_spread_over_liquidity_rank(self):
+        high_liquidity = make_pair("pool-high-liquidity", 500_000, 900_000)
+        tight_spread = make_pair("pool-tight-spread", 100_000, 300_000)
+        medium = make_pair("pool-medium", 250_000, 500_000)
+        live_data = FakeLiveData({
+            "pool-high-liquidity": 0.80,
+            "pool-tight-spread": 0.20,
+            "pool-medium": 0.45,
+        })
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([high_liquidity, tight_spread, medium]),
+            live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-tight-spread")
+        self.assertEqual(driver.market_selection_diagnostics["valid_candidates"], 3)
+        self.assertAlmostEqual(
+            driver.market_selection_diagnostics["selected_spread_pct"], 0.20
+        )
+
+    def test_skips_price_mismatched_pool_and_selects_next_reconciled_candidate(self):
+        bad = make_pair("pool-mismatch", 500_000, 900_000)
+        good = make_pair("pool-good", 300_000, 500_000)
+        live_data = FakeLiveData(
+            {"pool-good": 0.35}, mismatched_pairs={"pool-mismatch"}
+        )
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([bad, good]), live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-good")
+        self.assertEqual(
+            driver.market_selection_diagnostics["rejected_candidates"][0]["pair_address"],
+            "pool-mismatch",
+        )
+
+    def test_refuses_selection_when_all_candidate_candles_disagree(self):
+        pairs = [
+            make_pair("pool-a", 500_000, 900_000),
+            make_pair("pool-b", 300_000, 500_000),
+        ]
+        driver = Arena50LiveRoundDriver(
+            FakeMarket(pairs), FakeLiveData(mismatched_pairs={"pool-a", "pool-b"}),
+            clock=lambda: NOW,
+        )
+        with self.assertRaisesRegex(RuntimeError, "No shortlisted market"):
+            driver.discover_and_select()
+        self.assertEqual(
+            driver.market_selection_diagnostics["status"],
+            "NO_RECONCILED_CANDIDATE",
+        )
 
     def test_excludes_stablecoin_base_pairs_from_directional_market_selection(self):
         stable = SimpleNamespace(
