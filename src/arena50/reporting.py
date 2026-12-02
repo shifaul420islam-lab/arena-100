@@ -75,6 +75,7 @@ def build_round_bundle(
         "schema_version": 1,
         "tournament": "ARENA 50 · TOURNAMENT 03",
         "round_id": settlement.round_id,
+        "seed_identity": session.seed_identity,
         "started_at_utc": settlement.started_at,
         "settled_at_utc": settlement.settled_at,
         "tick_count": session.tick_count,
