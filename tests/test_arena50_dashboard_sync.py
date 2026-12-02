@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -35,8 +36,19 @@ def make_bundle(round_id, pnl=2.5):
     ledger.append("PAPER_TRADE", stamp, paper_trade)
     ledger.append("ROUND_SETTLEMENT", "2026-12-01T01:00:00+00:00",
                   {"final_quote_observations": []})
+    seeded_ids = [f"Bot{i:02d}" for i in range(50)]
+    canonical = json.dumps(
+        [{"rank": rank, "bot_id": bot_id} for rank, bot_id in enumerate(seeded_ids, 1)],
+        sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    )
     return {
         "schema_version": 1, "round_id": round_id,
+        "seed_identity": {
+            "source_round": "R1g", "source_artifact": "R1g official ranking report",
+            "ranking_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+            "source_file": "data/arena50/seeding/r1g-seeds.json",
+            "source_file_sha256": "a" * 64, "seeded_bot_ids": seeded_ids,
+        },
         "settled_at_utc": f"2026-12-01T{len(round_id):02d}:00:00+00:00",
         "tick_count": 180,
         "execution_model": {"type": "MODELED_AGGREGATED_ROUTE_REFERENCE",
@@ -81,6 +93,18 @@ class DashboardSyncTests(unittest.TestCase):
         self.assertEqual(latest["summary"]["completed_rounds"], 2)
         self.assertEqual(latest["rounds"][0]["status"], "COMPLETED")
 
+
+    def test_merge_rejects_seed_order_fingerprint_mismatch(self):
+        bundle = make_bundle("R2a")
+        bundle["seed_identity"]["seeded_bot_ids"].reverse()
+        with self.assertRaisesRegex(ValueError, "fingerprint does not match"):
+            merge_dashboard(make_latest(), {"R2a": bundle})
+
+    def test_merge_rejects_missing_seed_identity(self):
+        bundle = make_bundle("R2a")
+        bundle.pop("seed_identity")
+        with self.assertRaisesRegex(ValueError, "seed identity is missing"):
+            merge_dashboard(make_latest(), {"R2a": bundle})
 
     def test_merge_rejects_trade_price_changed_outside_ledger(self):
         bundle = make_bundle("R2a")
