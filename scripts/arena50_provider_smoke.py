@@ -13,7 +13,7 @@ from arena100.oneinch_quotes import oneinch_chain_id
 from arena50.live_data import Arena50CachedLiveMarketData, Arena50LiveMarketData
 from arena50.live_round import Arena50LiveRoundDriver
 from arena50.catalog import BOT_CATALOG
-from arena50.market import Arena50Market
+from arena50.market import Arena50Market, STABLE_BASE_SYMBOLS
 
 
 def main() -> None:
@@ -37,6 +37,8 @@ def main() -> None:
     candidates = []
     for pair in discovery.observations:
         if pair.quote_symbol.upper() != "USDC":
+            continue
+        if pair.base_symbol.upper() in STABLE_BASE_SYMBOLS:
             continue
         try:
             gecko_network_for_dex_chain(pair.chain_id)
