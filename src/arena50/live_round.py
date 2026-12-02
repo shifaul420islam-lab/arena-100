@@ -6,7 +6,7 @@ create trades. Paper processing requires two explicit authorization flags.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from typing import Any, Callable
 import time
@@ -29,6 +29,8 @@ class StrategyPreflight:
     action: str
     reason: str
     reference_price: float
+    raw_action_before_spread_filter: str
+    raw_reason_before_spread_filter: str
 
 
 @dataclass(frozen=True)
@@ -165,15 +167,25 @@ class Arena50LiveRoundDriver:
     def preflight(self) -> LivePreflightReport:
         """Fetch one fresh market snapshot and evaluate 50 bots without trading."""
         bundle, observed_at = self._fetch_common_bundle()
+        # Diagnostic-only counterfactual: reveal whether strategy conditions
+        # pass when spread is neutralized. This never changes the live decision.
+        diagnostic_snapshot = replace(bundle.snapshot, spread_pct=0.0)
         decisions = tuple(
             StrategyPreflight(
                 bot_id=spec.bot_id,
                 action=(signal.action if signal.action == "BUY" else "HOLD"),
                 reason=signal.reason,
                 reference_price=float(bundle.snapshot.close),
+                raw_action_before_spread_filter=(
+                    raw_signal.action if raw_signal.action == "BUY" else "HOLD"
+                ),
+                raw_reason_before_spread_filter=raw_signal.reason,
             )
             for spec in BOT_CATALOG
-            for signal in (evaluate_entry(spec, bundle.snapshot),)
+            for signal, raw_signal in ((
+                evaluate_entry(spec, bundle.snapshot),
+                evaluate_entry(spec, diagnostic_snapshot),
+            ),)
         )
         buys = sum(row.action == "BUY" for row in decisions)
         return LivePreflightReport(
