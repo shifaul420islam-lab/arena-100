@@ -64,22 +64,53 @@ class Arena50LiveMarketData:
             f"{pair.base_address.lower()}:{pair.quote_address.lower()}"
         )
 
-    def fetch_candles(self, pair: Any, now_seconds: int) -> LiveCandleSet:
+    def fetch_candles(
+        self, pair: Any, now_seconds: int,
+        reference_price: float | None = None,
+    ) -> LiveCandleSet:
+        """Fetch 15m first, verify token orientation, then fetch 1h/4h once."""
         if str(pair.quote_symbol).upper() != "USDC":
             raise ValueError("ARENA 50 live executable quote path currently requires USDC pairs")
+
         c15 = self.candle_client.fetch_pool_ohlcv(
             pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds,
             token="base",
         )
+        orientation = "base"
+        if reference_price is not None:
+            if not math.isfinite(reference_price) or reference_price <= 0:
+                raise ValueError("Reference price must be finite and positive")
+            base_gap = (
+                abs(c15[-1].close - reference_price) / reference_price
+                if c15 else float("inf")
+            )
+            if base_gap > 0.10:
+                c15 = self.candle_client.fetch_pool_ohlcv(
+                    pair.chain_id, pair.pair_address, "minute", 15, 250,
+                    now_seconds, token="quote",
+                )
+                orientation = "quote"
+                quote_gap = (
+                    abs(c15[-1].close - reference_price) / reference_price
+                    if c15 else float("inf")
+                )
+                if quote_gap > 0.10:
+                    raise CandleQuoteMismatchError(
+                        "Neither GeckoTerminal 15m candle orientation matches "
+                        f"the executable quote within 10% (gap={quote_gap:.4%})"
+                    )
+
         c1h = self.candle_client.fetch_pool_ohlcv(
             pair.chain_id, pair.pair_address, "hour", 1, 250, now_seconds,
-            token="base",
+            token=orientation,
         )
         c4h = self.candle_client.fetch_pool_ohlcv(
             pair.chain_id, pair.pair_address, "hour", 4, 250, now_seconds,
-            token="base",
+            token=orientation,
         )
-        return LiveCandleSet(tuple(c15), tuple(c1h), tuple(c4h), "base", now_seconds)
+        return LiveCandleSet(
+            tuple(c15), tuple(c1h), tuple(c4h), orientation, now_seconds
+        )
 
     def _quote(self, pair: Any, now_seconds: int,
                quote_notional_usd: float) -> tuple[ExecutableQuote, int]:
@@ -114,8 +145,13 @@ class Arena50LiveMarketData:
     def build_bundle(
         self, pair: Any, now_seconds: int, quote_notional_usd: float,
         candle_set: LiveCandleSet,
+        quote: ExecutableQuote | None = None,
     ) -> LiveMarketBundle:
-        quote, validation_now = self._quote(pair, now_seconds, quote_notional_usd)
+        if quote is None:
+            quote, validation_now = self._quote(pair, now_seconds, quote_notional_usd)
+        else:
+            validation_now = max(now_seconds, int(self.clock()))
+            quote.require_fresh(validation_now)
 
         def price_gap(candles: tuple[Candle, ...]) -> float:
             if not candles:
@@ -156,51 +192,12 @@ class Arena50LiveMarketData:
         self, pair: Any, now_seconds: int,
         quote_notional_usd: float = 100.0,
     ) -> LiveMarketBundle:
-        if str(pair.quote_symbol).upper() != "USDC":
-            raise ValueError("ARENA 50 live executable quote path currently requires USDC pairs")
-        candle_set = self.fetch_candles(pair, now_seconds)
-        quote, validation_now = self._quote(pair, now_seconds, quote_notional_usd)
-
-        def price_gap(candles: tuple[Candle, ...] | list[Candle]) -> float:
-            if not candles:
-                return float("inf")
-            return abs(candles[-1].close - quote.mid_price) / quote.mid_price
-
-        if price_gap(candle_set.candles_15m) > 0.10:
-            c15 = self.candle_client.fetch_pool_ohlcv(
-                pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds,
-                token="quote",
-            )
-            c1h = self.candle_client.fetch_pool_ohlcv(
-                pair.chain_id, pair.pair_address, "hour", 1, 250, now_seconds,
-                token="quote",
-            )
-            c4h = self.candle_client.fetch_pool_ohlcv(
-                pair.chain_id, pair.pair_address, "hour", 4, 250, now_seconds,
-                token="quote",
-            )
-            candle_set = LiveCandleSet(tuple(c15), tuple(c1h), tuple(c4h),
-                                       "quote", now_seconds)
-        if price_gap(candle_set.candles_15m) > 0.10:
-            raise CandleQuoteMismatchError(
-                "GeckoTerminal candle price does not match the executable quote "
-                f"within 10% (relative gap={price_gap(candle_set.candles_15m):.4%})"
-            )
-        snapshot = build_arena50_snapshot(
-            candle_set.candles_15m, candle_set.candles_1h,
-            candle_set.candles_4h, quote, validation_now, quote.market_id
+        quote, _ = self._quote(pair, now_seconds, quote_notional_usd)
+        candle_set = self.fetch_candles(pair, now_seconds, quote.mid_price)
+        return self.build_bundle(
+            pair, now_seconds, quote_notional_usd, candle_set, quote=quote
         )
-        return LiveMarketBundle(
-            symbol=f"{pair.base_symbol}/{pair.quote_symbol}",
-            dex_pair_address=pair.pair_address,
-            quote_market_id=quote.market_id,
-            candle_token=candle_set.candle_token,
-            candles_15m=candle_set.candles_15m,
-            candles_1h=candle_set.candles_1h,
-            candles_4h=candle_set.candles_4h,
-            quote=quote,
-            snapshot=snapshot,
-        )
+
 
 
 class Arena50CachedLiveMarketData:
@@ -226,37 +223,54 @@ class Arena50CachedLiveMarketData:
     def fetch(self, pair: Any, now_seconds: int,
               quote_notional_usd: float = 100.0) -> LiveMarketBundle:
         key = (str(pair.chain_id), str(pair.pair_address).lower())
+        quote, _ = self.service._quote(pair, now_seconds, quote_notional_usd)
         cached = self._cache.get(key)
         due = (
             cached is None
             or now_seconds - cached.fetched_at_seconds >= self.candle_refresh_seconds
         )
         if due:
-            cached = self.service.fetch_candles(pair, now_seconds)
-        try:
-            bundle = self.service.build_bundle(
-                pair, now_seconds, quote_notional_usd, cached
+            cached = self.service.fetch_candles(
+                pair, now_seconds, reference_price=quote.mid_price
             )
-        except CandleQuoteMismatchError:
-            # Resolve a genuine >10% candle/route divergence once; if the new
-            # side still disagrees, build_bundle raises and the caller stops.
-            c15 = self.service.candle_client.fetch_pool_ohlcv(
-                pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds,
-                token="quote" if cached.candle_token == "base" else "base",
-            )
-            c1h = self.service.candle_client.fetch_pool_ohlcv(
-                pair.chain_id, pair.pair_address, "hour", 1, 250, now_seconds,
-                token="quote" if cached.candle_token == "base" else "base",
-            )
-            c4h = self.service.candle_client.fetch_pool_ohlcv(
-                pair.chain_id, pair.pair_address, "hour", 4, 250, now_seconds,
-                token="quote" if cached.candle_token == "base" else "base",
-            )
-            cached = LiveCandleSet(tuple(c15), tuple(c1h), tuple(c4h),
-                                   "quote" if cached.candle_token == "base" else "base",
-                                   now_seconds)
-            bundle = self.service.build_bundle(
-                pair, now_seconds, quote_notional_usd, cached
-            )
+        else:
+            def gap(candles: tuple[Candle, ...]) -> float:
+                if not candles:
+                    return float("inf")
+                return abs(candles[-1].close - quote.mid_price) / quote.mid_price
+
+            if gap(cached.candles_15m) > 0.10:
+                # Test only the alternate 15m orientation first. Fetch 1h/4h
+                # in that orientation only after the 15m price reconciles.
+                alternate = "quote" if cached.candle_token == "base" else "base"
+                c15 = self.service.candle_client.fetch_pool_ohlcv(
+                    pair.chain_id, pair.pair_address, "minute", 15, 250,
+                    now_seconds, token=alternate,
+                )
+                alternate_gap = (
+                    abs(c15[-1].close - quote.mid_price) / quote.mid_price
+                    if c15 else float("inf")
+                )
+                if alternate_gap > 0.10:
+                    raise CandleQuoteMismatchError(
+                        "Neither cached nor alternate GeckoTerminal 15m candles "
+                        "match the executable quote within 10% "
+                        f"(alternate gap={alternate_gap:.4%})"
+                    )
+                c1h = self.service.candle_client.fetch_pool_ohlcv(
+                    pair.chain_id, pair.pair_address, "hour", 1, 250,
+                    now_seconds, token=alternate,
+                )
+                c4h = self.service.candle_client.fetch_pool_ohlcv(
+                    pair.chain_id, pair.pair_address, "hour", 4, 250,
+                    now_seconds, token=alternate,
+                )
+                cached = LiveCandleSet(
+                    tuple(c15), tuple(c1h), tuple(c4h), alternate, now_seconds
+                )
+        bundle = self.service.build_bundle(
+            pair, now_seconds, quote_notional_usd, cached, quote=quote
+        )
+
         self._cache[key] = cached
         return bundle
