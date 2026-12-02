@@ -144,6 +144,7 @@ class Arena50LiveRoundDriver:
         shortlist = candidates[:3]
         quoted = []
         rejected = []
+        quote_diagnostics = []
         for candidate in shortlist:
             quote = self.live_data.quote(
                 candidate, int(self.clock()), self.quote_notional_usd
@@ -153,6 +154,16 @@ class Arena50LiveRoundDriver:
                 raise RuntimeError("Candidate returned an invalid executable spread")
             pool_price = float(getattr(candidate, "price_usd", quote.mid_price))
             pool_gap = abs(pool_price - quote.mid_price) / quote.mid_price
+            quote_row = {
+                "pair_address": candidate.pair_address,
+                "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                "spread_pct": spread,
+                "liquidity_usd": float(candidate.liquidity_usd),
+                "volume_24h_usd": float(candidate.volume_24h_usd),
+                "pool_route_price_gap_pct": pool_gap * 100.0,
+                "quote_status": "PASS" if pool_gap <= 0.10 else "REJECTED_PRICE_GAP",
+            }
+            quote_diagnostics.append(quote_row)
             if pool_gap > 0.10:
                 rejected.append({
                     "pair_address": candidate.pair_address,
@@ -191,6 +202,7 @@ class Arena50LiveRoundDriver:
                 "candidates_probed": len(shortlist),
                 "quoted_candidates": len(quoted),
                 "selected_pair": None,
+                "candidate_quotes": quote_diagnostics,
                 "rejected_candidates": rejected,
             }
             raise RuntimeError(
@@ -204,6 +216,7 @@ class Arena50LiveRoundDriver:
             "selected_pair": self.selected_pair.pair_address,
             "selected_symbol": f"{self.selected_pair.base_symbol}/{self.selected_pair.quote_symbol}",
             "selected_spread_pct": selected_spread,
+            "candidate_quotes": quote_diagnostics,
             "rejected_candidates": rejected,
             "selection_rule": "lowest reconciled executable spread; liquidity/volume tie-break",
         }
