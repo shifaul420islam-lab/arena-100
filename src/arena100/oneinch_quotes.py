@@ -161,11 +161,6 @@ class OneInchQuoteProvider:
         notional = Decimal(str(notional_usd))
         stable_raw = self._raw_amount(notional, USDC_DECIMALS)
 
-        # Timestamp the quote attempt before network requests. The validator's
-        # caller captures its current time before fetching; timestamping after
-        # the second response can therefore appear to be in the future.
-        observed_at = int(self.clock())
-
         # Ask: spend the requested USDC notional to acquire the base token.
         ask = self._get_quote(chain, quote_address, base_address, stable_raw)
         base_decimals, _ = self._token_info(ask, "dstToken", base_address)
@@ -180,6 +175,10 @@ class OneInchQuoteProvider:
 
         # Bid: sell exactly the same base-token quantity back into USDC.
         bid = self._get_quote(chain, base_address, quote_address, base_raw)
+        # A two-sided quote is not complete until the bid response arrives.
+        # Timestamping before both sequential API calls can make a perfectly
+        # fresh response appear stale when either request is slow.
+        observed_at = int(self.clock())
         bid_base_decimals, _ = self._token_info(bid, "srcToken", base_address)
         bid_usdc_decimals, _ = self._token_info(bid, "dstToken", quote_address)
         if bid_base_decimals != base_decimals or bid_usdc_decimals != USDC_DECIMALS:
