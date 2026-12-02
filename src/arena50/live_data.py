@@ -40,6 +40,10 @@ class LiveMarketBundle:
     quote: ExecutableQuote
     snapshot: MarketSnapshot
 
+class CandleQuoteMismatchError(ValueError):
+    """Completed pool candles cannot be reconciled to the executable route."""
+
+
 class Arena50LiveMarketData:
     """Fetch candles separately from 20-second executable quote refreshes."""
 
@@ -122,7 +126,7 @@ class Arena50LiveMarketData:
             raise ValueError("Cached candle token orientation is invalid")
         gap = price_gap(candle_set.candles_15m)
         if gap > 0.10:
-            raise ValueError(
+            raise CandleQuoteMismatchError(
                 "Cached GeckoTerminal candle price no longer matches the executable "
                 f"quote within 10% (relative gap={gap:.4%}); refresh candle orientation"
             )
@@ -172,7 +176,7 @@ class Arena50LiveMarketData:
             candle_set = LiveCandleSet(tuple(c15), tuple(c1h), tuple(c4h),
                                        "quote", now_seconds)
         if price_gap(candle_set.candles_15m) > 0.10:
-            raise ValueError(
+            raise CandleQuoteMismatchError(
                 "GeckoTerminal candle price does not match the executable quote "
                 f"within 10% (relative gap={price_gap(candle_set.candles_15m):.4%})"
             )
@@ -223,9 +227,7 @@ class Arena50CachedLiveMarketData:
             bundle = self.service.build_bundle(
                 pair, now_seconds, quote_notional_usd, cached
             )
-        except ValueError as exc:
-            if "refresh candle orientation" not in str(exc):
-                raise
+        except CandleQuoteMismatchError:
             # Resolve a genuine >10% candle/route divergence once; if the new
             # side still disagrees, build_bundle raises and the caller stops.
             c15 = self.service.candle_client.fetch_pool_ohlcv(
