@@ -104,7 +104,7 @@ class Arena50ReportingTests(unittest.TestCase):
             market_id=MARKET_ID, chain_id="ethereum",
             base_address="base", quote_address="usdc",
             base_symbol="TOKEN", quote_symbol="USDC",
-            bid_price=101.0, ask_price=101.03, notional_usd=40.0,
+            bid_price=101.0, ask_price=101.03, notional_usd=35.0,
             observed_at_seconds=EPOCH + 3600, provider="1inch-test",
         )
         final_bundle = SimpleNamespace(
