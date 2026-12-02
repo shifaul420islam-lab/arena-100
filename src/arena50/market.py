@@ -43,6 +43,7 @@ class Arena50Market:
         self.interval_seconds = interval_seconds
         self.clock = clock
         self.tracked: list[TrackedPair] = []
+        self.discovered_pairs: list[Any] = []
         self.last_observed: dict[tuple[str, str], PriceObservation] = {}
 
     def discover(self, filters: PairFilters | None = None,
@@ -51,8 +52,9 @@ class Arena50Market:
         result = MarketDiscovery(client=self.client, filters=filters or PairFilters(),
                                  queries=queries,
                                  max_token_expansions=max_token_expansions).collect()
+        self.discovered_pairs = list(result.observations)
         self.tracked = [TrackedPair(p.chain_id, p.pair_address)
-                        for p in result.observations]
+                        for p in self.discovered_pairs]
         return list(self.tracked)
 
     def set_tracked_pairs(self, pairs: list[TrackedPair]) -> None:
