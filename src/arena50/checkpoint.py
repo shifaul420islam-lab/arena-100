@@ -164,7 +164,6 @@ def load_checkpoint(path: str | Path,
         raise ValueError("Checkpoint round is outside official knockout scope")
     started = payload.get("started_at")
     last_tick = _aware(payload.get("last_tick"), "last_tick")
-    session = Arena50RoundSession(round_id, started, {}, cfg) if False else None
     raw_accounts = payload.get("accounts")
     if not isinstance(raw_accounts, dict) or len(raw_accounts) != cfg.bot_count:
         raise ValueError("Checkpoint must contain exactly 50 paper accounts")
