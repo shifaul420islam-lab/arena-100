@@ -83,7 +83,7 @@ class Arena50ReportingTests(unittest.TestCase):
             market_id=MARKET_ID, chain_id="ethereum",
             base_address="base", quote_address="usdc",
             base_symbol="TOKEN", quote_symbol="USDC",
-            bid_price=100.0, ask_price=100.03, notional_usd=40.0,
+            bid_price=100.0, ask_price=100.03, notional_usd=35.0,
             observed_at_seconds=EPOCH, provider="1inch-test",
         )
         bullish = MarketSnapshot(
@@ -117,7 +117,7 @@ class Arena50ReportingTests(unittest.TestCase):
         report = build_round_bundle(session, settlement)
         self.assertTrue(report["trades"])
         for trade in report["trades"]:
-            self.assertEqual(trade["quote_observation"]["quote_notional_usd"], 40.0)
+            self.assertEqual(trade["quote_observation"]["quote_notional_usd"], 35.0)
             self.assertEqual(trade["execution_price_basis"],
                              "MODELED_AGGREGATED_ROUTE_REFERENCE")
             self.assertFalse(trade["quote_notional_matches_trade"])
