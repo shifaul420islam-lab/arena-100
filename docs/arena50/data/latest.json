@@ -1,8 +1,8 @@
 {
   "tournament": "ARENA 50 · TOURNAMENT 03",
-  "format": "R1g seeding record followed by six 60-minute knockout rounds",
+  "format": "50 ranked bots; 14 opening byes + 18 opening matches = 32 survivors, then 16 → 8 → 4 → 2 → champion",
   "status": "NOT_STARTED",
-  "status_note": "Official rules configured. No tournament results have been recorded. R1g is the only seeding source; knockout rounds are R2a–R7b.",
+  "status_note": "NOT STARTED. Correct bracket: 50 entrants; seeds 1–14 receive byes; seeds 15–50 play 18 opening matches; 32 advance. Match winners are determined only by verified paper-trading results.",
   "currency": "USDT",
   "starting_capital_per_bot": 100,
   "round_duration_minutes": 60,
@@ -17,7 +17,7 @@
     "qualified": 0,
     "eliminated": 0,
     "completed_matches": 0,
-    "total_matches": 0,
+    "total_matches": 49,
     "champion": null
   },
   "rounds": [
@@ -25,21 +25,24 @@
       "id": "R1g",
       "name": "ACCEPTED SEEDING",
       "entrants": 50,
-      "advances": 64,
-      "matches": null,
+      "advances": 50,
+      "matches": 0,
+      "byes": 0,
       "duration_minutes": null,
       "status": "NOT_STARTED",
-      "purpose": "Only source of canonical seeding results",
+      "purpose": "Only source of canonical seed order",
       "audit_gate_status": "FAIL"
     },
     {
       "id": "R2a",
-      "name": "ROUND OF 64",
-      "entrants": 64,
+      "name": "OPENING ROUND",
+      "entrants": 50,
       "advances": 32,
-      "matches": 32,
+      "matches": 18,
+      "byes": 14,
       "duration_minutes": 60,
-      "status": "PENDING"
+      "status": "PENDING",
+      "purpose": "Seeds 1–14 receive byes; seeds 15–50 play 18 matches"
     },
     {
       "id": "R3a",
@@ -47,6 +50,7 @@
       "entrants": 32,
       "advances": 16,
       "matches": 16,
+      "byes": 0,
       "duration_minutes": 60,
       "status": "PENDING"
     },
@@ -56,6 +60,7 @@
       "entrants": 16,
       "advances": 8,
       "matches": 8,
+      "byes": 0,
       "duration_minutes": 60,
       "status": "PENDING"
     },
@@ -65,6 +70,7 @@
       "entrants": 8,
       "advances": 4,
       "matches": 4,
+      "byes": 0,
       "duration_minutes": 60,
       "status": "PENDING",
       "standing_winner_must_be_profitable_and_qualified": true
@@ -75,6 +81,7 @@
       "entrants": 4,
       "advances": 2,
       "matches": 2,
+      "byes": 0,
       "duration_minutes": 60,
       "status": "PENDING",
       "standing_winner_must_be_profitable_and_qualified": true
@@ -85,6 +92,7 @@
       "entrants": 2,
       "advances": 1,
       "matches": 1,
+      "byes": 0,
       "duration_minutes": 60,
       "status": "PENDING",
       "standing_winner_must_be_profitable_and_qualified": true
@@ -1179,10 +1187,13 @@
     "source_round": "R1g",
     "accepted": true,
     "audit_gate_status": "FAIL",
-    "knockout_seed_count": 64,
+    "knockout_seed_count": 50,
     "known_competitor_count": 50,
-    "unresolved_seed_slots": 14,
-    "note": "The supplied rules say 50 bots and first 64 canonical seeds entered knockout. The 14-slot discrepancy is not silently filled."
+    "unresolved_seed_slots": 0,
+    "note": "50 entrants are seeded from verified R1g rankings. Seeds 1–14 receive byes; seeds 15–50 are paired 15v50 through 32v33. No seed order is populated until the original R1g report is verified.",
+    "opening_byes": 14,
+    "opening_matches": 18,
+    "opening_advancers": 32
   },
   "knockout": {
     "rounds": [
@@ -1238,5 +1249,30 @@
     "enforce_participation_floor": true,
     "controls_excluded_from_competitor_requirement": true,
     "controls_note": "Random-selection, BUZZ-DIP and cash reference controls remain outside the 50-bot winner pool and are reported separately."
+  },
+  "bracket_rules": {
+    "opening_round": {
+      "bye_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "matches": "15v50, 16v49, 17v48, 18v47, 19v46, 20v45, 21v44, 22v43, 23v42, 24v41, 25v40, 26v39, 27v38, 28v37, 29v36, 30v35, 31v34, 32v33"
+    },
+    "later_rounds": "Surviving bracket entrants are paired highest remaining seed against lowest remaining seed.",
+    "result_rule": "Only validated settled paper-trading results determine match outcomes. No random winner selection or pre-filled outcomes.",
+    "tie_break": "If both opponents qualify, higher net round P&L wins; exact tie goes to higher seed. A non-qualifying bot forfeits to a qualifying opponent.",
+    "quarterfinal_profitability": "From R5a onward, a winner must be participation-qualified and have positive net round P&L. If no opponent satisfies this, the match is unresolved and cannot advance until an approved resolution is recorded."
   }
 }
