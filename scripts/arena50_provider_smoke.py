@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from pathlib import Path
 
 from arena100.candles import (
     GeckoTerminalClient, GeckoTerminalError, gecko_network_for_dex_chain,
@@ -249,6 +250,15 @@ def main() -> None:
             "minimum_required_for_ema200": 201,
         }
 
+    result["generated_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    output_path = os.environ.get("ARENA50_AUDIT_OUTPUT", "").strip()
+    if output_path:
+        destination = Path(output_path)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(
+            json.dumps(result, indent=2, sort_keys=True) + "\\n",
+            encoding="utf-8",
+        )
     print(json.dumps(result, indent=2, sort_keys=True), flush=True)
 
 
