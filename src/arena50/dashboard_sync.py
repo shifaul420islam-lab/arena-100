@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .ledger import RoundLedger
+
 OFFICIAL_SCOPE = ("R1g", "R2a", "R3a", "R4a", "R5a", "R6a", "R7b")
 KNOCKOUT_ROUNDS = OFFICIAL_SCOPE[1:]
 
@@ -23,6 +25,29 @@ def _read_json(path: Path) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise ValueError(f"{path} must contain a JSON object")
     return value
+
+
+def _verify_embedded_ledger(bundle: dict[str, Any], round_id: str) -> str:
+    ledger = bundle.get("ledger")
+    if not isinstance(ledger, dict) or ledger.get("integrity") != "PASS":
+        raise ValueError(f"{round_id}: ledger integrity is not PASS")
+    events = ledger.get("events")
+    if not isinstance(events, list) or not events:
+        raise ValueError(f"{round_id}: embedded ledger events are missing")
+    if any(event.get("round_id") != round_id for event in events):
+        raise ValueError(f"{round_id}: embedded ledger contains a different round")
+    content = "".join(
+        json.dumps(event, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\\n"
+        for event in events
+    )
+    valid, message = RoundLedger.verify_jsonl(content)
+    if not valid:
+        raise ValueError(f"{round_id}: embedded ledger verification failed: {message}")
+    if ledger.get("event_count") != len(events):
+        raise ValueError(f"{round_id}: ledger event count mismatch")
+    if ledger.get("final_hash") != events[-1].get("event_hash"):
+        raise ValueError(f"{round_id}: ledger final hash mismatch")
+    return content
 
 
 def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
@@ -39,8 +64,17 @@ def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
             raise ValueError(f"{path}: round_id does not match filename")
         if bundle.get("schema_version") != 1:
             raise ValueError(f"{path}: unsupported schema_version")
-        if bundle.get("ledger", {}).get("integrity") != "PASS":
-            raise ValueError(f"{path}: ledger integrity is not PASS")
+        embedded_ledger = _verify_embedded_ledger(bundle, round_id)
+        ledger_path = root / f"{round_id}-ledger.jsonl"
+        if not ledger_path.is_file():
+            raise ValueError(f"{path}: matching exported ledger file is missing")
+        try:
+            external_ledger = ledger_path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise ValueError(f"{ledger_path}: cannot read ledger: {exc}") from exc
+        valid, message = RoundLedger.verify_jsonl(external_ledger)
+        if not valid or external_ledger != embedded_ledger:
+            raise ValueError(f"{ledger_path}: ledger file failed verification or differs from report: {message}")
         results = bundle.get("bot_results")
         if not isinstance(results, list) or len(results) != 50:
             raise ValueError(f"{path}: expected exactly 50 bot results")
@@ -71,8 +105,9 @@ def merge_dashboard(latest: dict[str, Any],
     for round_id, bundle in reports.items():
         if round_id not in KNOCKOUT_ROUNDS or bundle.get("round_id") != round_id:
             raise ValueError(f"{round_id}: report is outside official scope or has mismatched identity")
-        if bundle.get("schema_version") != 1 or bundle.get("ledger", {}).get("integrity") != "PASS":
-            raise ValueError(f"{round_id}: report schema or ledger integrity is invalid")
+        if bundle.get("schema_version") != 1:
+            raise ValueError(f"{round_id}: report schema is invalid")
+        _verify_embedded_ledger(bundle, round_id)
         if len(bundle.get("bot_results", [])) != 50:
             raise ValueError(f"{round_id}: expected exactly 50 bot results")
         ids = {row["bot_id"] for row in bundle["bot_results"]}
