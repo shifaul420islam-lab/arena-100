@@ -1205,7 +1205,7 @@
       "R7b"
     ],
     "bracket_progression": [
-      64,
+      50,
       32,
       16,
       8,
@@ -1216,7 +1216,7 @@
     "no_qualifying_trade": "FORFEIT",
     "winner": "Higher round P&L",
     "tie_break": "Higher seed",
-    "from_round": "R4a",
+    "from_round": "R5a",
     "standing_winner_requirements": [
       "profitable",
       "participation-qualified"
@@ -1273,6 +1273,8 @@
     "later_rounds": "Surviving bracket entrants are paired highest remaining seed against lowest remaining seed.",
     "result_rule": "Only validated settled paper-trading results determine match outcomes. No random winner selection or pre-filled outcomes.",
     "tie_break": "If both opponents qualify, higher net round P&L wins; exact tie goes to higher seed. A non-qualifying bot forfeits to a qualifying opponent.",
-    "quarterfinal_profitability": "From R5a onward, a winner must be participation-qualified and have positive net round P&L. If no opponent satisfies this, the match is unresolved and cannot advance until an approved resolution is recorded."
-  }
+    "quarterfinal_profitability": "From R5a onward, a winner must be participation-qualified and have positive net round P&L. If no opponent satisfies this, the match is unresolved and cannot advance until an approved resolution is recorded.",
+    "eliminated_bot_policy": "All 50 bots continue their required per-round paper participation, but only bots still alive in the knockout bracket can win a match or advance. Eliminated bots are shown as NON-ADVANCING and cannot re-enter."
+  },
+  "participation_rule": "All 50 bots run a fresh $100 paper session in every knockout round, including bots already eliminated from championship contention. Eliminated bots remain non-advancing participants for audit/participation only and can never re-enter the bracket. Every bot must generate a strategy-valid qualifying round trip; no forced trades. A bot that fails the participation floor forfeits its participation requirement."
 }
