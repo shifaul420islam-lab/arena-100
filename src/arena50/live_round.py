@@ -1,0 +1,205 @@
+"""Fail-closed live-data preflight and explicitly gated paper-tick adapter.
+
+The preflight observes one deterministic, liquid USDC market and evaluates all
+50 competitors against the same cached-candle/live-quote snapshot. It does not
+create trades. Paper processing requires two explicit authorization flags.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from typing import Any, Callable
+import time
+
+from arena100.candles import gecko_network_for_dex_chain
+from arena100.market_data import PairFilters
+from arena100.oneinch_quotes import oneinch_chain_id
+from arena100.strategies import evaluate_entry
+
+from .catalog import BOT_CATALOG
+from .checkpoint import save_checkpoint
+from .market import Arena50Market, TrackedPair
+from .round_runner import Arena50RoundSession
+
+
+@dataclass(frozen=True)
+class StrategyPreflight:
+    bot_id: str
+    action: str
+    reason: str
+    reference_price: float
+
+
+@dataclass(frozen=True)
+class LivePreflightReport:
+    observed_at_utc: str
+    symbol: str
+    chain_id: str
+    dex_pair_address: str
+    quote_market_id: str
+    quote_provider: str
+    quote_notional_usd: float
+    quote_bid: float
+    quote_ask: float
+    quote_spread_pct: float
+    candle_token: str
+    candle_count_15m: int
+    candle_count_1h: int
+    candle_count_4h: int
+    bots_evaluated: int
+    buy_signals: int
+    hold_signals: int
+    paper_trades_created: int
+    exchange_orders_sent: int
+    decisions: tuple[StrategyPreflight, ...]
+
+
+class Arena50LiveRoundDriver:
+    """One-pair, 20-second tick adapter; candle history is supplied by a cache.
+
+    A single common pair avoids the current manager's symbol-order bias: when
+    multiple symbols are passed to the legacy manager, the first symbol can
+    consume each bot's one-position slot before later symbols are considered.
+    """
+
+    def __init__(
+        self,
+        market: Arena50Market,
+        live_data: Any,
+        session: Arena50RoundSession | None = None,
+        *,
+        quote_notional_usd: float = 40.0,
+        official_bracket_confirmed: bool = False,
+        paper_enabled: bool = False,
+        checkpoint_path: str | None = None,
+        clock: Callable[[], float] = time.time,
+    ):
+        if quote_notional_usd != 40.0:
+            raise ValueError("ARENA 50 reference quote size is fixed at $40")
+        self.market = market
+        self.live_data = live_data
+        self.session = session
+        self.quote_notional_usd = quote_notional_usd
+        self.official_bracket_confirmed = official_bracket_confirmed
+        self.paper_enabled = paper_enabled
+        self.checkpoint_path = checkpoint_path
+        self.clock = clock
+        self.selected_pair: Any | None = None
+
+    def discover_and_select(self) -> Any:
+        if not self.market.discovered_pairs:
+            self.market.discover(filters=PairFilters())
+        candidates = []
+        for pair in self.market.discovered_pairs:
+            if str(pair.quote_symbol).upper() != "USDC":
+                continue
+            try:
+                gecko_network_for_dex_chain(pair.chain_id)
+                oneinch_chain_id(pair.chain_id)
+            except (KeyError, ValueError):
+                continue
+            candidates.append(pair)
+        if not candidates:
+            raise RuntimeError(
+                "No discovered USDC pair has both GeckoTerminal and 1inch chain support"
+            )
+        # Deterministic selection: highest observed liquidity, then 24h volume,
+        # then chain and pair address. Discovery order cannot decide the market.
+        candidates.sort(key=lambda p: (
+            -float(p.liquidity_usd), -float(p.volume_24h_usd),
+            str(p.chain_id), str(p.pair_address).lower(),
+        ))
+        self.selected_pair = candidates[0]
+        self.market.set_tracked_pairs([
+            TrackedPair(self.selected_pair.chain_id, self.selected_pair.pair_address)
+        ])
+        return self.selected_pair
+
+    def _fetch_common_bundle(self):
+        pair = self.selected_pair or self.discover_and_select()
+        observations = self.market.refresh()
+        key = (pair.chain_id, pair.pair_address)
+        matching = [row for row in observations
+                    if (row.chain_id, row.pair_address) == key]
+        if len(matching) != 1:
+            raise RuntimeError("Selected DexScreener pair was not refreshed exactly once")
+        health = self.market.health(max_age_seconds=45)
+        if not health["healthy"] or health["fresh_pairs"] != 1:
+            raise RuntimeError("DexScreener observation is stale or incomplete")
+        now_seconds = int(self.clock())
+        bundle = self.live_data.fetch(pair, now_seconds, self.quote_notional_usd)
+        dex_price = float(matching[0].price_usd)
+        route_mid = float(bundle.quote.mid_price)
+        relative_gap = abs(dex_price - route_mid) / route_mid
+        if relative_gap > 0.10:
+            raise RuntimeError(
+                "DexScreener pool price and 1inch aggregate route diverge by more than 10%"
+            )
+        # Timestamp only after all providers return. This avoids passing an
+        # older caller timestamp to a quote which was observed during fetching.
+        observed_at = datetime.fromtimestamp(
+            max(self.clock(), bundle.quote.observed_at_seconds), tz=timezone.utc
+        ).isoformat()
+        return bundle, observed_at
+
+    def preflight(self) -> LivePreflightReport:
+        """Fetch one fresh market snapshot and evaluate 50 bots without trading."""
+        bundle, observed_at = self._fetch_common_bundle()
+        decisions = tuple(
+            StrategyPreflight(
+                bot_id=spec.bot_id,
+                action=(signal.action if signal.action == "BUY" else "HOLD"),
+                reason=signal.reason,
+                reference_price=float(bundle.snapshot.close),
+            )
+            for spec in BOT_CATALOG
+            for signal in (evaluate_entry(spec, bundle.snapshot),)
+        )
+        buys = sum(row.action == "BUY" for row in decisions)
+        return LivePreflightReport(
+            observed_at_utc=observed_at,
+            symbol=bundle.symbol,
+            chain_id=bundle.quote.chain_id,
+            dex_pair_address=bundle.dex_pair_address,
+            quote_market_id=bundle.quote_market_id,
+            quote_provider=bundle.quote.provider,
+            quote_notional_usd=bundle.quote.notional_usd,
+            quote_bid=bundle.quote.bid_price,
+            quote_ask=bundle.quote.ask_price,
+            quote_spread_pct=bundle.quote.spread_pct,
+            candle_token=bundle.candle_token,
+            candle_count_15m=len(bundle.candles_15m),
+            candle_count_1h=len(bundle.candles_1h),
+            candle_count_4h=len(bundle.candles_4h),
+            bots_evaluated=len(decisions),
+            buy_signals=buys,
+            hold_signals=len(decisions) - buys,
+            paper_trades_created=0,
+            exchange_orders_sent=0,
+            decisions=decisions,
+        )
+
+    def paper_tick(self) -> dict[str, Any]:
+        """Process exactly one paper tick; never sends exchange orders."""
+        if not self.official_bracket_confirmed:
+            raise RuntimeError(
+                "Paper round blocked: the 50-versus-64 official bracket is unresolved"
+            )
+        if not self.paper_enabled:
+            raise RuntimeError("Paper tick blocked: paper_enabled must be explicitly true")
+        if self.session is None:
+            raise RuntimeError("Paper tick requires an initialized 50-account round session")
+        bundle, observed_at = self._fetch_common_bundle()
+        results = self.session.process_tick(observed_at, [bundle])
+        if self.checkpoint_path:
+            save_checkpoint(self.session, self.checkpoint_path)
+        return {
+            "round_id": self.session.round_id,
+            "observed_at_utc": observed_at,
+            "symbol": bundle.symbol,
+            "bots_processed": len({row.bot_id for row in results}),
+            "paper_trades_created": sum(row.trade_id is not None for row in results),
+            "exchange_orders_sent": 0,
+            "quote_notional_usd": bundle.quote.notional_usd,
+            "actions": [asdict(row) for row in results],
+        }
