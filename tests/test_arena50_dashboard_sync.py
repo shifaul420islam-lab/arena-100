@@ -23,11 +23,25 @@ def make_latest():
 
 def make_bundle(round_id, pnl=2.5):
     ledger = RoundLedger(round_id)
-    ledger.append("ROUND_SETTLED", "2026-12-01T12:00:00+00:00", {"round_id": round_id})
+    stamp = "2026-12-01T00:10:00+00:00"
+    quote = {"symbol": "ETH/USDC", "market_id": "pool-1", "provider": "1inch-test",
+             "quote_notional_usd": 40.0, "bid_price": 100.0, "ask_price": 100.1,
+             "observed_at_seconds": 1764547800, "price_basis": "AGGREGATED_ROUTE_REFERENCE"}
+    ledger.append("MARKET_TICK", stamp, {"symbols": ["ETH/USDC"], "quote_observations": [quote]})
+    paper_trade = {"bot_id": "Bot00", "trade_id": 1, "timestamp": stamp,
+                   "symbol": "ETH/USDC", "side": "BUY", "price": 100.1,
+                   "quantity": 0.5, "gross_usd": 50.05, "fee_usd": 0.25025,
+                   "network_fee_usd": 0.0, "realized_pnl_usd": 0.0, "reason": "test"}
+    ledger.append("PAPER_TRADE", stamp, paper_trade)
+    ledger.append("ROUND_SETTLEMENT", "2026-12-01T01:00:00+00:00",
+                  {"final_quote_observations": []})
     return {
         "schema_version": 1, "round_id": round_id,
         "settled_at_utc": f"2026-12-01T{len(round_id):02d}:00:00+00:00",
         "tick_count": 180,
+        "execution_model": {"type": "MODELED_AGGREGATED_ROUTE_REFERENCE",
+                            "quote_is_exact_for_each_bot_order": False,
+                            "quote_is_from_dexscreener_pool": False},
         "ledger": {"integrity": "PASS", "events": ledger.events,
                    "event_count": len(ledger.events),
                    "final_hash": ledger.events[-1]["event_hash"]},
@@ -40,8 +54,14 @@ def make_bundle(round_id, pnl=2.5):
                          "network_fees_paid_usd": 0, "trade_count": 2}}
             for i in range(50)
         ],
-        "trades": [{"round_id": round_id, "timestamp_utc": "2026-12-01T00:10:00Z",
-                    "bot_id": "Bot00", "trade_id": 1, "side": "BUY"}],
+        "trades": [{"round_id": round_id, "timestamp_utc": stamp,
+                    "bot_id": "Bot00", "trade_id": 1, "side": "BUY",
+                    "symbol": "ETH/USDC", "price": 100.1, "quantity": 0.5,
+                    "notional": 50.05, "fee": 0.25025, "network_fee": 0.0,
+                    "realized_pnl": 0.0, "reason": "test",
+                    "quote_observation": quote,
+                    "execution_price_basis": "MODELED_AGGREGATED_ROUTE_REFERENCE",
+                    "quote_notional_matches_trade": False}],
     }
 
 
@@ -60,6 +80,19 @@ class DashboardSyncTests(unittest.TestCase):
         self.assertAlmostEqual(bot["return_pct"], 0.75)
         self.assertEqual(latest["summary"]["completed_rounds"], 2)
         self.assertEqual(latest["rounds"][0]["status"], "COMPLETED")
+
+
+    def test_merge_rejects_trade_price_changed_outside_ledger(self):
+        bundle = make_bundle("R2a")
+        bundle["trades"][0]["price"] = 999.0
+        with self.assertRaisesRegex(ValueError, "differs from ledger"):
+            merge_dashboard(make_latest(), {"R2a": bundle})
+
+    def test_merge_rejects_modified_quote_provenance(self):
+        bundle = make_bundle("R2a")
+        bundle["trades"][0]["quote_observation"]["quote_notional_usd"] = 500.0
+        with self.assertRaisesRegex(ValueError, "quote provenance differs"):
+            merge_dashboard(make_latest(), {"R2a": bundle})
 
     def test_empty_reports_do_not_create_results(self):
         latest = merge_dashboard(make_latest(), {})
