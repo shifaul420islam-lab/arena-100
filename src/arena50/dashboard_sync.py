@@ -87,6 +87,12 @@ def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
         if any(t.get("round_id") != round_id for t in trades):
             raise ValueError(f"{path}: trade belongs to a different round")
         reports[round_id] = bundle
+    seen_gap = False
+    for round_id in KNOCKOUT_ROUNDS:
+        if round_id not in reports:
+            seen_gap = True
+        elif seen_gap:
+            raise ValueError(f"{round_id}: cannot publish a later round before all earlier rounds")
     return reports
 
 
@@ -113,6 +119,13 @@ def merge_dashboard(latest: dict[str, Any],
         ids = {row["bot_id"] for row in bundle["bot_results"]}
         if ids != known:
             raise ValueError(f"{round_id}: report bot IDs do not match dashboard catalog")
+
+    seen_gap = False
+    for round_id in KNOCKOUT_ROUNDS:
+        if round_id not in reports:
+            seen_gap = True
+        elif seen_gap:
+            raise ValueError(f"{round_id}: cannot merge a later round before all earlier rounds")
 
     all_trades = []
     for round_id in KNOCKOUT_ROUNDS:
@@ -148,6 +161,7 @@ def merge_dashboard(latest: dict[str, Any],
         bot["completed_rounds"] = len(history)
         bot["round_pnl_total"] = round(sum(r["round_pnl"] for r in history), 8)
         bot["net_pnl"] = bot["round_pnl_total"]
+        bot["return_pct"] = (bot["round_pnl_total"] / (100.0 * len(history)) * 100.0) if history else 0.0
         bot["trades"] = sum(r["trades"] for r in history)
         if history:
             last = history[-1]
