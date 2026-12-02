@@ -88,7 +88,8 @@ class Arena50ManagerTests(unittest.TestCase):
         )
         bot = next(r.bot_id for r in first if r.action == "BUY")
         q2 = quote(epoch2, bid=103.0, ask=103.03)
-        m2 = snap(close=103.0, ema_fast=104.0, spread_pct=q2.spread_pct)
+        # Candle close deliberately differs from the executable bid.
+        m2 = snap(close=105.0, ema_fast=104.0, spread_pct=q2.spread_pct)
         second = self.manager.process_snapshot(
             "ABC/USDT", m2, ts2, quote=q2, market_id="eth:pool"
         )
