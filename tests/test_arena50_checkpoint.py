@@ -65,6 +65,38 @@ class Arena50CheckpointTests(unittest.TestCase):
             )
             self.assertEqual(restored.tick_count, 2)
 
+    def test_roundtrip_preserves_verified_seed_identity(self):
+        session = self.make_session()
+        session.seed_identity = {
+            "source_round": "R1g",
+            "source_artifact": "original R1g report",
+            "ranking_sha256": "a" * 64,
+            "source_file": "data/arena50/seeding/r1g-seeds.json",
+            "source_file_sha256": "b" * 64,
+        }
+        session.process_tick(START, [bundle()])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "checkpoint.json"
+            save_checkpoint(session, path)
+            restored = load_checkpoint(path)
+        self.assertEqual(restored.seed_identity, session.seed_identity)
+
+    def test_rejects_malformed_seed_identity_even_with_recomputed_checkpoint_hash(self):
+        session = self.make_session()
+        session.process_tick(START, [bundle()])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "checkpoint.json"
+            save_checkpoint(session, path)
+            envelope = json.loads(path.read_text())
+            envelope["payload"]["seed_identity"] = {"source_round": "R2a"}
+            import hashlib
+            canonical = json.dumps(envelope["payload"], sort_keys=True,
+                                   separators=(",", ":"), allow_nan=False)
+            envelope["sha256"] = hashlib.sha256(canonical.encode()).hexdigest()
+            path.write_text(json.dumps(envelope))
+            with self.assertRaisesRegex(ValueError, "seed identity is malformed"):
+                load_checkpoint(path)
+
     def test_rejects_modified_checkpoint_payload(self):
         session = self.make_session()
         session.process_tick(START, [bundle()])
