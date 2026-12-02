@@ -64,6 +64,27 @@ class OneInchQuoteTests(unittest.TestCase):
         self.assertEqual(ask_params["amount"], ["100000000"])
         self.assertEqual(bid_params["amount"], ["100000000000000000000"])
 
+    def test_quote_timestamp_is_after_slow_two_sided_provider_responses(self):
+        clock_state = {"now": 1_700_000_000}
+        payloads = [ask_payload(), bid_payload()]
+
+        def opener(request, timeout):
+            payload = payloads.pop(0)
+            clock_state["now"] += 20
+            return FakeResponse(payload)
+
+        provider = OneInchQuoteProvider(
+            api_key="test-key", opener=opener,
+            clock=lambda: clock_state["now"],
+            sleeper=lambda _: None, min_request_interval=0,
+        )
+        quote = provider.fetch_executable_quote(
+            "ethereum:pool-1", "ethereum", BASE, USDC, "TOKEN", "USDC", 100.0,
+        )
+        self.assertEqual(quote.observed_at_seconds, clock_state["now"])
+        self.assertEqual(quote.observed_at_seconds, 1_700_000_040)
+        self.assertEqual(quote.require_fresh(clock_state["now"]), quote.spread_pct)
+
     def test_only_usdc_quote_pairs_are_supported(self):
         provider = OneInchQuoteProvider(api_key="test-key", opener=lambda *a, **k: None)
         with self.assertRaises(ValueError):
