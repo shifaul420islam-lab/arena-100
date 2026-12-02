@@ -1,0 +1,29 @@
+name: ARENA 50 read-only provider smoke test
+
+on:
+  push:
+    branches: [arena50-engine]
+    paths:
+      - "scripts/arena50_provider_smoke.py"
+      - ".github/workflows/arena50-provider-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena50-engine
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check live read-only providers
+        env:
+          PYTHONPATH: src
+          ONEINCH_API_KEY: ${{ secrets.ONEINCH_API_KEY }}
+        run: python scripts/arena50_provider_smoke.py
