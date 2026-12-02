@@ -74,6 +74,49 @@ def main() -> None:
         # Reuse the just-completed discovery set; do not repeat broad discovery.
         observer.discovered_pairs = list(candidates)
         cached_data = Arena50CachedLiveMarketData(Arena50LiveMarketData())
+        # Read-only comparison of up to five distinct token routes.
+        # It does not change market selection or execute any trade.
+        quote_candidates = []
+        seen_routes = set()
+        quote_now = int(time.time())
+        for candidate in candidates:
+            route_key = (candidate.chain_id, str(candidate.base_address).lower(),
+                         str(candidate.quote_address).lower())
+            if route_key in seen_routes:
+                continue
+            seen_routes.add(route_key)
+            try:
+                quote, _ = cached_data.service._quote(candidate, quote_now, 40.0)
+                quote_candidates.append({
+                    "chain": candidate.chain_id,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "pair_address": candidate.pair_address,
+                    "liquidity_usd": candidate.liquidity_usd,
+                    "volume_24h_usd": candidate.volume_24h_usd,
+                    "route_spread_pct": quote.spread_pct,
+                    "route_mid_price": quote.mid_price,
+                    "dex_pool_price_usd": candidate.price_usd,
+                    "pool_route_price_gap_pct": (
+                        abs(float(candidate.price_usd) - quote.mid_price)
+                        / quote.mid_price * 100.0
+                    ),
+                    "quote_status": "PASS",
+                })
+            except Exception as exc:
+                quote_candidates.append({
+                    "chain": candidate.chain_id,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "pair_address": candidate.pair_address,
+                    "liquidity_usd": candidate.liquidity_usd,
+                    "quote_status": "UNAVAILABLE",
+                    "reason": f"{type(exc).__name__}: {exc}",
+                })
+            if len(seen_routes) >= 5:
+                break
+        quote_candidates.sort(key=lambda row: (
+            row.get("route_spread_pct", float("inf")),
+            -float(row.get("liquidity_usd", 0.0)),
+        ))
         driver = Arena50LiveRoundDriver(
             observer, cached_data, quote_notional_usd=40.0,
             clock=time.time,
@@ -109,6 +152,15 @@ def main() -> None:
             "candle_requests_first_tick": candle_requests_after_first,
             "candle_requests_second_tick": candle_requests_after_second,
             "cached_second_tick": "PASS",
+        }
+        result["quote_candidate_comparison"] = {
+            "status": "DIAGNOSTIC_ONLY",
+            "max_distinct_token_routes": 5,
+            "candidates": quote_candidates,
+            "note": (
+                "Quotes are aggregated token routes, not pool-specific fills. "
+                "This comparison does not change the selected market or execute trades."
+            ),
         }
         result["oneinch"] = {
             "status": "PASS",
