@@ -41,7 +41,7 @@ class Arena50SeedingTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "r1g-seeds.json"
-            raw = (json.dumps(valid_payload()) + "\\n").encode("utf-8")
+            raw = (json.dumps(valid_payload()) + "\n").encode("utf-8")
             path.write_bytes(raw)
             result = load_r1g_seed_file(path)
         self.assertEqual(result["source_file_sha256"], hashlib.sha256(raw).hexdigest())
