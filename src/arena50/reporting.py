@@ -88,7 +88,7 @@ def build_round_bundle(
             "quote_is_from_dexscreener_pool": False,
             "slippage_assumption": 0.0,
             "disclosure": (
-                "Paper fills use the bid/ask from a fixed $40 aggregated-route reference quote. "
+                "Paper fills use the bid/ask from a fixed-size aggregated-route reference quote. "
                 "A bot's actual order notional can differ, so this is not an exact-size fill quote "
                 "and is not a quote from the DexScreener discovery pool. Slippage is set to zero "
                 "by tournament rule; results are modeled paper outcomes, not executable fills."
