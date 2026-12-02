@@ -97,6 +97,7 @@ class Arena50LiveRoundDriver:
                         "ranking_sha256": self.seed_artifact["ranking_sha256"],
                         "source_file": self.seed_artifact["source_file"],
                         "source_file_sha256": self.seed_artifact["source_file_sha256"],
+                        "seeded_bot_ids": list(self.seed_artifact["seeded_bot_ids"]),
                     }
             except (OSError, TypeError, ValueError) as exc:
                 raise RuntimeError(f"R1g seed artifact is invalid; paper round remains blocked: {exc}") from exc
