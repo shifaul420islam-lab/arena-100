@@ -21,6 +21,7 @@ from .seeding import load_r1g_seed_file
 from .checkpoint import save_checkpoint
 from .market import Arena50Market, TrackedPair, STABLE_BASE_SYMBOLS
 from .round_runner import Arena50RoundSession
+from .live_data import CandleQuoteMismatchError
 
 
 @dataclass(frozen=True)
@@ -107,6 +108,12 @@ class Arena50LiveRoundDriver:
         self.checkpoint_path = checkpoint_path
         self.clock = clock
         self.selected_pair: Any | None = None
+        self.market_selection_diagnostics: dict[str, Any] = {
+            "status": "NOT_RUN",
+            "candidates_probed": 0,
+            "selected_pair": None,
+            "rejected_candidates": [],
+        }
 
     def discover_and_select(self) -> Any:
         if not self.market.discovered_pairs:
@@ -127,13 +134,59 @@ class Arena50LiveRoundDriver:
             raise RuntimeError(
                 "No discovered USDC pair has both GeckoTerminal and 1inch chain support"
             )
-        # Deterministic selection: highest observed liquidity, then 24h volume,
-        # then chain and pair address. Discovery order cannot decide the market.
+        # Probe only the three strongest discovery candidates. Each must pass
+        # candle/route reconciliation before it can be selected. Provider errors,
+        # including HTTP 429, propagate and stop selection; no stale fallback.
         candidates.sort(key=lambda p: (
             -float(p.liquidity_usd), -float(p.volume_24h_usd),
             str(p.chain_id), str(p.pair_address).lower(),
         ))
-        self.selected_pair = candidates[0]
+        shortlist = candidates[:3]
+        valid = []
+        rejected = []
+        for candidate in shortlist:
+            try:
+                bundle = self.live_data.fetch(
+                    candidate, int(self.clock()), self.quote_notional_usd
+                )
+                spread = float(bundle.quote.spread_pct)
+                if not (spread >= 0.0 and spread < float("inf")):
+                    raise RuntimeError("Candidate returned an invalid executable spread")
+                valid.append((spread, candidate))
+            except CandleQuoteMismatchError as exc:
+                rejected.append({
+                    "pair_address": candidate.pair_address,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "reason": str(exc),
+                })
+        if not valid:
+            self.market_selection_diagnostics = {
+                "status": "NO_RECONCILED_CANDIDATE",
+                "candidates_probed": len(shortlist),
+                "selected_pair": None,
+                "rejected_candidates": rejected,
+            }
+            raise RuntimeError(
+                "No shortlisted market passed candle/quote reconciliation; "
+                "refusing to select a market"
+            )
+        # Lowest executable spread wins; liquidity and volume break ties.
+        valid.sort(key=lambda row: (
+            row[0], -float(row[1].liquidity_usd),
+            -float(row[1].volume_24h_usd),
+            str(row[1].chain_id), str(row[1].pair_address).lower(),
+        ))
+        self.selected_pair = valid[0][1]
+        self.market_selection_diagnostics = {
+            "status": "PASS",
+            "candidates_probed": len(shortlist),
+            "valid_candidates": len(valid),
+            "selected_pair": self.selected_pair.pair_address,
+            "selected_symbol": f"{self.selected_pair.base_symbol}/{self.selected_pair.quote_symbol}",
+            "selected_spread_pct": valid[0][0],
+            "rejected_candidates": rejected,
+            "selection_rule": "lowest reconciled executable spread; liquidity/volume tie-break",
+        }
         self.market.set_tracked_pairs([
             TrackedPair(self.selected_pair.chain_id, self.selected_pair.pair_address)
         ])
