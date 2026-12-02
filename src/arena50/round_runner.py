@@ -108,6 +108,22 @@ class Arena50RoundSession:
                  "reason": r.reason, "trade_id": r.trade_id}
                 for r in results
             ],
+            # Record the fixed-size aggregate route quote separately from each
+            # bot's actual order notional. It is a modeled reference, not an
+            # exact-size fill quote or a quote from the DexScreener pool.
+            "quote_observations": [
+                {
+                    "symbol": item.symbol,
+                    "market_id": item.quote_market_id,
+                    "provider": item.quote.provider,
+                    "quote_notional_usd": item.quote.notional_usd,
+                    "bid_price": item.quote.bid_price,
+                    "ask_price": item.quote.ask_price,
+                    "observed_at_seconds": item.quote.observed_at_seconds,
+                    "price_basis": "AGGREGATED_ROUTE_REFERENCE",
+                }
+                for item in items
+            ],
         }
         self.ledger.append("MARKET_TICK", timestamp, tick_event)
         for result in results:
@@ -198,6 +214,19 @@ class Arena50RoundSession:
                  "qualified": row.qualified,
                  "qualification_reasons": list(row.qualification_reasons)}
                 for row in results
+            ],
+            "final_quote_observations": [
+                {
+                    "symbol": symbol,
+                    "market_id": by_symbol[symbol].quote_market_id,
+                    "provider": by_symbol[symbol].quote.provider,
+                    "quote_notional_usd": by_symbol[symbol].quote.notional_usd,
+                    "bid_price": by_symbol[symbol].quote.bid_price,
+                    "ask_price": by_symbol[symbol].quote.ask_price,
+                    "observed_at_seconds": by_symbol[symbol].quote.observed_at_seconds,
+                    "price_basis": "AGGREGATED_ROUTE_REFERENCE",
+                }
+                for symbol in sorted(required)
             ],
         })
         self.settled = True
