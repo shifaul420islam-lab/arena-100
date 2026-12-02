@@ -146,6 +146,12 @@ class Arena50LiveMarketData:
             snapshot=snapshot,
         )
 
+    def quote(self, pair: Any, now_seconds: int,
+              quote_notional_usd: float = 100.0) -> ExecutableQuote:
+        """Fetch and validate a fresh executable quote without candle requests."""
+        quote, _ = self._quote(pair, now_seconds, quote_notional_usd)
+        return quote
+
     def fetch(
         self, pair: Any, now_seconds: int,
         quote_notional_usd: float = 100.0,
@@ -212,12 +218,6 @@ class Arena50CachedLiveMarketData:
         self.service = service
         self.candle_refresh_seconds = candle_refresh_seconds
         self._cache: dict[tuple[str, str], LiveCandleSet] = {}
-
-    def quote(self, pair: Any, now_seconds: int,
-              quote_notional_usd: float = 100.0) -> ExecutableQuote:
-        """Fetch and validate a fresh executable quote without candle requests."""
-        quote, _ = self._quote(pair, now_seconds, quote_notional_usd)
-        return quote
 
     def quote(self, pair: Any, now_seconds: int,
               quote_notional_usd: float = 100.0) -> ExecutableQuote:
