@@ -7,6 +7,7 @@ never a compounded equity curve.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -104,6 +105,36 @@ def _verify_trade_rows(bundle: dict[str, Any], round_id: str) -> None:
                 or model.get("quote_is_from_dexscreener_pool") is not False):
             raise ValueError(f"{round_id}: execution model disclosure is invalid")
 
+def _verify_seed_identity(bundle: dict[str, Any], known_bot_ids: set[str]) -> None:
+    identity = bundle.get("seed_identity")
+    required = {"source_round", "source_artifact", "ranking_sha256",
+                "source_file", "source_file_sha256", "seeded_bot_ids"}
+    if not isinstance(identity, dict) or set(identity) != required:
+        raise ValueError("R1g seed identity is missing or malformed")
+    if identity.get("source_round") != "R1g":
+        raise ValueError("R1g seed identity has the wrong source round")
+    for field in ("source_artifact", "source_file"):
+        if not isinstance(identity.get(field), str) or not identity[field].strip():
+            raise ValueError(f"R1g seed identity {field} is invalid")
+    for field in ("ranking_sha256", "source_file_sha256"):
+        value = identity.get(field)
+        if (not isinstance(value, str) or len(value) != 64
+                or any(ch not in "0123456789abcdef" for ch in value)):
+            raise ValueError(f"R1g seed identity {field} is invalid")
+    seeded_ids = identity.get("seeded_bot_ids")
+    if (not isinstance(seeded_ids, list) or len(seeded_ids) != 50
+            or any(not isinstance(bot_id, str) for bot_id in seeded_ids)
+            or len(set(seeded_ids)) != 50 or set(seeded_ids) != known_bot_ids):
+        raise ValueError("R1g seeded bot order does not match the 50-bot catalog")
+    canonical = json.dumps(
+        [{"rank": rank, "bot_id": bot_id} for rank, bot_id in enumerate(seeded_ids, 1)],
+        sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    )
+    expected = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    if identity["ranking_sha256"] != expected:
+        raise ValueError("R1g ranking fingerprint does not match the seeded bot order")
+
+
 def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
     root = Path(reports_dir)
     reports: dict[str, dict[str, Any]] = {}
@@ -118,6 +149,10 @@ def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
             raise ValueError(f"{path}: round_id does not match filename")
         if bundle.get("schema_version") != 1:
             raise ValueError(f"{path}: unsupported schema_version")
+        result_ids = {row.get("bot_id") for row in bundle.get("bot_results", []) if isinstance(row, dict)}
+        if len(result_ids) != 50:
+            raise ValueError(f"{path}: malformed bot result roster")
+        _verify_seed_identity(bundle, result_ids)
         embedded_ledger = _verify_embedded_ledger(bundle, round_id)
         ledger_path = root / f"{round_id}-ledger.jsonl"
         if not ledger_path.is_file():
@@ -175,6 +210,7 @@ def merge_dashboard(latest: dict[str, Any],
             raise ValueError(f"{round_id}: report is outside official scope or has mismatched identity")
         if bundle.get("schema_version") != 1:
             raise ValueError(f"{round_id}: report schema is invalid")
+        _verify_seed_identity(bundle, known)
         _verify_embedded_ledger(bundle, round_id)
         _verify_trade_rows(bundle, round_id)
         if len(bundle.get("bot_results", [])) != 50:
