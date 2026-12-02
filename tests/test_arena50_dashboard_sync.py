@@ -114,7 +114,6 @@ class DashboardSyncTests(unittest.TestCase):
             ledger = RoundLedger("R2a")
             ledger.append("ROUND_SETTLED", "2026-12-01T12:00:00+00:00", {"round_id": "R2a"})
             Path(tmp, "R2a-ledger.jsonl").write_text(ledger.to_jsonl())
-            ledger = RoundLedger("R2a")\n            ledger.append("ROUND_SETTLED", "2026-12-01T12:00:00+00:00", {"round_id": "R2a"})\n            Path(tmp, "R2a-ledger.jsonl").write_text(ledger.to_jsonl())
             with self.assertRaises(ValueError):
                 load_round_reports(tmp)
 
