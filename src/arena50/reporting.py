@@ -21,6 +21,15 @@ def build_round_bundle(
     if not valid:
         raise ValueError(f"Refusing to export an invalid ledger: {message}")
 
+    quote_observations: dict[tuple[str, str], dict[str, Any]] = {}
+    for event in session.ledger.events:
+        payload = event.get("payload", {})
+        observations = payload.get("quote_observations", [])
+        if event.get("event_type") == "ROUND_SETTLEMENT":
+            observations = payload.get("final_quote_observations", [])
+        for observation in observations:
+            quote_observations[(event["timestamp"], observation["symbol"])] = observation
+
     bot_results = []
     trades = []
     for result in settlement.bot_results:
@@ -33,6 +42,12 @@ def build_round_bundle(
             "qualification_reasons": list(result.qualification_reasons),
         })
         for trade in account.trades:
+            quote_observation = quote_observations.get((trade.timestamp, trade.symbol))
+            if quote_observation is None:
+                raise ValueError(
+                    "Trade is missing its timestamp-matched quote provenance: "
+                    f"{trade.timestamp} {trade.symbol}"
+                )
             trades.append({
                 "timestamp_utc": trade.timestamp,
                 "round_id": trade.round_id if hasattr(trade, "round_id") else settlement.round_id,
@@ -47,6 +62,12 @@ def build_round_bundle(
                 "slippage": 0.0,
                 "realized_pnl": trade.realized_pnl_usd,
                 "execution_class": "COMPETITOR",
+                "execution_price_basis": "MODELED_AGGREGATED_ROUTE_REFERENCE",
+                "quote_observation": quote_observation,
+                "actual_trade_notional_usd": trade.gross_usd,
+                "quote_notional_matches_trade": abs(
+                    float(quote_observation["quote_notional_usd"]) - trade.gross_usd
+                ) <= 1e-8,
                 "reason": trade.reason,
                 "trade_id": trade.trade_id,
             })
@@ -57,6 +78,20 @@ def build_round_bundle(
         "started_at_utc": settlement.started_at,
         "settled_at_utc": settlement.settled_at,
         "tick_count": session.tick_count,
+        "execution_model": {
+            "type": "MODELED_AGGREGATED_ROUTE_REFERENCE",
+            "quote_provider": "1inch aggregated token route",
+            "quote_reference_notional_usd": 40.0,
+            "quote_is_exact_for_each_bot_order": False,
+            "quote_is_from_dexscreener_pool": False,
+            "slippage_assumption": 0.0,
+            "disclosure": (
+                "Paper fills use the bid/ask from a fixed $40 aggregated-route reference quote. "
+                "A bot's actual order notional can differ, so this is not an exact-size fill quote "
+                "and is not a quote from the DexScreener discovery pool. Slippage is set to zero "
+                "by tournament rule; results are modeled paper outcomes, not executable fills."
+            ),
+        },
         "bot_results": bot_results,
         "trades": trades,
         "ledger": {
