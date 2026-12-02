@@ -37,7 +37,7 @@ def _verify_embedded_ledger(bundle: dict[str, Any], round_id: str) -> str:
     if any(event.get("round_id") != round_id for event in events):
         raise ValueError(f"{round_id}: embedded ledger contains a different round")
     content = "".join(
-        json.dumps(event, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\\n"
+        json.dumps(event, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
         for event in events
     )
     valid, message = RoundLedger.verify_jsonl(content)
