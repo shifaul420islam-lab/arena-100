@@ -22,7 +22,12 @@ def main() -> None:
             min_pair_age_minutes=60,
             require_stable_quote=True,
         ),
-        queries=("USDC", "WETH USDC", "ETH USDC", "USDC WETH", "USDC ETH",\n                 "WBTC USDC", "USDC WBTC", "LINK USDC", "USDC LINK",\n                 "AAVE USDC", "USDC AAVE"),\n        max_token_expansions=0,\n    ).collect()
+        queries=(
+            "USDC", "WETH USDC", "ETH USDC", "USDC WETH", "USDC ETH",
+            "WBTC USDC", "USDC WBTC", "LINK USDC", "USDC LINK",
+            "AAVE USDC", "USDC AAVE",
+        ),
+        max_token_expansions=0,
 
     has_1inch_key = bool(os.environ.get("ONEINCH_API_KEY", "").strip())
     candidates = []
