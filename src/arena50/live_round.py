@@ -13,7 +13,7 @@ import time
 
 from arena100.candles import gecko_network_for_dex_chain
 from arena100.market_data import PairFilters
-from arena100.oneinch_quotes import oneinch_chain_id
+from arena100.oneinch_quotes import OneInchQuoteError, oneinch_chain_id
 from arena100.strategies import evaluate_entry
 
 from .catalog import BOT_CATALOG
@@ -146,9 +146,22 @@ class Arena50LiveRoundDriver:
         rejected = []
         quote_diagnostics = []
         for candidate in shortlist:
-            quote = self.live_data.quote(
-                candidate, int(self.clock()), self.quote_notional_usd
-            )
+            try:
+                quote = self.live_data.quote(
+                    candidate, int(self.clock()), self.quote_notional_usd
+                )
+            except OneInchQuoteError as exc:
+                # HTTP 400 is a token-route rejection, not a healthy quote.
+                # Try the next shortlisted asset; transient/provider failures
+                # (429, 5xx, timeouts) still abort the preflight.
+                if "HTTP 400" not in str(exc):
+                    raise
+                rejected.append({
+                    "pair_address": candidate.pair_address,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "reason": f"No executable 1inch route: {exc}",
+                })
+                continue
             spread = float(quote.spread_pct)
             if not (spread >= 0.0 and spread < float("inf")):
                 raise RuntimeError("Candidate returned an invalid executable spread")
