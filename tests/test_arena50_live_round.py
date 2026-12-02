@@ -1,4 +1,7 @@
 import unittest
+import json
+import tempfile
+from pathlib import Path
 from datetime import datetime
 from types import SimpleNamespace
 
@@ -115,7 +118,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
 
     def test_confirmed_bracket_requires_r1g_seed_order(self):
         pair = make_pair("pool-1", 200_000, 500_000)
-        with self.assertRaisesRegex(RuntimeError, "R1g seed order is not verified"):
+        with self.assertRaisesRegex(RuntimeError, "R1g seed artifact is not loaded"):
             Arena50LiveRoundDriver(
                 FakeMarket([pair]), FakeLiveData(),
                 official_bracket_confirmed=True, paper_enabled=True,
@@ -124,23 +127,43 @@ class Arena50LiveRoundTests(unittest.TestCase):
 
     def test_confirmed_bracket_rejects_incomplete_r1g_seed_order(self):
         pair = make_pair("pool-1", 200_000, 500_000)
-        with self.assertRaisesRegex(RuntimeError, "R1g seed order is invalid"):
-            Arena50LiveRoundDriver(
-                FakeMarket([pair]), FakeLiveData(),
-                official_bracket_confirmed=True,
-                seeded_bot_ids=[spec.bot_id for spec in BOT_CATALOG[:-1]],
-                paper_enabled=True, clock=lambda: NOW,
-            )
+        with tempfile.TemporaryDirectory() as tmp:
+            seed_file = Path(tmp) / "r1g-seeds.json"
+            seed_file.write_text(json.dumps({
+                "source_round": "R1g",
+                "source_artifact": "TEST FIXTURE ONLY",
+                "rankings": [
+                    {"rank": rank, "bot_id": spec.bot_id}
+                    for rank, spec in enumerate(BOT_CATALOG[:-1], start=1)
+                ],
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "R1g seed artifact is invalid"):
+                Arena50LiveRoundDriver(
+                    FakeMarket([pair]), FakeLiveData(),
+                    official_bracket_confirmed=True,
+                    seed_artifact_path=str(seed_file),
+                    paper_enabled=True, clock=lambda: NOW,
+                )
 
     def test_paper_tick_requires_explicit_paper_enablement(self):
         pair = make_pair("pool-1", 200_000, 500_000)
-        driver = Arena50LiveRoundDriver(
-            FakeMarket([pair]), FakeLiveData(),
-            official_bracket_confirmed=True,
-            seeded_bot_ids=[spec.bot_id for spec in BOT_CATALOG],
-            paper_enabled=False,
-            clock=lambda: NOW,
-        )
+        with tempfile.TemporaryDirectory() as tmp:
+            seed_file = Path(tmp) / "r1g-seeds.json"
+            seed_file.write_text(json.dumps({
+                "source_round": "R1g",
+                "source_artifact": "TEST FIXTURE ONLY",
+                "rankings": [
+                    {"rank": rank, "bot_id": spec.bot_id}
+                    for rank, spec in enumerate(BOT_CATALOG, start=1)
+                ],
+            }), encoding="utf-8")
+            driver = Arena50LiveRoundDriver(
+                FakeMarket([pair]), FakeLiveData(),
+                official_bracket_confirmed=True,
+                seed_artifact_path=str(seed_file),
+                paper_enabled=False,
+                clock=lambda: NOW,
+            )
         with self.assertRaisesRegex(RuntimeError, "paper_enabled"):
             driver.paper_tick()
 
