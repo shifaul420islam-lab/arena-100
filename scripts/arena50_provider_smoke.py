@@ -1,16 +1,13 @@
-"""Read-only ARENA 50 provider smoke check.
-
-DexScreener discovery and GeckoTerminal completed candles are checked without
-credentials. If ONEINCH_API_KEY is configured, the full three-timeframe and
-two-sided aggregated 1inch route quote path is checked too. No orders are sent.
-"""
+"""Read-only ARENA 50 live provider smoke check; never sends orders."""
 from __future__ import annotations
 
 import json
 import os
 import time
 
-from arena100.candles import GeckoTerminalClient, gecko_network_for_dex_chain
+from arena100.candles import (
+    GeckoTerminalClient, GeckoTerminalError, gecko_network_for_dex_chain,
+)
 from arena100.market_data import MarketDiscovery, PairFilters
 from arena100.oneinch_quotes import oneinch_chain_id
 from arena50.live_data import Arena50LiveMarketData
@@ -29,29 +26,72 @@ def main() -> None:
         max_token_expansions=0,
     ).collect()
 
+    has_1inch_key = bool(os.environ.get("ONEINCH_API_KEY", "").strip())
     candidates = []
     for pair in discovery.observations:
         if pair.quote_symbol.upper() != "USDC":
             continue
         try:
             gecko_network_for_dex_chain(pair.chain_id)
+            if has_1inch_key:
+                oneinch_chain_id(pair.chain_id)
         except ValueError:
             continue
-        if os.environ.get("ONEINCH_API_KEY", "").strip():
-            try:
-                oneinch_chain_id(pair.chain_id)
-            except ValueError:
-                continue
         candidates.append(pair)
+    candidates.sort(key=lambda item: (item.liquidity_usd, item.volume_24h_usd), reverse=True)
     if not candidates:
         raise SystemExit(
-            "No eligible USDC pair with a verified GeckoTerminal mapping and, when "
-            "1inch credentials are present, a supported 1inch chain mapping "
+            "No eligible USDC pair has the required provider network mappings "
             f"(raw={discovery.raw_pair_count}, eligible={discovery.eligible_pair_count})."
         )
 
-    pair = max(candidates, key=lambda item: (item.liquidity_usd, item.volume_24h_usd))
     now = int(time.time())
+    selected = None
+    bundle = None
+    candles_15m = None
+    rejected_pools = []
+    if has_1inch_key:
+        service = Arena50LiveMarketData()
+        for pair in candidates[:5]:
+            try:
+                bundle = service.fetch(pair, now, 100.0)
+                selected = pair
+                break
+            except GeckoTerminalError as exc:
+                if "HTTP 404" not in str(exc):
+                    raise
+                rejected_pools.append({"pair": pair.pair_address, "reason": str(exc)})
+        if bundle is None:
+            raise SystemExit(
+                "GeckoTerminal returned 404 for the first five eligible candidate pools; "
+                f"tried={json.dumps(rejected_pools)}"
+            )
+    else:
+        candle_client = GeckoTerminalClient()
+        for pair in candidates[:5]:
+            try:
+                sample = candle_client.fetch_pool_ohlcv(
+                    pair.chain_id, pair.pair_address, "minute", 15, 250, now
+                )
+            except GeckoTerminalError as exc:
+                if "HTTP 404" not in str(exc):
+                    raise
+                rejected_pools.append({"pair": pair.pair_address, "reason": str(exc)})
+                continue
+            if len(sample) < 201:
+                rejected_pools.append({
+                    "pair": pair.pair_address,
+                    "reason": f"only {len(sample)} completed 15m candles",
+                })
+                continue
+            selected, candles_15m = pair, sample
+            break
+        if selected is None:
+            raise SystemExit(
+                "No candidate pool returned at least 201 completed GeckoTerminal 15m candles; "
+                f"tried={json.dumps(rejected_pools)}"
+            )
+
     result = {
         "status": "PASS",
         "mode": "read_only_provider_smoke",
@@ -59,19 +99,19 @@ def main() -> None:
             "status": "PASS",
             "raw_pairs": discovery.raw_pair_count,
             "eligible_pairs": discovery.eligible_pair_count,
-            "selected_chain": pair.chain_id,
-            "selected_pair": pair.pair_address,
-            "selected_symbol": f"{pair.base_symbol}/{pair.quote_symbol}",
-            "liquidity_usd": pair.liquidity_usd,
-            "volume_24h_usd": pair.volume_24h_usd,
+            "selected_chain": selected.chain_id,
+            "selected_pair": selected.pair_address,
+            "selected_symbol": f"{selected.base_symbol}/{selected.quote_symbol}",
+            "liquidity_usd": selected.liquidity_usd,
+            "volume_24h_usd": selected.volume_24h_usd,
         },
         "geckoterminal": {},
         "oneinch": {"status": "NOT_TESTED", "reason": "ONEINCH_API_KEY is not configured"},
+        "fallback_pools_rejected": rejected_pools,
         "orders_sent": 0,
     }
 
-    if os.environ.get("ONEINCH_API_KEY", "").strip():
-        bundle = Arena50LiveMarketData().fetch(pair, now, 100.0)
+    if bundle is not None:
         result["geckoterminal"] = {
             "status": "PASS",
             "candles_15m": len(bundle.candles_15m),
@@ -95,18 +135,10 @@ def main() -> None:
             "spread_pct": bundle.snapshot.spread_pct,
         }
     else:
-        candles = GeckoTerminalClient().fetch_pool_ohlcv(
-            pair.chain_id, pair.pair_address, "minute", 15, 250, now
-        )
-        if len(candles) < 201:
-            raise SystemExit(
-                f"GeckoTerminal returned only {len(candles)} completed 15m candles; "
-                "at least 201 are required for EMA200."
-            )
         result["geckoterminal"] = {
             "status": "PASS",
-            "candles_15m": len(candles),
-            "latest_15m_candle_utc": candles[-1].timestamp,
+            "candles_15m": len(candles_15m),
+            "latest_15m_candle_utc": candles_15m[-1].timestamp,
             "minimum_required_for_ema200": 201,
         }
 
