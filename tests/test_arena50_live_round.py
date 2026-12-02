@@ -1,0 +1,128 @@
+import unittest
+from datetime import datetime
+from types import SimpleNamespace
+
+from arena100.quote_validation import ExecutableQuote
+from arena100.strategies import MarketSnapshot
+from arena50.catalog import BOT_CATALOG
+from arena50.live_round import Arena50LiveRoundDriver
+
+NOW = 2_000_000_000
+BASE = "0x1111111111111111111111111111111111111111"
+USDC = "0x2222222222222222222222222222222222222222"
+ROUTE = f"1inch-route:ethereum:{BASE}:{USDC}"
+
+
+def make_pair(address, liquidity, volume):
+    return SimpleNamespace(
+        chain_id="ethereum", pair_address=address,
+        base_address=BASE, quote_address=USDC,
+        base_symbol="TOKEN", quote_symbol="USDC",
+        liquidity_usd=liquidity, volume_24h_usd=volume,
+    )
+
+
+def make_bundle(pair):
+    quote = ExecutableQuote(
+        market_id=ROUTE, chain_id="ethereum",
+        base_address=BASE, quote_address=USDC,
+        base_symbol="TOKEN", quote_symbol="USDC",
+        bid_price=99.9, ask_price=100.1, notional_usd=40.0,
+        observed_at_seconds=NOW, provider="test-aggregate",
+    )
+    snapshot = MarketSnapshot(
+        close=100.0, ema_fast=90.0, ema_slow=100.0, ema_long=110.0,
+        rsi=95.0, volume_ratio=.1, adx=5.0, atr_pct=1.0,
+        macd_hist=-.5, breakout_pct=0.0, vwap_gap_pct=-1.0,
+        momentum_15m=-.5, momentum_1h=-.5, momentum_4h=-.5,
+        bb_percent_b=1.0, range_position=.1, trend_strength=5.0,
+        spread_pct=quote.spread_pct,
+    )
+    return SimpleNamespace(
+        symbol="TOKEN/USDC", dex_pair_address=pair.pair_address,
+        quote_market_id=ROUTE, quote=quote, snapshot=snapshot,
+        candle_token="base", candles_15m=[1] * 240,
+        candles_1h=[1] * 30, candles_4h=[1] * 30,
+    )
+
+
+class FakeMarket:
+    def __init__(self, pairs):
+        self.discovered_pairs = pairs
+        self.tracked = []
+        self.last_observed = {}
+    def discover(self, filters=None):
+        return []
+    def set_tracked_pairs(self, pairs):
+        self.tracked = list(pairs)
+    def refresh(self):
+        pair = self.discovered_pairs[0]
+        selected = next(p for p in self.discovered_pairs
+                        if p.pair_address == self.tracked[0].pair_address)
+        row = SimpleNamespace(
+            chain_id=selected.chain_id, pair_address=selected.pair_address,
+            price_usd=100.0, liquidity_usd=selected.liquidity_usd,
+            volume_24h_usd=selected.volume_24h_usd,
+        )
+        self.last_observed[(row.chain_id, row.pair_address)] = row
+        return [row]
+    def health(self, max_age_seconds=45):
+        return {"healthy": True, "fresh_pairs": 1}
+
+
+class FakeLiveData:
+    def fetch(self, pair, now_seconds, quote_notional_usd):
+        self.pair = pair
+        self.notional = quote_notional_usd
+        return make_bundle(pair)
+
+
+class Arena50LiveRoundTests(unittest.TestCase):
+    def test_selects_highest_liquidity_supported_usdc_pair_deterministically(self):
+        low = make_pair("pool-low", 50_000, 900_000)
+        high = make_pair("pool-high", 200_000, 100_000)
+        market = FakeMarket([low, high])
+        driver = Arena50LiveRoundDriver(
+            market, FakeLiveData(), clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-high")
+        self.assertEqual(market.tracked[0].pair_address, "pool-high")
+
+    def test_preflight_evaluates_all_50_without_creating_paper_trades(self):
+        pair = make_pair("pool-1", 200_000, 500_000)
+        live_data = FakeLiveData()
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([pair]), live_data, clock=lambda: NOW,
+        )
+        report = driver.preflight()
+        self.assertEqual(report.bots_evaluated, 50)
+        self.assertEqual(len(report.decisions), 50)
+        self.assertEqual(report.paper_trades_created, 0)
+        self.assertEqual(report.exchange_orders_sent, 0)
+        self.assertEqual(report.quote_notional_usd, 40.0)
+        self.assertEqual(live_data.notional, 40.0)
+
+    def test_paper_tick_is_blocked_until_bracket_is_confirmed(self):
+        pair = make_pair("pool-1", 200_000, 500_000)
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([pair]), FakeLiveData(),
+            official_bracket_confirmed=False, paper_enabled=True,
+            clock=lambda: NOW,
+        )
+        with self.assertRaisesRegex(RuntimeError, "50-versus-64"):
+            driver.paper_tick()
+
+    def test_paper_tick_requires_explicit_paper_enablement(self):
+        pair = make_pair("pool-1", 200_000, 500_000)
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([pair]), FakeLiveData(),
+            official_bracket_confirmed=True, paper_enabled=False,
+            clock=lambda: NOW,
+        )
+        with self.assertRaisesRegex(RuntimeError, "paper_enabled"):
+            driver.paper_tick()
+
+
+if __name__ == "__main__":
+    unittest.main()
