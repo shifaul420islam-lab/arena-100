@@ -5,6 +5,7 @@ never derives, guesses, or fills missing ranks from catalog order.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -50,8 +51,13 @@ def validate_r1g_seed_payload(payload: Any) -> dict:
     ordered_ids = [by_rank[rank] for rank in range(1, 51)]
     # The bracket builder performs the exact canonical-catalog membership check.
     bracket = build_opening_round_bracket(ordered_ids)
+    canonical_rankings = json.dumps(
+        [{"rank": rank, "bot_id": by_rank[rank]} for rank in range(1, 51)],
+        sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    )
     return {
         "source_round": "R1g",
+        "ranking_sha256": hashlib.sha256(canonical_rankings.encode("utf-8")).hexdigest(),
         "source_artifact": source.strip(),
         "seed_count": len(ordered_ids),
         "seeded_bot_ids": ordered_ids,
@@ -63,9 +69,13 @@ def load_r1g_seed_file(path: str | Path) -> dict:
     """Load and validate a JSON seed artifact from disk."""
     seed_path = Path(path)
     try:
-        payload = json.loads(seed_path.read_text(encoding="utf-8"))
+        raw_bytes = seed_path.read_bytes()
+        payload = json.loads(raw_bytes.decode("utf-8"))
     except FileNotFoundError as exc:
         raise ValueError(f"R1g seed artifact not found: {seed_path}") from exc
     except json.JSONDecodeError as exc:
         raise ValueError(f"R1g seed artifact is not valid JSON: {exc}") from exc
-    return validate_r1g_seed_payload(payload)
+    result = validate_r1g_seed_payload(payload)
+    result["source_file"] = str(seed_path)
+    result["source_file_sha256"] = hashlib.sha256(raw_bytes).hexdigest()
+    return result
