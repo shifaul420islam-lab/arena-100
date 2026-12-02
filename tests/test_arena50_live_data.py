@@ -105,6 +105,38 @@ class Arena50LiveDataTests(unittest.TestCase):
         self.assertGreater(bundle.snapshot.close, 0)
         self.assertAlmostEqual(bundle.snapshot.spread_pct, bundle.quote.spread_pct)
 
+    def test_fetch_refreshes_quote_after_slow_candle_requests(self):
+        clock_state = {"now": NOW}
+
+        class AdvancingCandleClient(FakeCandleClient):
+            def fetch_pool_ohlcv(self, chain, pool, timeframe, aggregate, limit, now, token="base"):
+                result = super().fetch_pool_ohlcv(
+                    chain, pool, timeframe, aggregate, limit, now, token
+                )
+                clock_state["now"] += 15
+                return result
+
+        class CurrentTimeQuoteProvider(FakeQuoteProvider):
+            def fetch_executable_quote(self, *args):
+                self.calls += 1
+                return ExecutableQuote(
+                    market_id=ROUTE_ID, chain_id="ethereum",
+                    base_address=BASE, quote_address=USDC,
+                    base_symbol="TOKEN", quote_symbol="USDC",
+                    bid_price=105.9, ask_price=106.0, notional_usd=args[-1],
+                    observed_at_seconds=clock_state["now"],
+                    provider="test-aggregated-route",
+                )
+
+        candle_client = AdvancingCandleClient()
+        quote_provider = CurrentTimeQuoteProvider()
+        service = Arena50LiveMarketData(
+            quote_provider, candle_client, clock=lambda: clock_state["now"]
+        )
+        bundle = service.fetch(pair(), NOW, 40.0)
+        self.assertEqual(quote_provider.calls, 2)
+        self.assertEqual(bundle.quote.observed_at_seconds, clock_state["now"])
+
     def test_uses_quote_side_candles_when_pool_base_orientation_is_inverted(self):
         candle_client = FakeCandleClient(inverted=True)
         service = Arena50LiveMarketData(
@@ -128,7 +160,7 @@ class Arena50LiveDataTests(unittest.TestCase):
         second = cached.fetch(pair(), NOW + 20, 40.0)
         self.assertEqual(first_calls, 3)
         self.assertEqual(len(candle_client.calls), first_calls)
-        self.assertEqual(quote_provider.calls, 2)
+        self.assertEqual(quote_provider.calls, 3)
         self.assertEqual(first.quote.notional_usd, 40.0)
         self.assertEqual(second.quote.notional_usd, 40.0)
         self.assertEqual(second.candle_token, first.candle_token)
@@ -163,7 +195,7 @@ class Arena50LiveDataTests(unittest.TestCase):
         second = cached.fetch(pair(), NOW + 20, 40.0)
         self.assertEqual(second.candle_token, "quote")
         self.assertEqual(len(candle_client.calls), 4)
-        self.assertEqual(quote_provider.calls, 2)
+        self.assertEqual(quote_provider.calls, 3)
 
     def test_cached_adapter_fails_closed_if_both_candle_orientations_disagree(self):
         class AlwaysMismatchedClient(FakeCandleClient):
