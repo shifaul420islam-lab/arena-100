@@ -33,8 +33,8 @@ class Arena50FoundationTests(unittest.TestCase):
         a = CompetitorResult("A50-01", 1, 0, False, 0)
         b = CompetitorResult("A50-02", 64, -1, False, 1)
         decision = decide_match(a, b, "R2a")
-        self.assertEqual(decision.winner_id, "A50-02")
-        self.assertIn("FORFEIT", decision.reason)
+        self.assertIsNone(decision.winner_id)
+        self.assertEqual(decision.reason, "DOUBLE_FORFEIT_PARTICIPATION_FLOOR_NOT_MET")
 
     def test_tie_goes_to_higher_seed(self):
         a = CompetitorResult("A50-01", 1, 2, True, 1)
