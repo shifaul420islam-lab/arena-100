@@ -46,6 +46,7 @@ class Arena50RoundSession:
         started_at: str,
         accounts: dict[str, PaperAccount],
         config: Arena50Config | None = None,
+        seed_identity: dict[str, Any] | None = None,
     ):
         self.config = config or Arena50Config()
         if round_id not in KNOCKOUT_ROUNDS:
@@ -53,6 +54,7 @@ class Arena50RoundSession:
         self.started = _parse_aware(started_at)
         self.ends = self.started + timedelta(minutes=self.config.round_minutes)
         self.round_id = round_id
+        self.seed_identity = dict(seed_identity) if seed_identity is not None else None
         expected = {account.bot_id for account in accounts.values()}
         if len(accounts) != self.config.bot_count or len(expected) != self.config.bot_count:
             raise ValueError("Round session requires exactly 50 unique bot accounts")
