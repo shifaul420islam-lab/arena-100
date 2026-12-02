@@ -84,6 +84,7 @@ def main() -> None:
         candle_requests_after_first = cached_data.service.candle_client.request_count
         second = driver.preflight()
         result["market_selection"] = driver.market_selection_diagnostics
+        # Selection diagnostics include quote ranking and candle reconciliation.
         candle_requests_after_second = cached_data.service.candle_client.request_count
         if candle_requests_after_second != candle_requests_after_first:
             raise SystemExit(
