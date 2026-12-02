@@ -66,7 +66,7 @@ class Arena50FoundationTests(unittest.TestCase):
         self.assertEqual((bracket["matches"][-1]["seed_a"],
                           bracket["matches"][-1]["seed_b"]), (32, 33))
         participants = [row["bot_id"] for row in bracket["byes"]]
-        participants += [row[key] for match in bracket["matches"] for key in ("bot_a", "bot_b")]
+        participants += [match[key] for match in bracket["matches"] for key in ("bot_a", "bot_b")]
         self.assertEqual(set(participants), set(ids))
         self.assertEqual(len(participants), 50)
         self.assertTrue(bracket["bye_participation_required"])
