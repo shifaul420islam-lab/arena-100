@@ -27,7 +27,10 @@ def make_bundle(round_id, pnl=2.5):
     return {
         "schema_version": 1, "round_id": round_id,
         "settled_at_utc": f"2026-12-01T{len(round_id):02d}:00:00+00:00",
-        "tick_count": 180, "ledger": {"integrity": "PASS", "events": ledger.events,\n                                      "event_count": len(ledger.events),\n                                      "final_hash": ledger.events[-1]["event_hash"]},
+        "tick_count": 180,
+        "ledger": {"integrity": "PASS", "events": ledger.events,
+                   "event_count": len(ledger.events),
+                   "final_hash": ledger.events[-1]["event_hash"]},
         "bot_results": [
             {"bot_id": f"Bot{i:02d}", "qualified": True, "qualification_reasons": [],
              "summary": {"starting_cash_usd": 100, "equity_usd": 100 + pnl,
