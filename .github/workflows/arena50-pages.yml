@@ -2,7 +2,7 @@ name: ARENA 50 dashboard deploy
 
 on:
   push:
-    branches: [main, arena50-engine]
+    branches: [main]
     paths:
       - "docs/arena50/**"
       - ".github/workflows/arena50-pages.yml"
