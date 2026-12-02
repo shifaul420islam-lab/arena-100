@@ -36,7 +36,7 @@ h1{font-size:clamp(28px,5vw,54px);line-height:1.02;letter-spacing:-.045em;margin
  <ul>
  <li>Fresh $100 USDT paper bankroll for every bot in every 60-minute knockout round. Round scores are added separately; no compounded running bankroll.</li>
  <li>Only R1g supplies accepted seeding results. R1g remains accepted even though its audit gate is marked FAIL.</li>
- <li>Six knockout rounds: 64 → 32 → 16 → 8 → 4 → 2 → champion, recorded as R2a, R3a, R4a, R5a, R6a and R7b.</li>
+ <li>50 entrants → 32 → 16 → 8 → 4 → 2 → champion. In R2a, seeds 1–14 receive byes and seeds 15–50 play 18 matches. R3a–R7b then follow the 32 → 16 → 8 → 4 → 2 → 1 bracket.</li>
  <li>No qualifying trade means a forfeit. Otherwise, higher round P&amp;L wins; a tie goes to the higher seed.</li>
  <li>From the quarterfinals onward, a standing winner must be profitable and participation-qualified.</li>
  <li>MANDATORY PARTICIPATION: all 50 competitor bots must complete at least one qualifying spot round trip (buy followed by sale) in every round. Each must also reach $50 cumulative bought notional and 1,000 dollar-minutes exposure. Failure to complete the qualifying trade is recorded as a FORFEIT. No fabricated trades and no bypassing strategy/risk checks. Controls remain outside the 50-bot winner pool.</li>
@@ -47,7 +47,7 @@ h1{font-size:clamp(28px,5vw,54px);line-height:1.02;letter-spacing:-.045em;margin
  <li>All seven packaged audit gates show FAIL. Ledger-integrity checks show PASS. Accepted official results remain visible beside warnings.</li>
  <li>No real wallets, private keys or exchange execution.</li>
  </ul>
- <div id="scopeWarning" class="empty">Seed-count reconciliation required: the supplied record says 50 bots, while 64 canonical seeds entered the knockout. No missing entrants are fabricated.</div>
+ <div id="scopeWarning" class="empty">50 entrants: 14 opening byes + 18 matches = 32 advancing bots. Seed order remains pending verification from the original R1g report.</div>
  <div id="auditInfo" class="empty">Waiting for verified run metadata.</div>
  </div></section>
 <div class="foot">ARENA 50 · Independent paper-trading experiment. Dashboard values are read from tournament JSON; this page never fabricates results. <span id="sourceStatus">Loading tournament data…</span></div>
@@ -63,7 +63,7 @@ if(!D)return;const s=D.summary||{},bots=D.bots||[],rounds=D.rounds||[],trades=D.
 setText("statusTag","● "+(D.status||"UNKNOWN").replaceAll("_"," "));setText("roundName",D.current_round||"Waiting for Round 1");
 setText("roundMeta",D.status_note||"Tournament 03 · $100 per bot per round");setText("updated",D.last_updated_utc?new Date(D.last_updated_utc).toLocaleString()+" UTC":"NO DATA YET");
 ["entrants","active","qualified","eliminated"].forEach(k=>setText(k,s[k]??(k==="entrants"?bots.length:0)));setText("matches",s.completed_matches??0);setText("champion",s.champion||"—");if(D.seeding?.unresolved_seed_slots>0){$("scopeWarning").textContent="SEED COUNT WARNING: "+D.seeding.known_competitor_count+" named bots are present, but the accepted rules specify "+D.seeding.knockout_seed_count+" canonical knockout seeds. "+D.seeding.unresolved_seed_slots+" seed positions are unresolved; the dashboard does not invent entrants.";}
-$("roundStrip").innerHTML=rounds.map(r=>'<div class="round"><strong>'+esc(r.name)+'</strong><div class="big">'+(r.entrants??"—")+'</div><small>Advance '+(r.advances??"—")+' · '+(r.matches??"—")+' match(es)</small><p><span class="pill">'+esc(r.status||"PENDING")+'</span></p><small>60-minute window</small></div>').join("");
+$("roundStrip").innerHTML=rounds.map(r=>'<div class="round"><strong>'+esc(r.name)+'</strong><div class="big">'+(r.entrants??"—")+'</div><small>Advance '+(r.advances??"—")+' · '+(r.matches??"—")+' match(es)'+(r.byes?' · '+r.byes+' byes':'')+'</small><p><span class="pill">'+esc(r.status||"PENDING")+'</span></p><small>'+(r.duration_minutes?r.duration_minutes+'-minute window':esc(r.purpose||'Seeding only'))+'</small></div>').join("");
 const officialScope=new Set(D.official_scope||[]);const ranked=[...bots].sort((a,b)=>(b.current_equity??100)-(a.current_equity??100));
 const row=b=>'<tr><td>'+(b.rank??"—")+'</td><td>'+botLabel(b.bot_id)+'</td><td><span class="pill">'+esc(b.status||"WAITING")+'</span></td><td class="num">$'+fmt(b.current_equity)+'</td><td class="num '+((b.net_pnl||0)>=0?"pos":"neg")+'">'+signed(b.net_pnl)+'</td><td class="num">'+(b.win_rate_pct==null?"—":fmt(b.win_rate_pct)+"%")+'</td><td class="num">'+(b.max_drawdown_pct==null?"—":fmt(b.max_drawdown_pct)+"%")+'</td><td class="num">'+(b.trades??0)+'</td></tr>';
 $("leaders").innerHTML=ranked.slice(0,10).map(row).join("");$("leaderboardRows").innerHTML=ranked.map((b,i)=>'<tr><td>'+(b.rank??i+1)+'</td><td>'+botLabel(b.bot_id)+'</td><td>'+(b.seed??"—")+'</td><td><span class="pill">'+esc(b.status||"WAITING")+'</span></td><td class="num">$'+fmt(b.starting_balance??100)+'</td><td class="num">$'+fmt(b.current_equity??100)+'</td><td class="num">'+signed(b.net_pnl??0)+'</td><td class="num">'+signed(b.return_pct??0)+'%</td><td class="num">'+(b.win_rate_pct==null?"—":fmt(b.win_rate_pct)+"%")+'</td><td class="num">'+fmt(b.profit_factor)+'</td><td class="num">'+(b.max_drawdown_pct==null?"—":fmt(b.max_drawdown_pct)+"%")+'</td><td class="num">'+(b.trades??0)+'</td></tr>').join("");
