@@ -125,6 +125,7 @@ def save_checkpoint(session: Arena50RoundSession, path: str | Path) -> Path:
     payload = {
         "schema_version": SCHEMA_VERSION,
         "round_id": session.round_id,
+        "seed_identity": session.seed_identity,
         "started_at": session.started.isoformat(),
         "last_tick": session.last_tick.isoformat(),
         "tick_count": session.tick_count,
@@ -174,7 +175,18 @@ def load_checkpoint(path: str | Path,
     expected = {spec.bot_id for spec in BOT_CATALOG}
     if set(accounts) != expected:
         raise ValueError("Checkpoint competitor roster does not match ARENA 50 catalog")
-    session = Arena50RoundSession(round_id, started, accounts, cfg)
+    seed_identity = payload.get("seed_identity")
+    if seed_identity is not None:
+        required_seed_fields = {"source_round", "source_artifact", "ranking_sha256", "source_file", "source_file_sha256"}
+        if not isinstance(seed_identity, dict) or set(seed_identity) != required_seed_fields:
+            raise ValueError("Checkpoint R1g seed identity is malformed")
+        for field in ("ranking_sha256", "source_file_sha256"):
+            value = seed_identity.get(field)
+            if not isinstance(value, str) or len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value):
+                raise ValueError("Checkpoint R1g seed fingerprint is invalid")
+        if seed_identity.get("source_round") != "R1g" or not all(isinstance(seed_identity.get(k), str) and seed_identity[k].strip() for k in ("source_artifact", "source_file")):
+            raise ValueError("Checkpoint R1g seed source identity is invalid")
+    session = Arena50RoundSession(round_id, started, accounts, cfg, seed_identity=seed_identity)
     if last_tick is None or last_tick < session.started or last_tick > session.ends:
         raise ValueError("Checkpoint last tick is outside its round")
     if session.started > last_tick:
