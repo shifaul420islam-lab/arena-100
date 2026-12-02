@@ -49,3 +49,49 @@ def build_opening_round_bracket(seeded_bot_ids: Sequence[str]) -> dict:
         "bye_participation_required": True,
         "all_competitors_trade_each_round": True,
     }
+
+def build_subsequent_round_bracket(round_id: str, advancing_competitors: Sequence[dict]) -> dict:
+    """Pair an even field by carried-forward seed, highest against lowest."""
+    from .config import KNOCKOUT_ROUNDS
+
+    if round_id not in KNOCKOUT_ROUNDS[1:]:
+        raise ValueError("Subsequent bracket requires R3a through R7b")
+    expected = {"R3a": 32, "R4a": 16, "R5a": 8, "R6a": 4, "R7b": 2}[round_id]
+    competitors = list(advancing_competitors)
+    if len(competitors) != expected:
+        raise ValueError(f"{round_id} requires exactly {expected} advancing competitors")
+    normalized = []
+    for item in competitors:
+        if not isinstance(item, dict):
+            raise ValueError("Advancing competitors must be mappings")
+        bot_id = item.get("bot_id")
+        seed = item.get("seed")
+        if not isinstance(bot_id, str) or not bot_id.strip():
+            raise ValueError("Every advancing competitor needs a bot ID")
+        if not isinstance(seed, int) or isinstance(seed, bool) or seed < 1:
+            raise ValueError("Every advancing competitor needs a positive integer seed")
+        normalized.append({"bot_id": bot_id, "seed": seed})
+    if len({item["bot_id"] for item in normalized}) != expected:
+        raise ValueError("Advancing competitor IDs must be unique")
+    if len({item["seed"] for item in normalized}) != expected:
+        raise ValueError("Advancing seeds must be unique")
+    normalized.sort(key=lambda item: item["seed"])
+    matches = []
+    half = expected // 2
+    for offset in range(half):
+        high = normalized[offset]
+        low = normalized[-(offset + 1)]
+        matches.append({
+            "match_id": f"{round_id}-M{offset + 1:02d}",
+            "seed_a": high["seed"],
+            "bot_a": high["bot_id"],
+            "seed_b": low["seed"],
+            "bot_b": low["bot_id"],
+        })
+    return {
+        "round_id": round_id,
+        "entrant_count": expected,
+        "match_count": half,
+        "matches": matches,
+        "seed_ordering": "carried_forward_from_R1g",
+    }
