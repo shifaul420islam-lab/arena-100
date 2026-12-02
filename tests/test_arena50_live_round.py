@@ -220,6 +220,9 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(report.exchange_orders_sent, 0)
         self.assertEqual(report.quote_notional_usd, 40.0)
         self.assertEqual(live_data.notional, 40.0)
+        self.assertIn("rsi", report.snapshot_diagnostics)
+        self.assertIn("ema_long", report.snapshot_diagnostics)
+        self.assertIn("spread_pct", report.snapshot_diagnostics)
 
     def test_paper_tick_is_blocked_until_bracket_is_confirmed(self):
         pair = make_pair("pool-1", 200_000, 500_000)
