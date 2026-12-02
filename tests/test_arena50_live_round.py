@@ -113,7 +113,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
             official_bracket_confirmed=False, paper_enabled=True,
             clock=lambda: NOW,
         )
-        with self.assertRaisesRegex(RuntimeError, "R1g seed order is not verified"):
+        with self.assertRaisesRegex(RuntimeError, "R1g seed artifact is not loaded"):
             driver.paper_tick()
 
     def test_confirmed_bracket_requires_r1g_seed_order(self):
