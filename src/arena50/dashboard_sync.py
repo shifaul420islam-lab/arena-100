@@ -50,6 +50,58 @@ def _verify_embedded_ledger(bundle: dict[str, Any], round_id: str) -> str:
     return content
 
 
+def _verify_trade_rows(bundle: dict[str, Any], round_id: str) -> None:
+    events = bundle["ledger"]["events"]
+    quote_map = {}
+    ledger_trades = {}
+    for event in events:
+        payload = event.get("payload", {})
+        if event.get("event_type") == "MARKET_TICK":
+            for quote in payload.get("quote_observations", []):
+                quote_map[(event["timestamp"], quote["symbol"])] = quote
+        elif event.get("event_type") == "ROUND_SETTLEMENT":
+            for quote in payload.get("final_quote_observations", []):
+                quote_map[(event["timestamp"], quote["symbol"])] = quote
+        elif event.get("event_type") == "PAPER_TRADE":
+            trade = dict(payload)
+            bot_id = trade.pop("bot_id", None)
+            key = (str(bot_id), str(trade.get("timestamp")), int(trade.get("trade_id", 0)))
+            if key in ledger_trades:
+                raise ValueError(f"{round_id}: duplicate paper trade in ledger")
+            ledger_trades[key] = trade
+    report_trades = {}
+    for row in bundle.get("trades", []):
+        key = (str(row.get("bot_id")), str(row.get("timestamp_utc")), int(row.get("trade_id", 0)))
+        if key in report_trades:
+            raise ValueError(f"{round_id}: duplicate trade row in report")
+        report_trades[key] = row
+        source = ledger_trades.get(key)
+        if source is None:
+            raise ValueError(f"{round_id}: report trade is absent from the signed ledger")
+        fields = (("symbol", "symbol"), ("side", "side"), ("price", "price"),
+                  ("quantity", "quantity"), ("gross_usd", "notional"),
+                  ("fee_usd", "fee"), ("network_fee_usd", "network_fee"),
+                  ("realized_pnl_usd", "realized_pnl"), ("reason", "reason"))
+        for source_field, report_field in fields:
+            if source.get(source_field) != row.get(report_field):
+                raise ValueError(f"{round_id}: trade {key} {report_field} differs from ledger")
+        quote = quote_map.get((key[1], str(row.get("symbol"))))
+        if quote is None or row.get("quote_observation") != quote:
+            raise ValueError(f"{round_id}: trade quote provenance differs from ledger")
+        if row.get("execution_price_basis") != "MODELED_AGGREGATED_ROUTE_REFERENCE":
+            raise ValueError(f"{round_id}: unsupported execution price basis")
+        matches = abs(float(quote["quote_notional_usd"]) - float(row["notional"])) <= 1e-8
+        if row.get("quote_notional_matches_trade") is not matches:
+            raise ValueError(f"{round_id}: quote-size match flag is inconsistent")
+    if set(report_trades) != set(ledger_trades):
+        raise ValueError(f"{round_id}: report trade rows do not match ledger trade events")
+    if ledger_trades:
+        model = bundle.get("execution_model", {})
+        if (model.get("type") != "MODELED_AGGREGATED_ROUTE_REFERENCE"
+                or model.get("quote_is_exact_for_each_bot_order") is not False
+                or model.get("quote_is_from_dexscreener_pool") is not False):
+            raise ValueError(f"{round_id}: execution model disclosure is invalid")
+
 def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
     root = Path(reports_dir)
     reports: dict[str, dict[str, Any]] = {}
@@ -86,6 +138,7 @@ def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
             raise ValueError(f"{path}: trades must be a list")
         if any(t.get("round_id") != round_id for t in trades):
             raise ValueError(f"{path}: trade belongs to a different round")
+        _verify_trade_rows(bundle, round_id)
         reports[round_id] = bundle
     seen_gap = False
     for round_id in KNOCKOUT_ROUNDS:
@@ -114,6 +167,7 @@ def merge_dashboard(latest: dict[str, Any],
         if bundle.get("schema_version") != 1:
             raise ValueError(f"{round_id}: report schema is invalid")
         _verify_embedded_ledger(bundle, round_id)
+        _verify_trade_rows(bundle, round_id)
         if len(bundle.get("bot_results", [])) != 50:
             raise ValueError(f"{round_id}: expected exactly 50 bot results")
         ids = {row["bot_id"] for row in bundle["bot_results"]}
