@@ -163,6 +163,13 @@ def merge_dashboard(latest: dict[str, Any],
         raise ValueError("Dashboard bot IDs must be unique and non-empty")
 
     known = set(bot_by_id)
+    seen_gap = False
+    for official_round in KNOCKOUT_ROUNDS:
+        if official_round not in reports:
+            seen_gap = True
+        elif seen_gap:
+            raise ValueError(f"{official_round}: cannot publish a later round before all earlier rounds")
+
     for round_id, bundle in reports.items():
         if round_id not in KNOCKOUT_ROUNDS or bundle.get("round_id") != round_id:
             raise ValueError(f"{round_id}: report is outside official scope or has mismatched identity")
