@@ -90,6 +90,14 @@ class Arena50LiveRoundDriver:
             try:
                 self.seed_artifact = load_r1g_seed_file(seed_artifact_path)
                 self.opening_bracket = self.seed_artifact["bracket"]
+                if self.session is not None:
+                    self.session.seed_identity = {
+                        "source_round": self.seed_artifact["source_round"],
+                        "source_artifact": self.seed_artifact["source_artifact"],
+                        "ranking_sha256": self.seed_artifact["ranking_sha256"],
+                        "source_file": self.seed_artifact["source_file"],
+                        "source_file_sha256": self.seed_artifact["source_file_sha256"],
+                    }
             except (OSError, TypeError, ValueError) as exc:
                 raise RuntimeError(f"R1g seed artifact is invalid; paper round remains blocked: {exc}") from exc
         self.paper_enabled = paper_enabled
