@@ -104,7 +104,7 @@
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "trend · variant 1 · source BOT-001",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -118,14 +118,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-01"
     },
     {
       "bot_id": "WickReclaimer",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "trend · variant 2 · source BOT-002",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -139,14 +140,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-02"
     },
     {
       "bot_id": "FibRetraceFalcon",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "trend · variant 3 · source BOT-003",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -160,14 +162,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-03"
     },
     {
       "bot_id": "CloudSentinel",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "trend · variant 4 · source BOT-004",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -181,14 +184,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-04"
     },
     {
       "bot_id": "TrendHelix",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "trend · variant 5 · source BOT-005",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -202,14 +206,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-05"
     },
     {
       "bot_id": "VolumeDiver",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "momentum · variant 1 · source BOT-011",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -223,14 +228,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-06"
     },
     {
       "bot_id": "PivotPhoenix",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "momentum · variant 2 · source BOT-012",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -244,14 +250,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-07"
     },
     {
       "bot_id": "FlowAccumulator",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "momentum · variant 3 · source BOT-013",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -265,14 +272,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-08"
     },
     {
       "bot_id": "SARStriker",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "momentum · variant 4 · source BOT-014",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -286,14 +294,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-09"
     },
     {
       "bot_id": "KlingerPulse",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "momentum · variant 5 · source BOT-015",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -307,14 +316,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-10"
     },
     {
       "bot_id": "BreadthBeacon",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "breakout · variant 1 · source BOT-021",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -328,14 +338,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-11"
     },
     {
       "bot_id": "KalmanCompass",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "breakout · variant 2 · source BOT-022",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -349,14 +360,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-12"
     },
     {
       "bot_id": "HurstNavigator",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "breakout · variant 3 · source BOT-023",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -370,14 +382,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-13"
     },
     {
       "bot_id": "FractalEdge",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "breakout · variant 4 · source BOT-024",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -391,14 +404,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-14"
     },
     {
       "bot_id": "AroonSentinel",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "breakout · variant 5 · source BOT-025",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -412,14 +426,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-15"
     },
     {
       "bot_id": "VortexVoyager",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "mean_reversion · variant 1 · source BOT-031",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -433,14 +448,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-16"
     },
     {
       "bot_id": "TRIXVector",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "mean_reversion · variant 2 · source BOT-032",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -454,14 +470,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-17"
     },
     {
       "bot_id": "FisherTurn",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "mean_reversion · variant 3 · source BOT-033",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -475,14 +492,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-18"
     },
     {
       "bot_id": "CCIFrontier",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "mean_reversion · variant 4 · source BOT-034",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -496,14 +514,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-19"
     },
     {
       "bot_id": "ForceField",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "mean_reversion · variant 5 · source BOT-035",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -517,14 +536,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-20"
     },
     {
       "bot_id": "EaseOfMotion",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volume · variant 1 · source BOT-041",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -538,14 +558,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-21"
     },
     {
       "bot_id": "ADLCompass",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volume · variant 2 · source BOT-042",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -559,14 +580,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-22"
     },
     {
       "bot_id": "ElderRay",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volume · variant 3 · source BOT-043",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -580,14 +602,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-23"
     },
     {
       "bot_id": "ChandeSurge",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volume · variant 4 · source BOT-044",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -601,14 +624,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-24"
     },
     {
       "bot_id": "PPOPathfinder",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volume · variant 5 · source BOT-045",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -622,14 +646,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-25"
     },
     {
       "bot_id": "KAMAAssassin",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volatility · variant 1 · source BOT-051",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -643,14 +668,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-26"
     },
     {
       "bot_id": "T3Glider",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volatility · variant 2 · source BOT-052",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -664,14 +690,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-27"
     },
     {
       "bot_id": "LinearChannel",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volatility · variant 3 · source BOT-053",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -685,14 +712,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-28"
     },
     {
       "bot_id": "MedianPricePilot",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volatility · variant 4 · source BOT-054",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -706,14 +734,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-29"
     },
     {
       "bot_id": "RangeExpansion",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "volatility · variant 5 · source BOT-055",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -727,14 +756,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-30"
     },
     {
       "bot_id": "CandlePressure",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "multi_timeframe · variant 1 · source BOT-061",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -748,14 +778,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-31"
     },
     {
       "bot_id": "ThreeBarReversal",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "multi_timeframe · variant 2 · source BOT-062",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -769,14 +800,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-32"
     },
     {
       "bot_id": "InsideBarSpring",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "multi_timeframe · variant 3 · source BOT-063",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -790,14 +822,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-33"
     },
     {
       "bot_id": "OutsideBarTrap",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "multi_timeframe · variant 4 · source BOT-064",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -811,14 +844,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-34"
     },
     {
       "bot_id": "TweezerTurn",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "multi_timeframe · variant 5 · source BOT-065",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -832,14 +866,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-35"
     },
     {
       "bot_id": "MarubozuDrive",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "regime_adaptive · variant 1 · source BOT-071",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -853,14 +888,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-36"
     },
     {
       "bot_id": "GaplessSession",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "regime_adaptive · variant 2 · source BOT-072",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -874,14 +910,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-37"
     },
     {
       "bot_id": "WeeklySeason",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "regime_adaptive · variant 3 · source BOT-073",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -895,14 +932,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-38"
     },
     {
       "bot_id": "VolTargetPilot",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "regime_adaptive · variant 4 · source BOT-074",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -916,14 +954,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-39"
     },
     {
       "bot_id": "CorrelationSentinel",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "regime_adaptive · variant 5 · source BOT-075",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -937,14 +976,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-40"
     },
     {
       "bot_id": "PairSpreadArb",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "price_action · variant 1 · source BOT-081",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -958,14 +998,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-41"
     },
     {
       "bot_id": "ResidualMomentum",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "price_action · variant 2 · source BOT-082",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -979,14 +1020,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-42"
     },
     {
       "bot_id": "BetaNeutralRotor",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "price_action · variant 3 · source BOT-083",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -1000,14 +1042,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-43"
     },
     {
       "bot_id": "LiquidityVacuum",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "price_action · variant 4 · source BOT-084",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -1021,14 +1064,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-44"
     },
     {
       "bot_id": "TradeFlowImbalance",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "price_action · variant 5 · source BOT-085",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -1042,14 +1086,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-45"
     },
     {
       "bot_id": "OrderBookPressure",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "hybrid · variant 1 · source BOT-091",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -1063,14 +1108,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-46"
     },
     {
       "bot_id": "AuctionReclaim",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "hybrid · variant 2 · source BOT-092",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -1084,14 +1130,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-47"
     },
     {
       "bot_id": "RangeAcceptance",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "hybrid · variant 3 · source BOT-093",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -1105,14 +1152,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-48"
     },
     {
       "bot_id": "RegimeEnsemble",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "hybrid · variant 4 · source BOT-094",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -1126,14 +1174,15 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-49"
     },
     {
       "bot_id": "DrawdownGuardian",
       "seed": null,
       "rank": null,
       "status": "WAITING",
-      "strategy": "Awaiting verified strategy implementation",
+      "strategy": "hybrid · variant 5 · source BOT-095",
       "starting_balance": 100,
       "current_equity": 100,
       "net_pnl": 0,
@@ -1147,7 +1196,8 @@
       "open_position": null,
       "equity_curve": [],
       "participation_required_each_round": true,
-      "minimum_completed_trades_per_round": 1
+      "minimum_completed_trades_per_round": 1,
+      "strategy_profile_id": "A50-50"
     }
   ],
   "trades": [],
@@ -1276,5 +1326,7 @@
     "quarterfinal_profitability": "From R5a onward, a winner must be participation-qualified and have positive net round P&L. If no opponent satisfies this, the match is unresolved and cannot advance until an approved resolution is recorded.",
     "eliminated_bot_policy": "All 50 bots continue their required per-round paper participation, but only bots still alive in the knockout bracket can win a match or advance. Eliminated bots are shown as NON-ADVANCING and cannot re-enter."
   },
-  "participation_rule": "All 50 bots run a fresh $100 paper session in every knockout round, including bots already eliminated from championship contention. Eliminated bots remain non-advancing participants for audit/participation only and can never re-enter the bracket. Every bot must generate a strategy-valid qualifying round trip; no forced trades. A bot that fails the participation floor forfeits its participation requirement."
+  "participation_rule": "All 50 bots run a fresh $100 paper session in every knockout round, including bots already eliminated from championship contention. Eliminated bots remain non-advancing participants for audit/participation only and can never re-enter the bracket. Every bot must generate a strategy-valid qualifying round trip; no forced trades. A bot that fails the participation floor forfeits its participation requirement.",
+  "strategy_catalog_version": 2,
+  "strategy_source": "Read-only ARENA 100 executable BotSpec catalog; all 50 ARENA 50 mappings are independently parameterized"
 }
