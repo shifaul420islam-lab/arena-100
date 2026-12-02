@@ -55,6 +55,7 @@ class LivePreflightReport:
     hold_signals: int
     paper_trades_created: int
     exchange_orders_sent: int
+    snapshot_diagnostics: dict[str, float]
     decisions: tuple[StrategyPreflight, ...]
 
 
@@ -309,6 +310,16 @@ class Arena50LiveRoundDriver:
             hold_signals=len(decisions) - buys,
             paper_trades_created=0,
             exchange_orders_sent=0,
+            snapshot_diagnostics={
+                name: float(getattr(bundle.snapshot, name))
+                for name in (
+                    "close", "ema_fast", "ema_slow", "ema_long", "rsi",
+                    "volume_ratio", "adx", "atr_pct", "macd_hist",
+                    "breakout_pct", "vwap_gap_pct", "momentum_15m",
+                    "momentum_1h", "momentum_4h", "bb_percent_b",
+                    "range_position", "trend_strength", "spread_pct",
+                )
+            },
             decisions=decisions,
         )
 
