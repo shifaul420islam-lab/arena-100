@@ -125,7 +125,9 @@ def main() -> None:
             spec = specs_by_id[decision.bot_id]
             family = family_diagnostics.setdefault(spec.family, {
                 "bots": 0, "buy_signals": 0, "hold_reasons": {},
-                "buy_bot_ids": [],
+                "buy_bot_ids": [], "raw_buys_before_spread_filter": 0,
+                "raw_hold_reasons_before_spread_filter": {},
+                "raw_buy_bot_ids_before_spread_filter": [],
             })
             family["bots"] += 1
             if decision.action == "BUY":
@@ -136,12 +138,34 @@ def main() -> None:
                 family["hold_reasons"][reason] = (
                     family["hold_reasons"].get(reason, 0) + 1
                 )
+            if decision.raw_action_before_spread_filter == "BUY":
+                family["raw_buys_before_spread_filter"] += 1
+                family["raw_buy_bot_ids_before_spread_filter"].append(
+                    decision.bot_id
+                )
+            else:
+                raw_reason = decision.raw_reason_before_spread_filter
+                family["raw_hold_reasons_before_spread_filter"][raw_reason] = (
+                    family["raw_hold_reasons_before_spread_filter"].get(raw_reason, 0) + 1
+                )
         result["strategy_preflight"] = {
             "status": "PASS",
             "bots_evaluated_each_tick": first.bots_evaluated,
             "first_tick_buy_signals": first.buy_signals,
             "second_tick_buy_signals": second.buy_signals,
             "family_diagnostics": family_diagnostics,
+            "raw_strategy_buy_signals_before_spread_filter": sum(
+                row["raw_buys_before_spread_filter"]
+                for row in family_diagnostics.values()
+            ),
+            "spread_blocked_strategy_signals": sum(
+                row["raw_buys_before_spread_filter"]
+                for row in family_diagnostics.values()
+            ) - first.buy_signals,
+            "diagnostic_note": (
+                "Spread-neutralized signals are counterfactual diagnostics only; "
+                "they are never executed or counted as trades."
+            ),
             "paper_trades_created": 0,
             "exchange_orders_sent": 0,
             "interpretation": (
