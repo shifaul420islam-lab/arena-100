@@ -166,10 +166,16 @@ class Arena50LiveRoundDriver:
                     candidate, int(self.clock()), self.quote_notional_usd
                 )
             except OneInchQuoteError as exc:
-                # HTTP 400 is a token-route rejection, not a healthy quote.
+                # HTTP 400 and deterministic token-metadata incompatibilities
+                # are candidate-level route rejections, not healthy quotes.
                 # Try the next shortlisted asset; transient/provider failures
                 # (429, 5xx, timeouts) still abort the preflight.
-                if "HTTP 400" not in str(exc):
+                message = str(exc)
+                candidate_rejection = (
+                    "HTTP 400" in message
+                    or "USDC source decimals must be six" in message
+                )
+                if not candidate_rejection:
                     raise
                 rejected.append({
                     "pair_address": candidate.pair_address,
