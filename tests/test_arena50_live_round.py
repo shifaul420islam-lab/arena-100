@@ -78,6 +78,21 @@ class FakeLiveData:
         self.spread_by_pair = spread_by_pair or {}
         self.mismatched_pairs = set(mismatched_pairs)
         self.fetch_calls = []
+        self.quote_calls = []
+
+    def quote(self, pair, now_seconds, quote_notional_usd):
+        self.quote_calls.append(pair.pair_address)
+        spread = self.spread_by_pair.get(pair.pair_address, 0.20)
+        mid = 100.0
+        half = mid * spread / 200.0
+        return ExecutableQuote(
+            market_id=ROUTE, chain_id="ethereum",
+            base_address=BASE, quote_address=USDC,
+            base_symbol="TOKEN", quote_symbol="USDC",
+            bid_price=mid-half, ask_price=mid+half,
+            notional_usd=quote_notional_usd,
+            observed_at_seconds=NOW, provider="test-aggregate",
+        )
 
     def fetch(self, pair, now_seconds, quote_notional_usd):
         self.pair = pair
@@ -87,27 +102,15 @@ class FakeLiveData:
             from arena50.live_data import CandleQuoteMismatchError
             raise CandleQuoteMismatchError("test candle/route mismatch")
         bundle = make_bundle(pair)
-        spread = self.spread_by_pair.get(pair.pair_address)
-        if spread is not None:
-            mid = 100.0
-            half = mid * spread / 200.0
-            quote = ExecutableQuote(
-                market_id=ROUTE, chain_id="ethereum",
-                base_address=BASE, quote_address=USDC,
-                base_symbol="TOKEN", quote_symbol="USDC",
-                bid_price=mid-half, ask_price=mid+half,
-                notional_usd=quote_notional_usd,
-                observed_at_seconds=NOW, provider="test-aggregate",
-            )
-            bundle.quote = quote
-            bundle.snapshot = MarketSnapshot(
-                close=100.0, ema_fast=90.0, ema_slow=100.0, ema_long=110.0,
-                rsi=95.0, volume_ratio=.1, adx=5.0, atr_pct=1.0,
-                macd_hist=-.5, breakout_pct=0.0, vwap_gap_pct=-1.0,
-                momentum_15m=-.5, momentum_1h=-.5, momentum_4h=-.5,
-                bb_percent_b=1.0, range_position=.1, trend_strength=5.0,
-                spread_pct=quote.spread_pct,
-            )
+        bundle.quote = self.quote(pair, now_seconds, quote_notional_usd)
+        bundle.snapshot = MarketSnapshot(
+            close=100.0, ema_fast=90.0, ema_slow=100.0, ema_long=110.0,
+            rsi=95.0, volume_ratio=.1, adx=5.0, atr_pct=1.0,
+            macd_hist=-.5, breakout_pct=0.0, vwap_gap_pct=-1.0,
+            momentum_15m=-.5, momentum_1h=-.5, momentum_4h=-.5,
+            bb_percent_b=1.0, range_position=.1, trend_strength=5.0,
+            spread_pct=bundle.quote.spread_pct,
+        )
         return bundle
 
 
@@ -138,7 +141,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "pool-tight-spread")
-        self.assertEqual(driver.market_selection_diagnostics["valid_candidates"], 3)
+        self.assertEqual(driver.market_selection_diagnostics["quoted_candidates"], 3)
         self.assertAlmostEqual(
             driver.market_selection_diagnostics["selected_spread_pct"], 0.20
         )
