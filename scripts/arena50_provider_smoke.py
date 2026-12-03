@@ -289,7 +289,7 @@ def main() -> None:
         destination = Path(output_path)
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(
-            json.dumps(result, indent=2, sort_keys=True) + "\\n",
+            json.dumps(result, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
     print(json.dumps(result, indent=2, sort_keys=True), flush=True)
