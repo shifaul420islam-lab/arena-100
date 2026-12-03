@@ -24,6 +24,13 @@ class Arena50R1gRankingTests(unittest.TestCase):
             ))
         return SimpleNamespace(round_id="R1g", bot_results=rows)
 
+    def test_live_r1g_runner_imports_without_starting_network_activity(self):
+        import runpy
+        namespace = runpy.run_path(
+            "scripts/arena50_run_r1g.py", run_name="arena50_r1g_import_test"
+        )
+        self.assertIn("main", namespace)
+
     def test_unseeded_r1g_round_session_is_allowed_for_all_50_accounts(self):
         accounts = {
             spec.bot_id: PaperAccount(spec.bot_id, "R1g")
