@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from .catalog import BOT_CATALOG
-from .config import Arena50Config, KNOCKOUT_ROUNDS
+from .config import Arena50Config, OFFICIAL_SCOPE
 from .ledger import RoundLedger
 from .paper import PaperAccount, PaperTrade, Position
 from .round_runner import Arena50RoundSession
