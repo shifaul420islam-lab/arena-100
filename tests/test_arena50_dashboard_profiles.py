@@ -18,7 +18,7 @@ class Arena50DashboardProfileTests(unittest.TestCase):
         payload = json.loads(path.read_text(encoding="utf-8"))
         profiles = payload["profiles"]
 
-        self.assertEqual(payload.get("schema_version"), 1)
+        self.assertEqual(payload.get("schema_version"), 2)
         self.assertEqual(len(profiles), 50)
         self.assertEqual(len(BOT_CATALOG), 50)
         self.assertEqual(
