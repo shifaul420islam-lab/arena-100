@@ -6,7 +6,8 @@ from pathlib import Path
 
 from arena50.dashboard_sync import merge_dashboard, load_round_reports, OFFICIAL_SCOPE
 from arena50.ledger import RoundLedger
-from arena50.ledger import RoundLedger
+from arena50.bracket import build_opening_round_bracket, resolve_opening_round
+from arena50.scoring import CompetitorResult
 
 
 def make_latest():
@@ -41,7 +42,7 @@ def make_bundle(round_id, pnl=2.5):
         [{"rank": rank, "bot_id": bot_id} for rank, bot_id in enumerate(seeded_ids, 1)],
         sort_keys=True, separators=(",", ":"), ensure_ascii=False,
     )
-    return {
+    bundle = {
         "schema_version": 1, "round_id": round_id,
         "seed_identity": {
             "source_round": "R1g", "source_artifact": "R1g official ranking report",
@@ -58,7 +59,8 @@ def make_bundle(round_id, pnl=2.5):
                    "event_count": len(ledger.events),
                    "final_hash": ledger.events[-1]["event_hash"]},
         "bot_results": [
-            {"bot_id": f"Bot{i:02d}", "qualified": True, "qualification_reasons": [],
+            {"bot_id": f"Bot{i:02d}", "seed": i + 1, "round_pnl_usd": pnl,
+             "qualified": True, "qualification_reasons": [],
              "summary": {"starting_cash_usd": 100, "equity_usd": 100 + pnl,
                          "round_pnl_usd": pnl, "realized_pnl_usd": pnl,
                          "completed_round_trips": 1, "dollar_minutes": 1200,
@@ -75,6 +77,21 @@ def make_bundle(round_id, pnl=2.5):
                     "execution_price_basis": "MODELED_AGGREGATED_ROUTE_REFERENCE",
                     "quote_notional_matches_trade": False}],
     }
+    if round_id == "R2a":
+        bracket = build_opening_round_bracket(seeded_ids)
+        results = {
+            row["bot_id"]: CompetitorResult(
+                bot_id=row["bot_id"], seed=row["seed"], pnl_usd=row["round_pnl_usd"],
+                qualified=row["qualified"],
+                completed_round_trips=row["summary"]["completed_round_trips"],
+            )
+            for row in bundle["bot_results"]
+        }
+        bundle["bracket_resolution"] = {
+            "bracket": bracket,
+            "resolution": resolve_opening_round(bracket, results),
+        }
+    return bundle
 
 
 class DashboardSyncTests(unittest.TestCase):
@@ -96,25 +113,17 @@ class DashboardSyncTests(unittest.TestCase):
 
     def test_merge_publishes_verified_opening_bracket_match_and_bye_outcomes(self):
         bundle = make_bundle("R2a")
-        bundle["bracket_resolution"] = {
-            "bracket": {"round_id": "R2a", "match_count": 18, "bye_count": 14},
-            "resolution": {
-                "round_id": "R2a",
-                "match_outcomes": [{
-                    "match_id": "R2a-M01", "bot_a": "Bot14", "bot_b": "Bot49",
-                    "winner_id": "Bot14", "reason": "HIGHER_ROUND_PNL",
-                }],
-                "bye_outcomes": [{
-                    "bot_id": "Bot00", "seed": 1, "status": "ADVANCED_BYE",
-                }],
-                "advancing_count": 1,
-                "unresolved_matches": [],
-            },
-        }
+        # The fixture's bracket is independently recomputed from its settled results.
         latest = merge_dashboard(make_latest(), {"R2a": bundle})
         self.assertEqual(latest["rounds"][0]["matchups"][0]["winner"], "Bot14")
         self.assertEqual(latest["rounds"][0]["bye_outcomes"][0]["bot_id"], "Bot00")
         self.assertEqual(latest["bracket_resolution"]["resolution"]["advancing_count"], 1)
+
+    def test_merge_rejects_fabricated_r2a_bracket_winner(self):
+        bundle = make_bundle("R2a")
+        bundle["bracket_resolution"]["resolution"]["match_outcomes"][0]["winner_id"] = "Bot49"
+        with self.assertRaisesRegex(ValueError, "do not match the verified seeds"):
+            merge_dashboard(make_latest(), {"R2a": bundle})
 
     def test_merge_rejects_seed_order_fingerprint_mismatch(self):
         bundle = make_bundle("R2a")
