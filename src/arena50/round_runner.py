@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from typing import Any, Iterable
 
-from .config import Arena50Config, KNOCKOUT_ROUNDS
+from .config import Arena50Config, OFFICIAL_SCOPE
 from .ledger import RoundLedger
 from .manager import Arena50PaperManager, BotTickResult
 from .paper import PaperAccount
