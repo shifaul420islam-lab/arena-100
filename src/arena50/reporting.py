@@ -8,6 +8,8 @@ from typing import Any
 
 from .ledger import RoundLedger
 from .round_runner import RoundSettlement, Arena50RoundSession
+from .bracket import build_opening_round_bracket, resolve_opening_round
+from .scoring import CompetitorResult
 
 
 def build_round_bundle(
@@ -73,11 +75,35 @@ def build_round_bundle(
                 "reason": trade.reason,
                 "trade_id": trade.trade_id,
             })
+    bracket_resolution = None
+    if session.round_id == "R2a" and session.seed_identity is not None:
+        seeded_ids = session.seed_identity.get("seeded_bot_ids")
+        if (not isinstance(seeded_ids, list) or len(seeded_ids) != 50
+                or len(set(seeded_ids)) != 50
+                or set(seeded_ids) != set(session.accounts)):
+            raise ValueError("Cannot resolve R2a without the verified 50-bot R1g seed order")
+        bracket = build_opening_round_bracket(seeded_ids)
+        result_by_id = {
+            row.bot_id: CompetitorResult(
+                bot_id=row.bot_id,
+                seed=row.seed,
+                pnl_usd=row.pnl_usd,
+                qualified=row.qualified,
+                completed_round_trips=session.accounts[row.bot_id].completed_round_trips,
+            )
+            for row in settlement.bot_results
+        }
+        bracket_resolution = {
+            "bracket": bracket,
+            "resolution": resolve_opening_round(bracket, result_by_id),
+        }
+
     return {
         "schema_version": 1,
         "tournament": "ARENA 50 · TOURNAMENT 03",
         "round_id": settlement.round_id,
         "seed_identity": session.seed_identity,
+        "bracket_resolution": bracket_resolution,
         "started_at_utc": settlement.started_at,
         "settled_at_utc": settlement.settled_at,
         "tick_count": session.tick_count,
