@@ -437,6 +437,8 @@ class Arena50LiveRoundTests(unittest.TestCase):
     def test_preflight_fetches_and_evaluates_every_active_market(self):
         first = make_pair("pool-preflight-first", 500_000, 900_000)
         second = make_pair("pool-preflight-second", 400_000, 800_000)
+        # Ensure fixtures represent two distinct base-token identities.
+        second.base_address = "0x3333333333333333333333333333333333333333"
         live_data = FakeLiveData({
             "pool-preflight-first": 0.20,
             "pool-preflight-second": 0.25,
