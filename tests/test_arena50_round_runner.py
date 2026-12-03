@@ -74,12 +74,38 @@ class Arena50RoundRunnerTests(unittest.TestCase):
             quote_market_id=weak_bundle.quote_market_id,
         )
         rows = self.session.process_tick(START, [weak_bundle, good_bundle])
-        self.assertEqual(len(rows), 50)
-        self.assertEqual(len({row.bot_id for row in rows}), 50)
+        self.assertEqual(len(rows), 100)
+        self.assertEqual(len({(row.bot_id, row.symbol) for row in rows}), 100)
         self.assertTrue(any(row.action == "BUY" and row.symbol == "COIN-B/USDT"
                             for row in rows))
         self.assertFalse(any(row.action == "BUY" and row.symbol == "COIN-A/USDC"
                              for row in rows))
+
+    def test_tick_allows_same_bot_to_open_multiple_qualifying_coins(self):
+        first = bundle("COIN-A/USDC")
+        second = bundle("COIN-B/USDC")
+        strong = market(
+            ema_fast=102.0, ema_slow=100.0, ema_long=95.0,
+            rsi=48.0, volume_ratio=2.5, adx=28.0, macd_hist=.5,
+            breakout_pct=.8, vwap_gap_pct=.3, momentum_15m=.8,
+            momentum_1h=.7, momentum_4h=.6, bb_percent_b=.7,
+            range_position=.85, trend_strength=28.0,
+            spread_pct=first.quote.spread_pct,
+        )
+        first = SimpleNamespace(**{**first.__dict__, "snapshot": strong})
+        second = SimpleNamespace(**{**second.__dict__, "snapshot": strong})
+        rows = self.session.process_tick(START, [first, second])
+        self.assertEqual(len(rows), 100)
+        buyers_a = {row.bot_id for row in rows
+                    if row.symbol == "COIN-A/USDC" and row.action == "BUY"}
+        buyers_b = {row.bot_id for row in rows
+                    if row.symbol == "COIN-B/USDC" and row.action == "BUY"}
+        self.assertTrue(buyers_a)
+        self.assertTrue(buyers_b)
+        self.assertTrue(buyers_a & buyers_b)
+        self.assertTrue(any(
+            len(account.positions) == 2 for account in self.accounts.values()
+        ))
 
     def test_rejects_ticks_less_than_20_seconds_apart(self):
         self.session.process_tick(START, [bundle()])
