@@ -163,7 +163,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         driver.discover_and_select()
         self.assertEqual(len(driver.selected_pairs), 3)
-        self.assertEqual(len(market.tracked), 4)
+        self.assertEqual(len(market.tracked), 3)
         self.assertEqual(driver.market_selection_diagnostics["active_market_count"], 3)
         self.assertEqual(
             {pair.pair_address for pair in driver.selected_pairs},
