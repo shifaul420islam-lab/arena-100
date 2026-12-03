@@ -22,7 +22,6 @@ from .checkpoint import save_checkpoint
 from .market import Arena50Market, TrackedPair, STABLE_BASE_SYMBOLS
 from .round_runner import Arena50RoundSession
 from .live_data import CandleQuoteMismatchError
-from .oneinch import USD_PEGGED_QUOTE_SYMBOLS, Arena50OneInchQuoteProvider
 
 
 # Probe a wider liquidity-ranked sample before choosing the tightest
