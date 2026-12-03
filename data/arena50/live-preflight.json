@@ -1,138 +1,142 @@
 {
   "dexscreener": {
     "eligible_pairs": 47,
-    "liquidity_usd": 2394231.26,
+    "liquidity_usd": 692680.54,
     "raw_pairs": 165,
     "refresh_status": "PASS",
     "selected_chain": "ethereum",
-    "selected_pair": "0x2187d779d9b173dd7202b38b54dca6eb04d1b32ca261980869195b5b9fa97ef8",
-    "selected_symbol": "AAVE/USDC",
+    "selected_pair": "0xFAD57d2039C21811C8F2B5D5B65308aa99D31559",
+    "selected_symbol": "LINK/USDC",
     "status": "PASS",
-    "volume_24h_usd": 379378.45
+    "volume_24h_usd": 75498.59
   },
   "geckoterminal": {
     "cached_second_tick": "PASS",
     "candle_requests_first_tick": 3,
     "candle_requests_second_tick": 3,
     "candle_token_side": "base",
-    "candles_15m": 250,
+    "candles_15m": 249,
     "candles_1h": 249,
     "candles_4h": 249,
     "status": "PASS"
   },
-  "generated_at_utc": "2026-12-03T04:29:45Z",
+  "generated_at_utc": "2026-12-03T04:57:56Z",
   "market_selection": {
     "candidate_probe_limit": 8,
     "candidate_quotes": [
       {
-        "liquidity_usd": 4405860.87,
+        "liquidity_usd": 4382127.9,
         "pair_address": "0x0E4831319A50228B9e450861297aB92dee15B44F",
-        "pool_route_price_gap_pct": 0.06919576877321945,
+        "pool_route_price_gap_pct": 0.052560313846885705,
         "quote_status": "PASS",
-        "spread_pct": 0.6483273510243492,
+        "spread_pct": 0.5027104207023024,
         "symbol": "WBTC/USDC",
-        "volume_24h_usd": 6357325.14
+        "volume_24h_usd": 6463206.16
       },
       {
-        "liquidity_usd": 2394231.26,
+        "liquidity_usd": 2384279.73,
         "pair_address": "0x2187d779d9b173dd7202b38b54dca6eb04d1b32ca261980869195b5b9fa97ef8",
-        "pool_route_price_gap_pct": 0.311770598417966,
+        "pool_route_price_gap_pct": 0.07336963920861757,
         "quote_status": "PASS",
-        "spread_pct": 0.38896500051424754,
+        "spread_pct": 0.5146936478235844,
         "symbol": "AAVE/USDC",
-        "volume_24h_usd": 379378.45
+        "volume_24h_usd": 394289.83
       },
       {
-        "liquidity_usd": 694583.84,
+        "liquidity_usd": 1117158.69,
+        "pair_address": "0xD76D44875716a708DBd55cd8Ffc3eb1f94aCBCe3",
+        "pool_route_price_gap_pct": 0.249761135481911,
+        "quote_status": "PASS",
+        "spread_pct": 0.5908252314072152,
+        "symbol": "MENTE/USDC",
+        "volume_24h_usd": 16466.79
+      },
+      {
+        "liquidity_usd": 692680.54,
         "pair_address": "0xFAD57d2039C21811C8F2B5D5B65308aa99D31559",
-        "pool_route_price_gap_pct": 0.13710954541243067,
+        "pool_route_price_gap_pct": 0.220718207500993,
         "quote_status": "PASS",
-        "spread_pct": 0.6027108447330118,
+        "spread_pct": 0.41670892640865026,
         "symbol": "LINK/USDC",
-        "volume_24h_usd": 74589.76
+        "volume_24h_usd": 75498.59
       },
       {
-        "liquidity_usd": 540693.73,
+        "liquidity_usd": 537201.91,
         "pair_address": "0xeEF1A9507B3D505f0062f2be9453981255b503c8",
-        "pool_route_price_gap_pct": 0.02162286442235524,
+        "pool_route_price_gap_pct": 0.0017939177580405482,
         "quote_status": "PASS",
-        "spread_pct": 0.6003894430885656,
+        "spread_pct": 0.5744426967028207,
         "symbol": "WBTC/USDC",
-        "volume_24h_usd": 630408.77
+        "volume_24h_usd": 636576.36
       },
       {
-        "liquidity_usd": 447324.45,
+        "liquidity_usd": 445699.12,
         "pair_address": "0x50ae33c238824aa1937d5d9f1766c487bca39b548f8d957994e8357eeeca3280",
-        "pool_route_price_gap_pct": 0.024082435002030014,
+        "pool_route_price_gap_pct": 0.27127576984947493,
         "quote_status": "PASS",
-        "spread_pct": 0.6528063483337547,
+        "spread_pct": 0.5792075632000715,
         "symbol": "LINK/USDC",
-        "volume_24h_usd": 183363.78
+        "volume_24h_usd": 184216.59
       },
       {
-        "liquidity_usd": 333186.0,
+        "liquidity_usd": 332613.61,
         "pair_address": "0xB983153F242aed756Ba7B6f03536a6fbAB31779a",
-        "pool_route_price_gap_pct": 0.39239083613443193,
+        "pool_route_price_gap_pct": 0.030623345839588333,
         "quote_status": "PASS",
-        "spread_pct": 0.6311127519392257,
+        "spread_pct": 0.6337116098051437,
         "symbol": "AAVE/USDC",
-        "volume_24h_usd": 424502.92
+        "volume_24h_usd": 436437.84
       }
     ],
     "candidates_probed": 8,
-    "quoted_candidates": 6,
+    "quoted_candidates": 7,
     "rejected_candidates": [
       {
         "pair_address": "0x00b9edc1583bf6ef09ff3a09f6c23ecb57fd7d0bb75625717ec81eed181e22d7",
         "reason": "No executable 1inch route: 1inch HTTP 400",
         "symbol": "ETH/USDC"
-      },
-      {
-        "pair_address": "0xEa26B78255Df2bBC31C1eBf60010D78670185bD0",
-        "reason": "No executable 1inch route: USDC source decimals must be six",
-        "symbol": "ETH/USDC"
       }
     ],
-    "selected_pair": "0x2187d779d9b173dd7202b38b54dca6eb04d1b32ca261980869195b5b9fa97ef8",
-    "selected_spread_pct": 0.38896500051424754,
-    "selected_symbol": "AAVE/USDC",
+    "selected_pair": "0xFAD57d2039C21811C8F2B5D5B65308aa99D31559",
+    "selected_spread_pct": 0.41670892640865026,
+    "selected_symbol": "LINK/USDC",
     "selection_rule": "lowest reconciled executable spread; liquidity/volume tie-break",
     "status": "PASS"
   },
   "market_snapshot": {
-    "first_tick_observed_at_utc": "2026-12-03T04:29:42.568110+00:00",
+    "first_tick_observed_at_utc": "2026-12-03T04:57:53.572191+00:00",
     "indicators": {
-      "adx": 14.92847897393511,
-      "atr_pct": 0.335662745287587,
-      "bb_percent_b": 0.7332069275797545,
-      "breakout_pct": -1.1838971457892478,
-      "close": 95.9866765773352,
-      "ema_fast": 95.68693627173877,
-      "ema_long": 95.02237405553534,
-      "ema_slow": 95.66631691132824,
-      "macd_hist": 0.15534528835649672,
-      "momentum_15m": 0.09550777267015587,
-      "momentum_1h": 0.0533434489465856,
-      "momentum_4h": 1.91762127449695,
-      "range_position": 0.7947395421538594,
-      "rsi": 53.55287058651016,
-      "spread_pct": 0.5755540595683661,
-      "trend_strength": 14.92847897393511,
-      "volume_ratio": 0.3954228416900989,
-      "vwap_gap_pct": 0.6088187269338352
+      "adx": 21.09908994831768,
+      "atr_pct": 0.2585818357729206,
+      "bb_percent_b": 0.31525353660903926,
+      "breakout_pct": -1.2993667407956266,
+      "close": 8.85791948128809,
+      "ema_fast": 8.872993630372275,
+      "ema_long": 9.037724626180792,
+      "ema_slow": 8.890714160518767,
+      "macd_hist": 0.0004874505149235382,
+      "momentum_15m": -0.1407308398361784,
+      "momentum_1h": -0.046212746015994455,
+      "momentum_4h": -0.10367244164118938,
+      "range_position": 0.30597384903188646,
+      "rsi": 42.508734086274984,
+      "spread_pct": 0.7083826746667582,
+      "trend_strength": 21.09908994831768,
+      "volume_ratio": 0.17175537337341854,
+      "vwap_gap_pct": -0.2621522233379636
     },
     "interpretation": "Indicators are the exact shared market snapshot evaluated by all 50 bots.",
-    "second_tick_observed_at_utc": "2026-12-03T04:29:45.245826+00:00",
+    "second_tick_observed_at_utc": "2026-12-03T04:57:56.195960+00:00",
     "status": "PASS"
   },
   "mode": "read_only_provider_smoke",
   "oneinch": {
-    "ask": 96.19752272117272,
-    "bid": 95.64544273333783,
+    "ask": 8.866055359093997,
+    "bid": 8.80347142587384,
     "market_identity": "aggregated token route; not a specific DexScreener pool quote",
     "notional_usd": 40.0,
     "provider": "1inch Classic Swap v6.1",
-    "spread_pct": 0.5755540595683661,
+    "spread_pct": 0.7083826746667582,
     "status": "PASS"
   },
   "orders_sent": 0,
@@ -148,8 +152,8 @@
         "bot_id": "A50-01",
         "bot_name": "AtlasRotation",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "EMA trend alignment with ADX confirmation"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "ema_fast > ema_slow and close > ema_long and adx >= min_adx",
         "family": "trend",
@@ -182,7 +186,7 @@
         "risk_per_trade_pct": 0.2,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -227,7 +231,7 @@
         "risk_per_trade_pct": 0.208,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -272,7 +276,7 @@
         "risk_per_trade_pct": 0.216,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -317,7 +321,7 @@
         "risk_per_trade_pct": 0.224,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -362,7 +366,7 @@
         "risk_per_trade_pct": 0.232,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       },
       {
@@ -373,8 +377,8 @@
         "bot_id": "A50-06",
         "bot_name": "VolumeDiver",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "15-minute momentum and MACD confirmation"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "momentum_15m >= min_m15 and macd_hist > min_macd and rsi < max_rsi",
         "family": "momentum",
@@ -407,7 +411,7 @@
         "risk_per_trade_pct": 0.28,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -452,7 +456,7 @@
         "risk_per_trade_pct": 0.288,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -497,7 +501,7 @@
         "risk_per_trade_pct": 0.296,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -542,7 +546,7 @@
         "risk_per_trade_pct": 0.304,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -587,7 +591,7 @@
         "risk_per_trade_pct": 0.312,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       },
       {
@@ -632,7 +636,7 @@
         "risk_per_trade_pct": 0.36,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -677,7 +681,7 @@
         "risk_per_trade_pct": 0.368,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -722,7 +726,7 @@
         "risk_per_trade_pct": 0.376,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -767,7 +771,7 @@
         "risk_per_trade_pct": 0.384,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -812,7 +816,7 @@
         "risk_per_trade_pct": 0.392,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       },
       {
@@ -857,7 +861,7 @@
         "risk_per_trade_pct": 0.44,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -902,7 +906,7 @@
         "risk_per_trade_pct": 0.448,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -947,7 +951,7 @@
         "risk_per_trade_pct": 0.456,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -992,7 +996,7 @@
         "risk_per_trade_pct": 0.464,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -1037,7 +1041,7 @@
         "risk_per_trade_pct": 0.472,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       },
       {
@@ -1082,7 +1086,7 @@
         "risk_per_trade_pct": 0.52,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -1127,7 +1131,7 @@
         "risk_per_trade_pct": 0.528,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -1172,7 +1176,7 @@
         "risk_per_trade_pct": 0.536,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -1217,7 +1221,7 @@
         "risk_per_trade_pct": 0.544,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -1262,7 +1266,7 @@
         "risk_per_trade_pct": 0.552,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       },
       {
@@ -1307,7 +1311,7 @@
         "risk_per_trade_pct": 0.6,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -1352,7 +1356,7 @@
         "risk_per_trade_pct": 0.608,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -1397,7 +1401,7 @@
         "risk_per_trade_pct": 0.616,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -1442,7 +1446,7 @@
         "risk_per_trade_pct": 0.624,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -1487,7 +1491,7 @@
         "risk_per_trade_pct": 0.632,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       },
       {
@@ -1532,7 +1536,7 @@
         "risk_per_trade_pct": 0.68,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -1577,7 +1581,7 @@
         "risk_per_trade_pct": 0.688,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -1622,7 +1626,7 @@
         "risk_per_trade_pct": 0.696,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -1667,7 +1671,7 @@
         "risk_per_trade_pct": 0.704,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -1712,7 +1716,7 @@
         "risk_per_trade_pct": 0.712,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       },
       {
@@ -1757,7 +1761,7 @@
         "risk_per_trade_pct": 0.76,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -1802,7 +1806,7 @@
         "risk_per_trade_pct": 0.768,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -1847,7 +1851,7 @@
         "risk_per_trade_pct": 0.776,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -1892,7 +1896,7 @@
         "risk_per_trade_pct": 0.784,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -1937,7 +1941,7 @@
         "risk_per_trade_pct": 0.792,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       },
       {
@@ -1948,8 +1952,8 @@
         "bot_id": "A50-41",
         "bot_name": "PairSpreadArb",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Range-structure and VWAP confirmation"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "range_position >= min_range_position and close > ema_fast and vwap_gap_pct >= min_vwap_gap",
         "family": "price_action",
@@ -1982,7 +1986,7 @@
         "risk_per_trade_pct": 0.84,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -1993,8 +1997,8 @@
         "bot_id": "A50-42",
         "bot_name": "ResidualMomentum",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Range-structure and VWAP confirmation"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "range_position >= min_range_position and close > ema_fast and vwap_gap_pct >= min_vwap_gap",
         "family": "price_action",
@@ -2027,7 +2031,7 @@
         "risk_per_trade_pct": 0.848,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -2038,8 +2042,8 @@
         "bot_id": "A50-43",
         "bot_name": "BetaNeutralRotor",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Range-structure and VWAP confirmation"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "range_position >= min_range_position and close > ema_fast and vwap_gap_pct >= min_vwap_gap",
         "family": "price_action",
@@ -2072,7 +2076,7 @@
         "risk_per_trade_pct": 0.856,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -2083,8 +2087,8 @@
         "bot_id": "A50-44",
         "bot_name": "LiquidityVacuum",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Range-structure and VWAP confirmation"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "range_position >= min_range_position and close > ema_fast and vwap_gap_pct >= min_vwap_gap",
         "family": "price_action",
@@ -2117,7 +2121,7 @@
         "risk_per_trade_pct": 0.864,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -2128,8 +2132,8 @@
         "bot_id": "A50-45",
         "bot_name": "TradeFlowImbalance",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Range-structure and VWAP confirmation"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "range_position >= min_range_position and close > ema_fast and vwap_gap_pct >= min_vwap_gap",
         "family": "price_action",
@@ -2162,7 +2166,7 @@
         "risk_per_trade_pct": 0.872,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       },
       {
@@ -2173,8 +2177,8 @@
         "bot_id": "A50-46",
         "bot_name": "OrderBookPressure",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Weighted trend, momentum, volume, and reversion score"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "weighted trend, momentum, volume, and mean-reversion score >= score_threshold",
         "family": "hybrid",
@@ -2207,7 +2211,7 @@
         "risk_per_trade_pct": 0.92,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 1
       },
       {
@@ -2218,8 +2222,8 @@
         "bot_id": "A50-47",
         "bot_name": "AuctionReclaim",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Weighted trend, momentum, volume, and reversion score"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "weighted trend, momentum, volume, and mean-reversion score >= score_threshold",
         "family": "hybrid",
@@ -2252,7 +2256,7 @@
         "risk_per_trade_pct": 0.928,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 2
       },
       {
@@ -2263,8 +2267,8 @@
         "bot_id": "A50-48",
         "bot_name": "RangeAcceptance",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Weighted trend, momentum, volume, and reversion score"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "weighted trend, momentum, volume, and mean-reversion score >= score_threshold",
         "family": "hybrid",
@@ -2297,7 +2301,7 @@
         "risk_per_trade_pct": 0.936,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 3
       },
       {
@@ -2308,8 +2312,8 @@
         "bot_id": "A50-49",
         "bot_name": "RegimeEnsemble",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Weighted trend, momentum, volume, and reversion score"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "weighted trend, momentum, volume, and mean-reversion score >= score_threshold",
         "family": "hybrid",
@@ -2342,7 +2346,7 @@
         "risk_per_trade_pct": 0.944,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 4
       },
       {
@@ -2387,7 +2391,7 @@
         "risk_per_trade_pct": 0.952,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.5755540595683661,
+        "spread_pct": 0.7083826746667582,
         "variant": 5
       }
     ],
@@ -2415,15 +2419,10 @@
         "hold_reasons": {
           "Spread ceiling exceeded; entry blocked": 5
         },
-        "raw_buy_bot_ids_before_spread_filter": [
-          "A50-46",
-          "A50-47",
-          "A50-48",
-          "A50-49"
-        ],
-        "raw_buys_before_spread_filter": 4,
+        "raw_buy_bot_ids_before_spread_filter": [],
+        "raw_buys_before_spread_filter": 0,
         "raw_hold_reasons_before_spread_filter": {
-          "Entry conditions not met": 1
+          "Entry conditions not met": 5
         }
       },
       "mean_reversion": {
@@ -2446,12 +2445,10 @@
         "hold_reasons": {
           "Spread ceiling exceeded; entry blocked": 5
         },
-        "raw_buy_bot_ids_before_spread_filter": [
-          "A50-06"
-        ],
-        "raw_buys_before_spread_filter": 1,
+        "raw_buy_bot_ids_before_spread_filter": [],
+        "raw_buys_before_spread_filter": 0,
         "raw_hold_reasons_before_spread_filter": {
-          "Entry conditions not met": 4
+          "Entry conditions not met": 5
         }
       },
       "multi_timeframe": {
@@ -2474,15 +2471,11 @@
         "hold_reasons": {
           "Spread ceiling exceeded; entry blocked": 5
         },
-        "raw_buy_bot_ids_before_spread_filter": [
-          "A50-41",
-          "A50-42",
-          "A50-43",
-          "A50-44",
-          "A50-45"
-        ],
-        "raw_buys_before_spread_filter": 5,
-        "raw_hold_reasons_before_spread_filter": {}
+        "raw_buy_bot_ids_before_spread_filter": [],
+        "raw_buys_before_spread_filter": 0,
+        "raw_hold_reasons_before_spread_filter": {
+          "Entry conditions not met": 5
+        }
       },
       "regime_adaptive": {
         "bots": 5,
@@ -2504,12 +2497,10 @@
         "hold_reasons": {
           "Spread ceiling exceeded; entry blocked": 5
         },
-        "raw_buy_bot_ids_before_spread_filter": [
-          "A50-01"
-        ],
-        "raw_buys_before_spread_filter": 1,
+        "raw_buy_bot_ids_before_spread_filter": [],
+        "raw_buys_before_spread_filter": 0,
         "raw_hold_reasons_before_spread_filter": {
-          "Entry conditions not met": 4
+          "Entry conditions not met": 5
         }
       },
       "volatility": {
@@ -2542,9 +2533,9 @@
     "first_tick_buy_signals": 0,
     "interpretation": "A zero-signal result is a market/strategy observation, not a provider failure. No strategy conditions are weakened and no trades are forced.",
     "paper_trades_created": 0,
-    "raw_strategy_buy_signals_before_spread_filter": 11,
+    "raw_strategy_buy_signals_before_spread_filter": 0,
     "second_tick_buy_signals": 0,
-    "spread_blocked_strategy_signals": 11,
+    "spread_blocked_strategy_signals": 0,
     "status": "PASS"
   }
 }\n
