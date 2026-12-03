@@ -101,12 +101,12 @@ class Arena50ManagerTests(unittest.TestCase):
                     volume_ratio=.1, momentum_15m=-.5, momentum_1h=-.5,
                     momentum_4h=-.5, breakout_pct=0, rsi=95,
                     bb_percent_b=1, range_position=.1, trend_strength=5)
-        good = snap()
         q1 = quote(1796169600, market_id="chain:pool-a")
         q2 = quote(1796169600, market_id="chain:pool-b")
+        good = snap(spread_pct=q2.spread_pct)
         items = [
             __import__("types").SimpleNamespace(
-                symbol="COIN-A/USDC", snapshot=weak, quote=q1,
+                symbol="COIN-A/USDC", snapshot=snap(spread_pct=q1.spread_pct, ema_fast=90, ema_slow=100, ema_long=110, volume_ratio=.1, momentum_15m=-.5, momentum_1h=-.5, momentum_4h=-.5, breakout_pct=0, rsi=95, bb_percent_b=1, range_position=.1, trend_strength=5), quote=q1,
                 quote_market_id=q1.market_id),
             __import__("types").SimpleNamespace(
                 symbol="COIN-B/USDT", snapshot=good, quote=q2,
