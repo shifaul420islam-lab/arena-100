@@ -149,6 +149,21 @@ class Arena50LiveRoundTests(unittest.TestCase):
             {pair.pair_address for pair in pairs},
         )
 
+    def test_live_tick_bundle_fetches_every_active_market_with_unique_identity(self):
+        pairs = [make_pair("pool-multi-a", 500_000, 900_000),
+                 make_pair("pool-multi-b", 400_000, 800_000)]
+        market = FakeMarket(pairs)
+        driver = Arena50LiveRoundDriver(
+            market, FakeLiveData(), clock=lambda: NOW,
+        )
+        driver.discover_and_select()
+        bundles, observed_at = driver._fetch_common_bundles()
+        self.assertEqual(len(bundles), 2)
+        self.assertEqual(len({item.symbol for item in bundles}), 2)
+        self.assertEqual(len({item.quote_market_id for item in bundles}), 1)
+        self.assertEqual(len(market.tracked), 2)
+        self.assertTrue(observed_at)
+
     def test_selects_highest_liquidity_supported_usdc_pair_deterministically(self):
         low = make_pair("pool-low", 50_000, 900_000)
         high = make_pair("pool-high", 200_000, 100_000)
@@ -218,7 +233,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "pool-4")
-        self.assertEqual(len(live_data.quote_calls), 6)
+        self.assertEqual(len(live_data.quote_calls), 10)
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
         self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 30)
 
