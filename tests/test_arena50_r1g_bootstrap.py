@@ -2,6 +2,9 @@ import unittest
 from types import SimpleNamespace
 
 from arena50.catalog import BOT_CATALOG
+from arena50.paper import PaperAccount
+from arena50.round_runner import Arena50RoundSession
+from arena50.live_round import Arena50LiveRoundDriver
 from arena50.r1g_ranking import build_r1g_seed_payload
 
 
@@ -20,6 +23,40 @@ class Arena50R1gRankingTests(unittest.TestCase):
                 },
             ))
         return SimpleNamespace(round_id="R1g", bot_results=rows)
+
+    def test_unseeded_r1g_round_session_is_allowed_for_all_50_accounts(self):
+        accounts = {
+            spec.bot_id: PaperAccount(spec.bot_id, "R1g")
+            for spec in BOT_CATALOG
+        }
+        session = Arena50RoundSession("R1g", "2026-12-03T00:00:00+00:00", accounts)
+        self.assertEqual(session.round_id, "R1g")
+        self.assertEqual(len(session.accounts), 50)
+        self.assertIsNone(session.seed_identity)
+
+    def test_r1g_driver_requires_explicit_ranking_authorization(self):
+        accounts = {
+            spec.bot_id: PaperAccount(spec.bot_id, "R1g")
+            for spec in BOT_CATALOG
+        }
+        session = Arena50RoundSession("R1g", "2026-12-03T00:00:00+00:00", accounts)
+        driver = Arena50LiveRoundDriver(
+            None, None, session, r1g_ranking_run_confirmed=True
+        )
+        self.assertTrue(driver.r1g_ranking_run_confirmed)
+        self.assertFalse(driver.official_bracket_confirmed)
+        self.assertFalse(driver.paper_enabled)
+
+    def test_r1g_ranking_authorization_cannot_be_used_for_knockout(self):
+        accounts = {
+            spec.bot_id: PaperAccount(spec.bot_id, "R2a")
+            for spec in BOT_CATALOG
+        }
+        session = Arena50RoundSession("R2a", "2026-12-03T00:00:00+00:00", accounts)
+        with self.assertRaisesRegex(RuntimeError, "unseeded R1g session"):
+            Arena50LiveRoundDriver(
+                None, None, session, r1g_ranking_run_confirmed=True
+            )
 
     def test_ranks_actual_settlement_metrics_with_qualified_bots_first(self):
         payload = build_r1g_seed_payload(self._settlement(), "artifacts/R1g.json")
