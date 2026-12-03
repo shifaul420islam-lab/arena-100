@@ -36,6 +36,8 @@ def build_round_bundle(
         account = session.accounts[result.bot_id]
         bot_results.append({
             "bot_id": result.bot_id,
+            "seed": result.seed,
+            "round_pnl_usd": result.pnl_usd,
             "round_id": settlement.round_id,
             "summary": result.summary,
             "qualified": result.qualified,
