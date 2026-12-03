@@ -1,5 +1,6 @@
 import unittest
-from datetime import datetime, timezone
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from arena50.market import Arena50Market, TrackedPair, MarketObservationError
 
@@ -14,6 +15,24 @@ class FakeClient:
         return self.payloads.pop(0)
 
 class Arena50MarketTests(unittest.TestCase):
+    def test_discovery_uses_rolling_token_feeds_not_a_coin_symbol_allowlist(self):
+        result = SimpleNamespace(
+            observations=[], raw_pair_count=12, eligible_pair_count=0,
+            chain_ids=["ethereum"],
+        )
+        with patch("arena50.market.MarketDiscovery") as discovery:
+            discovery.return_value.collect.return_value = result
+            market = Arena50Market(client=FakeClient([]))
+            market.discover()
+        kwargs = discovery.call_args.kwargs
+        self.assertEqual(kwargs["queries"], ())
+        self.assertEqual(kwargs["max_token_expansions"], 250)
+        self.assertEqual(market.discovery_diagnostics["symbol_search_queries"], [])
+        self.assertEqual(
+            market.discovery_diagnostics["source"],
+            "DexScreener latest token profile and boost feeds",
+        )
+
     def test_refreshes_only_tracked_pairs_and_exposes_freshness(self):
         now = 1_800_000_000.0
         row = {
