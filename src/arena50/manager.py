@@ -173,10 +173,6 @@ class Arena50PaperManager:
                                                  "POSITION_OPEN", None))
                 continue
 
-            if account.positions:
-                results.append(BotTickResult(spec.bot_id, symbol, "HOLD",
-                                             "ANOTHER_POSITION_ALREADY_OPEN", None))
-                continue
             signal = evaluate_entry(spec, market)
             if signal.action != "BUY":
                 results.append(BotTickResult(spec.bot_id, symbol, "HOLD",
@@ -216,41 +212,23 @@ class Arena50PaperManager:
         if len(by_symbol) != len(bundles):
             raise ValueError("Market universe contains duplicate symbols")
         fees = network_fees_by_symbol or {}
-        assignments: dict[str, set[str]] = {}
-        for spec in BOT_CATALOG:
-            account = self.accounts[spec.bot_id]
-            if account.positions:
-                held = next(iter(account.positions))
-                if held not in by_symbol:
-                    raise ValueError(
-                        f"Live universe is missing open-position market {held} for {spec.bot_id}"
-                    )
-                assignments.setdefault(held, set()).add(spec.bot_id)
-                continue
-            qualifying = [
-                item for item in bundles
-                if evaluate_entry(spec, item.snapshot).action == "BUY"
-            ]
-            # Each bot independently ranks every validated candidate using its
-            # own strategy family and parameter thresholds. No shared first-BUY
-            # market is imposed across the field.
-            chosen = (
-                max(qualifying, key=lambda item: _market_strength(spec, item.snapshot))
-                if qualifying else bundles[0]
-            )
-            assignments.setdefault(chosen.symbol, set()).add(spec.bot_id)
-
         results: list[BotTickResult] = []
-        for symbol, bot_ids in assignments.items():
-            item = by_symbol[symbol]
+        # Every bot evaluates every validated market independently on every tick.
+        # A bot may enter several different coins; multiple bots may enter the
+        # same coin. Cash/risk sizing, not a one-coin rule, limits each wallet.
+        for item in bundles:
             results.extend(self.process_snapshot(
                 item.symbol, item.snapshot, timestamp,
                 network_fee_usd=fees.get(item.symbol, 0.0),
                 quote=item.quote, market_id=item.quote_market_id,
-                bot_ids=bot_ids,
             ))
-        if len(results) != len(BOT_CATALOG):
-            raise RuntimeError("Market-universe processing did not evaluate exactly 50 bots")
-        if len({row.bot_id for row in results}) != len(BOT_CATALOG):
-            raise RuntimeError("A bot received more than one market decision in this tick")
+        expected_decisions = len(BOT_CATALOG) * len(bundles)
+        if len(results) != expected_decisions:
+            raise RuntimeError(
+                f"Market-universe processing evaluated {len(results)} bot/market pairs; "
+                f"expected {expected_decisions}"
+            )
+        identities = {(row.bot_id, row.symbol) for row in results}
+        if len(identities) != expected_decisions:
+            raise RuntimeError("A bot/market pair received more than one decision in this tick")
         return results
