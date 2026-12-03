@@ -62,12 +62,10 @@ def main() -> None:
             min_pair_age_minutes=60,
             require_stable_quote=True,
         ),
-        queries=(
-            "USDC", "WETH USDC", "ETH USDC", "USDC WETH", "USDC ETH",
-            "WBTC USDC", "USDC WBTC", "LINK USDC", "USDC LINK",
-            "AAVE USDC", "USDC AAVE",
-        ),
-        max_token_expansions=30,
+        # Do not hard-code coin tickers. Expand DexScreener's rolling
+        # profile/boost token feeds into the broad available pool universe.
+        queries=(),
+        max_token_expansions=250,
     ).collect()
 
     has_1inch_key = bool(os.environ.get("ONEINCH_API_KEY", "").strip())
