@@ -238,8 +238,8 @@ class Arena50LiveDataTests(unittest.TestCase):
         service = Arena50LiveMarketData(
             FakeQuoteProvider(), candle_client, clock=lambda: NOW
         )
-        with self.assertRaisesRegex(ValueError, "USDC"):
-            service.fetch(pair("USDT"), NOW, 100.0)
+        with self.assertRaisesRegex(ValueError, "USDC or USDT"):
+            service.fetch(pair("DAI"), NOW, 100.0)
         self.assertEqual(candle_client.calls, [])
 
     def test_rejects_quote_timestamp_in_future_after_network_fetch(self):
