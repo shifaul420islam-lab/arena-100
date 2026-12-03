@@ -150,6 +150,27 @@ class Arena50LiveRoundTests(unittest.TestCase):
             driver.market_selection_diagnostics["selected_spread_pct"], 0.20
         )
 
+    def test_prefers_more_spread_eligible_bots_over_a_tighter_but_less_eligible_market(self):
+        tight = make_pair("pool-tight-but-fewer", 500_000, 900_000)
+        broader = make_pair("pool-broader-eligibility", 300_000, 600_000)
+        live_data = FakeLiveData({
+            "pool-tight-but-fewer": 0.16,
+            "pool-broader-eligibility": 0.28,
+        })
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([tight, broader]), live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-broader-eligibility")
+        self.assertEqual(driver.market_selection_diagnostics["selected_spread_eligible_bots"], 40)
+        diagnostics = {
+            row["pair_address"]: row
+            for row in driver.market_selection_diagnostics["candidate_quotes"]
+        }
+        self.assertEqual(diagnostics["pool-tight-but-fewer"]["spread_eligible_bots"], 10)
+        self.assertEqual(diagnostics["pool-broader-eligibility"]["spread_eligible_bots"], 40)
+        self.assertIn("unchanged spread ceilings", driver.market_selection_diagnostics["selection_rule"])
+
     def test_probes_beyond_top_three_and_selects_best_executable_spread(self):
         pairs = [
             make_pair("pool-1", 900_000, 900_000),
@@ -169,7 +190,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(selected.pair_address, "pool-4")
         self.assertEqual(len(live_data.quote_calls), 6)
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
-        self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 8)
+        self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 30)
 
     def test_skips_candidate_with_non_six_decimal_usdc_metadata(self):
         incompatible = make_pair("pool-incompatible-usdc", 500_000, 900_000)
