@@ -95,16 +95,15 @@ class Arena50RoundSession:
             raise ValueError("A market symbol may appear only once per tick")
 
         fees = network_fees_by_symbol or {}
-        results: list[BotTickResult] = []
         for item in items:
             item.quote.require_fresh(int(now.timestamp()))
             if item.quote_market_id != item.quote.market_id:
                 raise ValueError("Bundle quote market identity is inconsistent")
-            results.extend(self.manager.process_snapshot(
-                item.symbol, item.snapshot, timestamp,
-                network_fee_usd=fees.get(item.symbol, 0.0),
-                quote=item.quote, market_id=item.quote_market_id,
-            ))
+        # Every bot independently evaluates the full supplied market universe
+        # and receives exactly one decision per 20-second observation.
+        results = self.manager.process_market_universe(
+            items, timestamp, network_fees_by_symbol=fees,
+        )
         tick_event = {
             "symbols": symbols,
             "actions": [
