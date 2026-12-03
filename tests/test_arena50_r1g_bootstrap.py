@@ -1,4 +1,6 @@
+import ast
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
 from arena50.catalog import BOT_CATALOG
@@ -30,6 +32,23 @@ class Arena50R1gRankingTests(unittest.TestCase):
             "scripts/arena50_run_r1g.py", run_name="arena50_r1g_import_test"
         )
         self.assertIn("main", namespace)
+
+
+    def test_r1g_runner_uses_eight_market_preflight_limits(self):
+        source = Path("scripts/arena50_run_r1g.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        driver_calls = [
+            node for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "Arena50LiveRoundDriver"
+        ]
+        self.assertEqual(len(driver_calls), 1)
+        keywords = {item.arg: item.value for item in driver_calls[0].keywords}
+        self.assertEqual(ast.literal_eval(keywords["max_active_markets"]), 8)
+        self.assertEqual(
+            ast.literal_eval(keywords["max_candle_probe_candidates"]), 8
+        )
 
     def test_unseeded_r1g_round_session_is_allowed_for_all_50_accounts(self):
         accounts = {
