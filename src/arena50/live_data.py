@@ -115,7 +115,7 @@ class Arena50LiveMarketData:
     def _quote(self, pair: Any, now_seconds: int,
                quote_notional_usd: float) -> tuple[ExecutableQuote, int]:
         if str(pair.quote_symbol).upper() not in Arena50OneInchQuoteProvider.SUPPORTED_STABLE_QUOTES:
-            raise ValueError("ARENA 50 live executable quote path requires verified USDC or USDT pairs")
+            raise ValueError("ARENA 50 live executable quote path requires a verified USD-pegged stable quote")
         if quote_notional_usd <= 0 or not math.isfinite(quote_notional_usd):
             raise ValueError("Quote notional must be finite and positive")
         market_id = self._market_id(pair)
