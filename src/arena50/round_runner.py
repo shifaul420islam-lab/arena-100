@@ -51,8 +51,8 @@ class Arena50RoundSession:
         seed_identity: dict[str, Any] | None = None,
     ):
         self.config = config or Arena50Config()
-        if round_id not in KNOCKOUT_ROUNDS:
-            raise ValueError("Only the six official knockout rounds can be run here")
+        if round_id not in OFFICIAL_SCOPE:
+            raise ValueError("Round must be one of the official R1g or knockout stages")
         self.started = _parse_aware(started_at)
         self.ends = self.started + timedelta(minutes=self.config.round_minutes)
         self.round_id = round_id
