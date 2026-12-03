@@ -267,6 +267,26 @@ class Arena50LiveRoundDriver:
                     "reason": str(exc),
                 })
                 continue
+            except OneInchQuoteError as exc:
+                message = str(exc)
+                candidate_rejection = any(marker in message for marker in (
+                    "HTTP 400",
+                    "invalid two-sided market",
+                    "does not verify this token as USD-pegged",
+                    "stable token symbol does not match",
+                    "stable token decimals are invalid",
+                    "stable token decimals are out of range",
+                    "marks the stable quote token as unavailable",
+                    "Fee-on-transfer stable quote tokens are unsupported",
+                ))
+                if not candidate_rejection:
+                    raise
+                rejected.append({
+                    "pair_address": candidate.pair_address,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "reason": f"Fresh executable route rejected: {exc}",
+                })
+                continue
             accepted.append((eligible_count, spread, candidate))
         if accepted:
             self.selected_pairs = [row[2] for row in accepted]
