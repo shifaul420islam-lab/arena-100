@@ -434,6 +434,31 @@ class Arena50LiveRoundTests(unittest.TestCase):
                 for row in report.decisions),
         )
 
+    def test_preflight_fetches_and_evaluates_every_active_market(self):
+        first = make_pair("pool-preflight-first", 500_000, 900_000)
+        second = make_pair("pool-preflight-second", 400_000, 800_000)
+        live_data = FakeLiveData({
+            "pool-preflight-first": 0.20,
+            "pool-preflight-second": 0.25,
+        })
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([first, second]), live_data, clock=lambda: NOW,
+        )
+        report = driver.preflight()
+        self.assertEqual(set(live_data.fetch_calls), {
+            "pool-preflight-first", "pool-preflight-second",
+        })
+        self.assertEqual(report.bots_evaluated, 50)
+        self.assertEqual(len(report.decisions), 50)
+        self.assertTrue(all(row.selected_market_symbol for row in report.decisions))
+        self.assertEqual(
+            {row.selected_market_symbol for row in report.decisions},
+            {"TOKEN/USDC@ethereum:" + first.base_address.lower(),
+             "TOKEN/USDC@ethereum:" + second.base_address.lower()},
+        )
+        self.assertEqual(report.paper_trades_created, 0)
+        self.assertEqual(report.exchange_orders_sent, 0)
+
     def test_preflight_explicitly_reports_when_spread_blocks_all_bots(self):
         pair = make_pair("pool-wide-spread", 500_000, 900_000)
         live_data = FakeLiveData({"pool-wide-spread": 2.0})
