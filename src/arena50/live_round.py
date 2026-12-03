@@ -1,8 +1,8 @@
 """Fail-closed live-data preflight and explicitly gated paper-tick adapter.
 
-The preflight observes a bounded universe of liquid, supported USD-pegged markets.
-Each paper tick evaluates all 50 competitors across that universe, then assigns
-each bot one independently selected market. No preflight creates trades.
+Read-only preflight reports the primary candidate from a bounded universe of liquid,
+supported USD-pegged markets. Each paper tick evaluates all 50 competitors across
+the full active universe, then assigns each bot one independently selected market.
 """
 from __future__ import annotations
 
@@ -358,7 +358,7 @@ class Arena50LiveRoundDriver:
         return bundles[0], observed_at
 
     def preflight(self) -> LivePreflightReport:
-        """Fetch the current market universe and evaluate 50 bots without trading."""
+        """Fetch the market universe and report 50 read-only decisions on its primary market."""
         bundle, observed_at = self._fetch_common_bundle()
         # Diagnostic-only counterfactual: reveal whether strategy conditions
         # pass when spread is neutralized. This never changes the live decision.
