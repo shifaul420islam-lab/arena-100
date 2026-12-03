@@ -6,6 +6,7 @@ from datetime import datetime
 from types import SimpleNamespace
 
 from arena100.quote_validation import ExecutableQuote
+from arena100.market_data import DISCOVERY_QUERIES
 from arena100.oneinch_quotes import OneInchQuoteError
 from arena100.strategies import MarketSnapshot
 from arena50.catalog import BOT_CATALOG
@@ -148,7 +149,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
             market, FakeLiveData(), clock=lambda: NOW,
         )
         driver.discover_and_select()
-        self.assertEqual(market.discovery_queries, ())
+        self.assertEqual(market.discovery_queries, DISCOVERY_QUERIES)
         self.assertFalse(market.discovery_filters.require_stable_quote)
 
     def test_builds_bounded_multi_coin_universe_instead_of_one_shared_pair(self):
