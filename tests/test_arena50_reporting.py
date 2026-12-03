@@ -64,6 +64,11 @@ class Arena50ReportingTests(unittest.TestCase):
         self.assertEqual(len(report["bot_results"]), 50)
         self.assertEqual({row["seed"] for row in report["bot_results"]}, set(range(1, 51)))
         self.assertTrue(all(isinstance(row["round_pnl_usd"], float) for row in report["bot_results"]))
+        self.assertIsNotNone(report["bracket_resolution"])
+        self.assertEqual(report["bracket_resolution"]["bracket"]["match_count"], 18)
+        self.assertEqual(report["bracket_resolution"]["bracket"]["bye_count"], 14)
+        self.assertEqual(report["bracket_resolution"]["resolution"]["advancing_count"], 0)
+        self.assertEqual(len(report["bracket_resolution"]["resolution"]["unresolved_matches"]), 18)
         self.assertTrue(all(row["summary"]["starting_cash_usd"] == 100.0
                             for row in report["bot_results"]))
         self.assertEqual(report["ledger"]["integrity"], "PASS")
