@@ -1,8 +1,9 @@
 """Read-only 20-second DexScreener market observation service for ARENA 50.
 
-Discovery is performed separately from observation refresh. Only already-selected
-pair IDs are refreshed on the 20-second cadence to avoid repeating broad discovery
-and exhausting public API limits. No wallet, signing, order or execution code exists.
+Discovery starts from DexScreener's rolling token profile/boost feeds and expands
+those tokens into their available pools. It does not pin the tournament to a
+hand-picked list of coin symbols. Only supported, quality-filtered USD-quoted
+markets with an executable route can reach the paper strategy layer.
 """
 from __future__ import annotations
 
@@ -12,6 +13,10 @@ from typing import Any, Callable
 import time
 
 from arena100.market_data import DexScreenerClient, MarketDiscovery, PairFilters, normalize_pair
+
+# A broad feed expansion, not a fixed coin-symbol whitelist. DexScreener's public
+# feeds are rolling discovery sources, not an exhaustive global token directory.
+ARENA50_TOKEN_DISCOVERY_EXPANSIONS = 250
 
 @dataclass(frozen=True)
 class TrackedPair:
@@ -51,16 +56,27 @@ class Arena50Market:
         self.tracked: list[TrackedPair] = []
         self.discovered_pairs: list[Any] = []
         self.last_observed: dict[tuple[str, str], PriceObservation] = {}
+        self.discovery_diagnostics: dict[str, Any] = {}
 
     def discover(self, filters: PairFilters | None = None,
-                 queries: tuple[str, ...] = ("USDC", "USDT", "WETH", "SOL", "BNB", "ETH"),
-                 max_token_expansions: int = 30) -> list[TrackedPair]:
+                 queries: tuple[str, ...] = (),
+                 max_token_expansions: int = ARENA50_TOKEN_DISCOVERY_EXPANSIONS) -> list[TrackedPair]:
+        """Discover pools from rotating token feeds, without a coin ticker allowlist."""
         result = MarketDiscovery(client=self.client, filters=filters or PairFilters(),
                                  queries=queries,
                                  max_token_expansions=max_token_expansions).collect()
         self.discovered_pairs = list(result.observations)
         self.tracked = [TrackedPair(p.chain_id, p.pair_address)
                         for p in self.discovered_pairs]
+        self.discovery_diagnostics = {
+            "source": "DexScreener latest token profile and boost feeds",
+            "symbol_search_queries": list(queries),
+            "token_expansion_limit": max_token_expansions,
+            "raw_pairs": result.raw_pair_count,
+            "eligible_pairs": result.eligible_pair_count,
+            "chains": result.chain_ids,
+            "coverage_note": "Broad rolling discovery; DexScreener does not expose an exhaustive global token/pair listing.",
+        }
         return list(self.tracked)
 
     def set_tracked_pairs(self, pairs: list[TrackedPair]) -> None:
@@ -74,7 +90,6 @@ class Arena50Market:
             raise MarketObservationError("No tracked pairs; perform discovery or set pairs first")
         now = datetime.fromtimestamp(self.clock(), tz=timezone.utc).isoformat()
         observations = []
-        # DexScreener pair endpoint accepts a comma-separated set for one chain.
         by_chain: dict[str, list[str]] = {}
         for item in self.tracked:
             by_chain.setdefault(item.chain_id, []).append(item.pair_address)
