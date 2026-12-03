@@ -14,6 +14,12 @@ from arena100.oneinch_quotes import (
 from arena100.quote_validation import ExecutableQuote
 
 
+USD_PEGGED_QUOTE_SYMBOLS = (
+    "BUSD", "DAI", "FDUSD", "PYUSD", "TUSD", "USDC",
+    "USDE", "USDP", "USDS", "USDT", "USD1",
+)
+
+
 class Arena50OneInchQuoteProvider(OneInchQuoteProvider):
     """Two-sided route quotes for verified USD-pegged USDC/USDT markets.
 
@@ -21,7 +27,7 @@ class Arena50OneInchQuoteProvider(OneInchQuoteProvider):
     the adapter never assumes USDT uses six decimals.
     """
 
-    SUPPORTED_STABLE_QUOTES = frozenset({"USDC", "USDT"})
+    SUPPORTED_STABLE_QUOTES = frozenset(USD_PEGGED_QUOTE_SYMBOLS)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -100,7 +106,7 @@ class Arena50OneInchQuoteProvider(OneInchQuoteProvider):
     ) -> ExecutableQuote:
         stable_symbol = quote_symbol.upper()
         if stable_symbol not in self.SUPPORTED_STABLE_QUOTES:
-            raise ValueError("ARENA 50 requires a verified USDC- or USDT-quoted market")
+            raise ValueError("ARENA 50 requires a verified USD-pegged stable quote market")
         if notional_usd <= 0:
             raise ValueError("Quote notional must be positive")
         chain = oneinch_chain_id(chain_id)
