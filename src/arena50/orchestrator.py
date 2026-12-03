@@ -92,11 +92,11 @@ class Arena50LiveRoundOrchestrator:
             self.sleep(remaining)
         if self.wall_clock() < ends_epoch:
             raise RuntimeError("Scheduler could not reach the official round end")
-        bundle, observed_at = self.driver._fetch_common_bundle()
+        bundles, observed_at = self.driver._fetch_common_bundles()
         observed = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
         if observed.timestamp() < ends_epoch:
             raise RuntimeError("Final market observation predates the scheduled round end")
-        settlement = self.session.settle(observed_at, [bundle])
+        settlement = self.session.settle(observed_at, bundles)
         files = export_round_bundle(self.session, settlement, self.output_dir)
         return {
             "round_id": self.session.round_id,
