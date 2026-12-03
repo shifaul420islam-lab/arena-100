@@ -59,7 +59,7 @@ def make_bundle(round_id, pnl=2.5):
                    "event_count": len(ledger.events),
                    "final_hash": ledger.events[-1]["event_hash"]},
         "bot_results": [
-            {"bot_id": f"Bot{i:02d}", "seed": i + 1, "round_pnl_usd": pnl,
+            {"bot_id": f"A50-{i + 1:02d}", "seed": i + 1, "round_pnl_usd": pnl,
              "qualified": True, "qualification_reasons": [],
              "summary": {"starting_cash_usd": 100, "equity_usd": 100 + pnl,
                          "round_pnl_usd": pnl, "realized_pnl_usd": pnl,
@@ -69,7 +69,7 @@ def make_bundle(round_id, pnl=2.5):
             for i in range(50)
         ],
         "trades": [{"round_id": round_id, "timestamp_utc": stamp,
-                    "bot_id": "Bot00", "trade_id": 1, "side": "BUY",
+                    "bot_id": "A50-01", "trade_id": 1, "side": "BUY",
                     "symbol": "ETH/USDC", "price": 100.1, "quantity": 0.5,
                     "notional": 50.05, "fee": 0.25025, "network_fee": 0.0,
                     "realized_pnl": 0.0, "reason": "test",
@@ -116,7 +116,7 @@ class DashboardSyncTests(unittest.TestCase):
         # The fixture's bracket is independently recomputed from its settled results.
         latest = merge_dashboard(make_latest(), {"R2a": bundle})
         self.assertEqual(latest["rounds"][0]["matchups"][0]["winner"], "A50-15")
-        self.assertEqual(latest["rounds"][0]["bye_outcomes"][0]["bot_id"], "Bot00")
+        self.assertEqual(latest["rounds"][0]["bye_outcomes"][0]["bot_id"], "A50-01")
         self.assertEqual(latest["bracket_resolution"]["resolution"]["advancing_count"], 1)
 
     def test_merge_rejects_fabricated_r2a_bracket_winner(self):
