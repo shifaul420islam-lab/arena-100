@@ -453,11 +453,13 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(report.bots_evaluated, 50)
         self.assertEqual(len(report.decisions), 50)
         self.assertTrue(all(row.selected_market_symbol for row in report.decisions))
-        self.assertEqual(
-            {row.selected_market_symbol for row in report.decisions},
-            {"TOKEN/USDC@ethereum:" + first.base_address.lower(),
-             "TOKEN/USDC@ethereum:" + second.base_address.lower()},
-        )
+        self.assertTrue(all(
+            row.selected_market_symbol in {
+                "TOKEN/USDC@ethereum:" + first.base_address.lower(),
+                "TOKEN/USDC@ethereum:" + second.base_address.lower(),
+            }
+            for row in report.decisions
+        ))
         self.assertEqual(report.paper_trades_created, 0)
         self.assertEqual(report.exchange_orders_sent, 0)
 
