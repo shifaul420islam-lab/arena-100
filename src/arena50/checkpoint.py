@@ -161,7 +161,7 @@ def load_checkpoint(path: str | Path,
     if payload.get("schema_version") != SCHEMA_VERSION:
         raise ValueError("Unsupported checkpoint schema version")
     round_id = payload.get("round_id")
-    if round_id not in KNOCKOUT_ROUNDS:
+    if round_id not in OFFICIAL_SCOPE:
         raise ValueError("Checkpoint round is outside official knockout scope")
     started = payload.get("started_at")
     last_tick = _aware(payload.get("last_tick"), "last_tick")
