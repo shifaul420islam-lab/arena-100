@@ -26,8 +26,9 @@ from .live_data import CandleQuoteMismatchError
 
 # Probe a wider liquidity-ranked sample before choosing the tightest
 # reconciled executable route. This is a discovery cap, not a spread relaxation.
-MAX_EXECUTABLE_MARKET_CANDIDATES = 30
-MAX_ACTIVE_MARKET_UNIVERSE = 8
+MAX_EXECUTABLE_MARKET_CANDIDATES = 12
+MAX_CANDLE_PROBE_CANDIDATES = 3
+MAX_ACTIVE_MARKET_UNIVERSE = 3
 
 
 @dataclass(frozen=True)
@@ -256,9 +257,14 @@ class Arena50LiveRoundDriver:
         self.selected_pair = None
         self.selected_pairs = []
         accepted: list[tuple[int, float, Any]] = []
+        candle_candidates_probed = 0
         for eligible_count, spread, candidate in quoted:
-            if len(accepted) >= MAX_ACTIVE_MARKET_UNIVERSE:
+            if (
+                len(accepted) >= MAX_ACTIVE_MARKET_UNIVERSE
+                or candle_candidates_probed >= MAX_CANDLE_PROBE_CANDIDATES
+            ):
                 break
+            candle_candidates_probed += 1
             try:
                 self.live_data.fetch(
                     candidate, int(self.clock()), self.quote_notional_usd
@@ -304,7 +310,9 @@ class Arena50LiveRoundDriver:
             self.market_selection_diagnostics = {
                 "status": "NO_RECONCILED_CANDIDATE",
                 "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
-            "candidates_probed": len(shortlist),
+                "candle_probe_limit": MAX_CANDLE_PROBE_CANDIDATES,
+                "candle_candidates_probed": candle_candidates_probed,
+                "candidates_probed": len(shortlist),
                 "quoted_candidates": len(quoted),
                 "max_spread_eligible_bots": max((row[0] for row in quoted), default=0),
                 "selected_pair": None,
@@ -323,6 +331,8 @@ class Arena50LiveRoundDriver:
         self.market_selection_diagnostics = {
             "status": "PASS",
             "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
+            "candle_probe_limit": MAX_CANDLE_PROBE_CANDIDATES,
+            "candle_candidates_probed": candle_candidates_probed,
             "candidates_probed": len(shortlist),
             "quoted_candidates": len(quoted),
             "selected_pair": self.selected_pair.pair_address,
