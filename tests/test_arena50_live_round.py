@@ -283,11 +283,11 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "pool-4")
-        self.assertEqual(len(live_data.quote_calls), 9)
+        self.assertEqual(len(live_data.quote_calls), 10)
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
         self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 24)
         self.assertEqual(driver.market_selection_diagnostics["candle_probe_limit"], 8)
-        self.assertEqual(driver.market_selection_diagnostics["candle_candidates_probed"], 4)
+        self.assertEqual(driver.market_selection_diagnostics["candle_candidates_probed"], 5)
 
     def test_skips_unverified_stable_quote_metadata_and_tries_next_market(self):
         unverified = make_pair("pool-unverified-stable", 500_000, 900_000)
