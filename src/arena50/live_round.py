@@ -96,6 +96,8 @@ class Arena50LiveRoundDriver:
         seed_artifact_path: str | None = None,
         paper_enabled: bool = False,
         checkpoint_path: str | None = None,
+        max_active_markets: int = MAX_ACTIVE_MARKET_UNIVERSE,
+        max_candle_probe_candidates: int = MAX_CANDLE_PROBE_CANDIDATES,
         clock: Callable[[], float] = time.time,
     ):
         if quote_notional_usd != 40.0:
@@ -124,6 +126,12 @@ class Arena50LiveRoundDriver:
             except (OSError, TypeError, ValueError) as exc:
                 raise RuntimeError(f"R1g seed artifact is invalid; paper round remains blocked: {exc}") from exc
         self.paper_enabled = paper_enabled
+        if not 1 <= max_active_markets <= MAX_ACTIVE_MARKET_UNIVERSE:
+            raise ValueError("max_active_markets must be between 1 and the engine safety cap")
+        if not 1 <= max_candle_probe_candidates <= MAX_CANDLE_PROBE_CANDIDATES:
+            raise ValueError("max_candle_probe_candidates exceeds the provider safety cap")
+        self.max_active_markets = max_active_markets
+        self.max_candle_probe_candidates = max_candle_probe_candidates
         self.checkpoint_path = checkpoint_path
         self.clock = clock
         self.selected_pair: Any | None = None
@@ -260,8 +268,8 @@ class Arena50LiveRoundDriver:
         candle_candidates_probed = 0
         for eligible_count, spread, candidate in quoted:
             if (
-                len(accepted) >= MAX_ACTIVE_MARKET_UNIVERSE
-                or candle_candidates_probed >= MAX_CANDLE_PROBE_CANDIDATES
+                len(accepted) >= self.max_active_markets
+                or candle_candidates_probed >= self.max_candle_probe_candidates
             ):
                 break
             candle_candidates_probed += 1
@@ -310,7 +318,7 @@ class Arena50LiveRoundDriver:
             self.market_selection_diagnostics = {
                 "status": "NO_RECONCILED_CANDIDATE",
                 "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
-                "candle_probe_limit": MAX_CANDLE_PROBE_CANDIDATES,
+                "candle_probe_limit": self.max_candle_probe_candidates,
                 "candle_candidates_probed": candle_candidates_probed,
                 "candidates_probed": len(shortlist),
                 "quoted_candidates": len(quoted),
@@ -343,7 +351,7 @@ class Arena50LiveRoundDriver:
                 for pair in self.selected_pairs
             ],
             "active_market_count": len(self.selected_pairs),
-            "active_market_limit": MAX_ACTIVE_MARKET_UNIVERSE,
+            "active_market_limit": self.max_active_markets,
             "selected_spread_pct": selected_spread,
             "selected_spread_eligible_bots": selected_spread_eligible_bots,
             "candidate_quotes": quote_diagnostics,
