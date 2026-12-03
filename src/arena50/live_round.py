@@ -283,9 +283,14 @@ class Arena50LiveRoundDriver:
                 "candidate_quotes": quote_diagnostics,
                 "rejected_candidates": rejected,
             }
+            rejection_summary = [
+                f"{row.get('symbol')} ({row.get('pair_address')}): {row.get('reason')}"
+                for row in rejected[:10]
+            ]
             raise RuntimeError(
                 "No shortlisted market passed candle/quote reconciliation; "
-                "refusing to select a market"
+                "refusing to select a market. Rejections: "
+                + (" | ".join(rejection_summary) if rejection_summary else "no candidate diagnostics")
             )
         self.market_selection_diagnostics = {
             "status": "PASS",
