@@ -2,7 +2,7 @@
 
 Read-only preflight reports the primary candidate from a bounded universe of liquid,
 supported USD-pegged markets. Each paper tick evaluates all 50 competitors across
-the full active universe, then assigns each bot one independently selected market.
+the full active universe, then lets each bot independently decide on every active market.
 """
 from __future__ import annotations
 
@@ -28,8 +28,8 @@ from .live_data import CandleQuoteMismatchError
 # Probe a wider liquidity-ranked sample before choosing the tightest
 # reconciled executable route. This is a discovery cap, not a spread relaxation.
 MAX_EXECUTABLE_MARKET_CANDIDATES = 24
-MAX_CANDLE_PROBE_CANDIDATES = 4
-MAX_ACTIVE_MARKET_UNIVERSE = 4
+MAX_CANDLE_PROBE_CANDIDATES = 8
+MAX_ACTIVE_MARKET_UNIVERSE = 8
 
 
 @dataclass(frozen=True)
