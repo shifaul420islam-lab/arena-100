@@ -451,15 +451,18 @@ class Arena50LiveRoundTests(unittest.TestCase):
             "pool-preflight-first", "pool-preflight-second",
         })
         self.assertEqual(report.bots_evaluated, 50)
-        self.assertEqual(len(report.decisions), 50)
-        self.assertTrue(all(row.selected_market_symbol for row in report.decisions))
-        self.assertTrue(all(
-            row.selected_market_symbol in {
-                "TOKEN/USDC@ethereum:" + first.base_address.lower(),
-                "TOKEN/USDC@ethereum:" + second.base_address.lower(),
-            }
-            for row in report.decisions
-        ))
+        self.assertEqual(len(report.decisions), 100)
+        self.assertEqual(
+            {(row.bot_id, row.selected_market_symbol) for row in report.decisions},
+            {
+                (bot.bot_id, symbol)
+                for bot in BOT_CATALOG
+                for symbol in (
+                    "TOKEN/USDC@ethereum:" + first.base_address.lower(),
+                    "TOKEN/USDC@ethereum:" + second.base_address.lower(),
+                )
+            },
+        )
         self.assertEqual(report.paper_trades_created, 0)
         self.assertEqual(report.exchange_orders_sent, 0)
 
