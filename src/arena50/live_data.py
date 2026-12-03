@@ -12,11 +12,11 @@ import time
 from typing import Any, Callable
 
 from arena100.candles import Candle
-from arena100.oneinch_quotes import OneInchQuoteProvider
 from arena100.quote_validation import ExecutableQuote
 from arena100.strategies import MarketSnapshot
 from .snapshot import build_arena50_snapshot
 from .gecko import Arena50GeckoTerminalClient
+from .oneinch import Arena50OneInchQuoteProvider
 
 
 @dataclass(frozen=True)
@@ -53,7 +53,7 @@ class Arena50LiveMarketData:
         candle_client: Any | None = None,
         clock: Callable[[], float] = time.time,
     ):
-        self.quote_provider = quote_provider or OneInchQuoteProvider()
+        self.quote_provider = quote_provider or Arena50OneInchQuoteProvider()
         self.candle_client = candle_client or Arena50GeckoTerminalClient()
         self.clock = clock
 
@@ -69,8 +69,8 @@ class Arena50LiveMarketData:
         reference_price: float | None = None,
     ) -> LiveCandleSet:
         """Fetch 15m first, verify token orientation, then fetch 1h/4h once."""
-        if str(pair.quote_symbol).upper() != "USDC":
-            raise ValueError("ARENA 50 live executable quote path currently requires USDC pairs")
+        if str(pair.quote_symbol).upper() not in Arena50OneInchQuoteProvider.SUPPORTED_STABLE_QUOTES:
+            raise ValueError("ARENA 50 live executable quote path requires verified USDC or USDT pairs")
 
         c15 = self.candle_client.fetch_pool_ohlcv(
             pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds,
@@ -114,8 +114,8 @@ class Arena50LiveMarketData:
 
     def _quote(self, pair: Any, now_seconds: int,
                quote_notional_usd: float) -> tuple[ExecutableQuote, int]:
-        if str(pair.quote_symbol).upper() != "USDC":
-            raise ValueError("ARENA 50 live executable quote path currently requires USDC pairs")
+        if str(pair.quote_symbol).upper() not in Arena50OneInchQuoteProvider.SUPPORTED_STABLE_QUOTES:
+            raise ValueError("ARENA 50 live executable quote path requires verified USDC or USDT pairs")
         if quote_notional_usd <= 0 or not math.isfinite(quote_notional_usd):
             raise ValueError("Quote notional must be finite and positive")
         market_id = self._market_id(pair)
