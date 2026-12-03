@@ -7,6 +7,9 @@ request either pool side and compare it with the independent executable quote.
 from __future__ import annotations
 
 import json
+import time
+from email.utils import parsedate_to_datetime
+from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request
@@ -54,19 +57,41 @@ class Arena50GeckoTerminalClient(GeckoTerminalClient):
             if wait > 0:
                 self.sleeper(wait)
         request = Request(url, headers={"Accept": ACCEPT, "User-Agent": "ARENA50-research/0.1"})
-        try:
-            with self.opener(request, timeout=self.timeout) as response:
-                status = getattr(response, "status", 200)
-                if status != 200:
-                    raise GeckoTerminalError(f"GeckoTerminal HTTP {status}")
-                payload = json.loads(response.read().decode("utf-8"))
-        except HTTPError as exc:
-            raise GeckoTerminalError(f"GeckoTerminal HTTP {exc.code}") from exc
-        except (URLError, TimeoutError, OSError, ValueError) as exc:
-            raise GeckoTerminalError(f"GeckoTerminal request failed: {exc}") from exc
-
-        self.last_request = self.clock()
-        self.request_count += 1
+        payload = None
+        for attempt in range(self.max_429_retries + 1):
+            try:
+                with self.opener(request, timeout=self.timeout) as response:
+                    status = getattr(response, "status", 200)
+                    if status != 200:
+                        raise GeckoTerminalError(f"GeckoTerminal HTTP {status}")
+                    payload = json.loads(response.read().decode("utf-8"))
+                self.last_request = self.clock()
+                self.request_count += 1
+                break
+            except HTTPError as exc:
+                self.last_request = self.clock()
+                if exc.code != 429 or attempt >= self.max_429_retries:
+                    raise GeckoTerminalError(f"GeckoTerminal HTTP {exc.code}") from exc
+                # Respect Retry-After when supplied; otherwise use bounded
+                # exponential backoff. A 429 is never treated as candle data.
+                delay = self.retry_backoff_seconds * (2 ** attempt)
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                if retry_after:
+                    try:
+                        delay = max(delay, float(retry_after))
+                    except (TypeError, ValueError):
+                        try:
+                            retry_at = parsedate_to_datetime(retry_after)
+                            if retry_at.tzinfo is None:
+                                retry_at = retry_at.replace(tzinfo=timezone.utc)
+                            delay = max(delay, (retry_at - datetime.now(timezone.utc)).total_seconds())
+                        except (TypeError, ValueError, OverflowError):
+                            pass
+                self.sleeper(max(0.0, delay))
+            except (URLError, TimeoutError, OSError, ValueError) as exc:
+                raise GeckoTerminalError(f"GeckoTerminal request failed: {exc}") from exc
+        if payload is None:
+            raise GeckoTerminalError("GeckoTerminal request failed after rate-limit retries")
         try:
             rows = payload["data"]["attributes"]["ohlcv_list"]
         except (KeyError, TypeError) as exc:
