@@ -58,6 +58,29 @@ class Arena50RoundRunnerTests(unittest.TestCase):
         self.assertTrue(valid, message)
         self.assertEqual(len(self.session.ledger.events), 1)
 
+    def test_tick_allows_each_bot_to_choose_from_multiple_coins(self):
+        weak_bundle = bundle("COIN-A/USDC")
+        good_snapshot = market(
+            ema_fast=102.0, ema_slow=100.0, ema_long=95.0,
+            rsi=48.0, volume_ratio=2.5, adx=28.0, macd_hist=.5,
+            breakout_pct=.8, vwap_gap_pct=.3, momentum_15m=.8,
+            momentum_1h=.7, momentum_4h=.6, bb_percent_b=.7,
+            range_position=.85, trend_strength=28.0,
+            spread_pct=weak_bundle.quote.spread_pct,
+        )
+        good_bundle = SimpleNamespace(
+            symbol="COIN-B/USDT", quote=weak_bundle.quote,
+            snapshot=good_snapshot,
+            quote_market_id=weak_bundle.quote_market_id,
+        )
+        rows = self.session.process_tick(START, [weak_bundle, good_bundle])
+        self.assertEqual(len(rows), 50)
+        self.assertEqual(len({row.bot_id for row in rows}), 50)
+        self.assertTrue(any(row.action == "BUY" and row.symbol == "COIN-B/USDT"
+                            for row in rows))
+        self.assertFalse(any(row.action == "BUY" and row.symbol == "COIN-A/USDC"
+                             for row in rows))
+
     def test_rejects_ticks_less_than_20_seconds_apart(self):
         self.session.process_tick(START, [bundle()])
         with self.assertRaisesRegex(ValueError, "20 seconds"):
