@@ -254,6 +254,26 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
         self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 30)
 
+    def test_skips_unverified_stable_quote_metadata_and_tries_next_market(self):
+        unverified = make_pair("pool-unverified-stable", 500_000, 900_000)
+        valid = make_pair("pool-valid-stable", 300_000, 500_000)
+        live_data = FakeLiveData()
+        original_quote = live_data.quote
+
+        def quote_with_unverified_stable(pair, now_seconds, quote_notional_usd):
+            if pair.pair_address == "pool-unverified-stable":
+                raise OneInchQuoteError("1inch does not verify this token as USD-pegged")
+            return original_quote(pair, now_seconds, quote_notional_usd)
+
+        live_data.quote = quote_with_unverified_stable
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([unverified, valid]), live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-valid-stable")
+        self.assertIn("does not verify this token as USD-pegged",
+                      driver.market_selection_diagnostics["rejected_candidates"][0]["reason"])
+
     def test_skips_candidate_with_non_six_decimal_usdc_metadata(self):
         incompatible = make_pair("pool-incompatible-usdc", 500_000, 900_000)
         valid = make_pair("pool-valid-usdc", 300_000, 500_000)
