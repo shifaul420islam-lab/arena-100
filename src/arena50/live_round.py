@@ -162,6 +162,21 @@ class Arena50LiveRoundDriver:
             -float(p.liquidity_usd), -float(p.volume_24h_usd),
             str(p.chain_id), str(p.pair_address).lower(),
         ))
+        # Multiple DexScreener pools can represent the same token route.
+        # Keep one strongest pool per chain/base/quote token identity.
+        unique_candidates = []
+        seen_routes = set()
+        for pair in candidates:
+            route_key = (
+                str(pair.chain_id).lower(),
+                str(pair.base_address).lower(),
+                str(pair.quote_address).lower(),
+            )
+            if route_key in seen_routes:
+                continue
+            seen_routes.add(route_key)
+            unique_candidates.append(pair)
+        candidates = unique_candidates
         shortlist = candidates[:MAX_EXECUTABLE_MARKET_CANDIDATES]
         quoted = []
         rejected = []
