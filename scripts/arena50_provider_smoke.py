@@ -119,7 +119,7 @@ def main() -> None:
             for pair in discovery.observations
         ]
         raise SystemExit(
-            "No eligible USDC pair has both provider network mappings; "
+            "No eligible pool has both provider network mappings and a canonical USDC route; "
             f"raw={discovery.raw_pair_count}, eligible={discovery.eligible_pair_count}, "
             f"eligible_quote_symbols={quote_symbols}, eligible_chains={chains}, "
             f"eligible_markets={eligible_market_matrix}."
