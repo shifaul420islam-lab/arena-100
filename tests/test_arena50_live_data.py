@@ -99,7 +99,7 @@ class Arena50LiveDataTests(unittest.TestCase):
         self.assertEqual(bundle.candle_token, "base")
         self.assertTrue(all(call[-1] == "base" for call in candle_client.calls))
         self.assertEqual(bundle.candle_token, "base")
-        self.assertEqual(bundle.symbol, "TOKEN/USDC")
+        self.assertEqual(bundle.symbol, f"TOKEN/USDC@ethereum:{BASE.lower()}")
         self.assertEqual(bundle.quote_market_id, ROUTE_ID)
         self.assertEqual(len(bundle.candles_15m), 240)
         self.assertGreater(bundle.snapshot.close, 0)
