@@ -11,7 +11,7 @@ from arena50.scoring import CompetitorResult
 
 
 def make_latest():
-    ids = [f"Bot{i:02d}" for i in range(50)]
+    ids = [f"A50-{i + 1:02d}" for i in range(50)]
     return {
         "official_scope": list(OFFICIAL_SCOPE),
         "scope": list(OFFICIAL_SCOPE),
@@ -30,14 +30,14 @@ def make_bundle(round_id, pnl=2.5):
              "quote_notional_usd": 40.0, "bid_price": 100.0, "ask_price": 100.1,
              "observed_at_seconds": 1764547800, "price_basis": "AGGREGATED_ROUTE_REFERENCE"}
     ledger.append("MARKET_TICK", stamp, {"symbols": ["ETH/USDC"], "quote_observations": [quote]})
-    paper_trade = {"bot_id": "Bot00", "trade_id": 1, "timestamp": stamp,
+    paper_trade = {"bot_id": "A50-01", "trade_id": 1, "timestamp": stamp,
                    "symbol": "ETH/USDC", "side": "BUY", "price": 100.1,
                    "quantity": 0.5, "gross_usd": 50.05, "fee_usd": 0.25025,
                    "network_fee_usd": 0.0, "realized_pnl_usd": 0.0, "reason": "test"}
     ledger.append("PAPER_TRADE", stamp, paper_trade)
     ledger.append("ROUND_SETTLEMENT", "2026-12-01T01:00:00+00:00",
                   {"final_quote_observations": []})
-    seeded_ids = [f"Bot{i:02d}" for i in range(50)]
+    seeded_ids = [f"A50-{i + 1:02d}" for i in range(50)]
     canonical = json.dumps(
         [{"rank": rank, "bot_id": bot_id} for rank, bot_id in enumerate(seeded_ids, 1)],
         sort_keys=True, separators=(",", ":"), ensure_ascii=False,
@@ -115,13 +115,13 @@ class DashboardSyncTests(unittest.TestCase):
         bundle = make_bundle("R2a")
         # The fixture's bracket is independently recomputed from its settled results.
         latest = merge_dashboard(make_latest(), {"R2a": bundle})
-        self.assertEqual(latest["rounds"][0]["matchups"][0]["winner"], "Bot14")
+        self.assertEqual(latest["rounds"][0]["matchups"][0]["winner"], "A50-15")
         self.assertEqual(latest["rounds"][0]["bye_outcomes"][0]["bot_id"], "Bot00")
         self.assertEqual(latest["bracket_resolution"]["resolution"]["advancing_count"], 1)
 
     def test_merge_rejects_fabricated_r2a_bracket_winner(self):
         bundle = make_bundle("R2a")
-        bundle["bracket_resolution"]["resolution"]["match_outcomes"][0]["winner_id"] = "Bot49"
+        bundle["bracket_resolution"]["resolution"]["match_outcomes"][0]["winner_id"] = "A50-50"
         with self.assertRaisesRegex(ValueError, "do not match the verified seeds"):
             merge_dashboard(make_latest(), {"R2a": bundle})
 
