@@ -178,6 +178,10 @@ class Arena50LiveRoundDriver:
                 candidate_rejection = (
                     "HTTP 400" in message
                     or "USDC source decimals must be six" in message
+                    # A crossed/inverted two-sided quote is unusable for this
+                    # candidate. Reject it and continue discovery; never repair
+                    # or reverse bid/ask values.
+                    or "invalid two-sided market" in message
                 )
                 if not candidate_rejection:
                     raise
