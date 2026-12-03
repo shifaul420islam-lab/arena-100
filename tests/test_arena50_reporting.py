@@ -48,12 +48,22 @@ class Arena50ReportingTests(unittest.TestCase):
     def setUp(self):
         accounts = new_round_accounts([b.bot_id for b in BOT_CATALOG], "R2a")
         self.session = Arena50RoundSession("R2a", START, accounts)
+        self.session.seed_identity = {
+            "source_round": "R1g",
+            "source_artifact": "SYNTHETIC TEST FIXTURE ONLY",
+            "ranking_sha256": "0" * 64,
+            "source_file": "synthetic-test-fixture.json",
+            "source_file_sha256": "1" * 64,
+            "seeded_bot_ids": [bot.bot_id for bot in BOT_CATALOG],
+        }
         self.session.process_tick(START, [bundle()])
         self.settlement = self.session.settle("2026-12-02T01:00:00+00:00", [])
 
     def test_report_contains_50_independent_100_dollar_accounts_and_audit(self):
         report = build_round_bundle(self.session, self.settlement)
         self.assertEqual(len(report["bot_results"]), 50)
+        self.assertEqual({row["seed"] for row in report["bot_results"]}, set(range(1, 51)))
+        self.assertTrue(all(isinstance(row["round_pnl_usd"], float) for row in report["bot_results"]))
         self.assertTrue(all(row["summary"]["starting_cash_usd"] == 100.0
                             for row in report["bot_results"]))
         self.assertEqual(report["ledger"]["integrity"], "PASS")
