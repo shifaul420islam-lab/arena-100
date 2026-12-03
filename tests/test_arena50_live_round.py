@@ -10,6 +10,7 @@ from arena100.oneinch_quotes import OneInchQuoteError
 from arena100.strategies import MarketSnapshot
 from arena50.catalog import BOT_CATALOG
 from arena50.live_round import Arena50LiveRoundDriver
+from arena50.oneinch import USD_PEGGED_QUOTE_SYMBOLS
 
 NOW = 2_000_000_000
 BASE = "0x1111111111111111111111111111111111111111"
@@ -145,7 +146,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
             market, FakeLiveData(), clock=lambda: NOW,
         )
         driver.discover_and_select()
-        self.assertEqual(market.discovery_queries, ("USDC", "USDT"))
+        self.assertEqual(market.discovery_queries, USD_PEGGED_QUOTE_SYMBOLS)
 
     def test_builds_bounded_multi_coin_universe_instead_of_one_shared_pair(self):
         pairs = [
