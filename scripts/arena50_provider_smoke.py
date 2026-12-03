@@ -181,6 +181,19 @@ def main() -> None:
                 }
                 for row in first.decisions
             ],
+            "spread_gate": {
+                "status": "PASS" if first.spread_eligible_bots else "BLOCKED",
+                "eligible_bots": first.spread_eligible_bots,
+                "raw_buy_signals_before_spread": first.raw_buy_signals_before_spread,
+                "raw_buy_signals_blocked_by_spread": first.spread_blocked_raw_buy_signals,
+                "quote_spread_pct": first.quote_spread_pct,
+                "eligible_bot_ids": [
+                    row.bot_id for row in first.decisions if row.spread_passed
+                ],
+                "blocked_bot_ids": [
+                    row.bot_id for row in first.decisions if not row.spread_passed
+                ],
+            },
             "raw_strategy_buy_signals_before_spread_filter": sum(
                 row["raw_buys_before_spread_filter"]
                 for row in family_diagnostics.values()
