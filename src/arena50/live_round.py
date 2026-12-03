@@ -48,6 +48,7 @@ class StrategyPreflight:
     reference_price: float
     raw_action_before_spread_filter: str
     raw_reason_before_spread_filter: str
+    selected_market_symbol: str = ""
 
 
 @dataclass(frozen=True)
@@ -404,13 +405,37 @@ class Arena50LiveRoundDriver:
         return bundles[0], observed_at
 
     def preflight(self) -> LivePreflightReport:
-        """Fetch the market universe and report 50 read-only decisions on its primary market."""
-        bundle, observed_at = self._fetch_common_bundle()
-        # Diagnostic-only counterfactual: reveal whether strategy conditions
-        # pass when spread is neutralized. This never changes the live decision.
-        diagnostic_snapshot = replace(bundle.snapshot, spread_pct=0.0)
-        decisions = tuple(
-            StrategyPreflight(
+        """Evaluate every bot independently across the complete active market universe."""
+        bundles, observed_at = self._fetch_common_bundles()
+        if not bundles:
+            raise RuntimeError("Preflight requires at least one reconciled active market")
+        decisions_list: list[StrategyPreflight] = []
+        for spec in BOT_CATALOG:
+            market_evaluations = []
+            for candidate_bundle in bundles:
+                # Diagnostic-only counterfactual: reveal whether strategy conditions
+                # pass when spread is neutralized. It never changes the live decision.
+                diagnostic_snapshot = replace(candidate_bundle.snapshot, spread_pct=0.0)
+                signal = evaluate_entry(spec, candidate_bundle.snapshot)
+                raw_signal = evaluate_entry(spec, diagnostic_snapshot)
+                market_evaluations.append((candidate_bundle, signal, raw_signal))
+            # Choose the first market with a genuine BUY signal. If none qualifies,
+            # report the first market's HOLD reason; every market was still evaluated.
+            chosen = next(
+                (row for row in market_evaluations if row[1].action == "BUY"),
+                market_evaluations[0],
+            )
+            chosen_bundle, signal, _raw_signal = chosen
+            spread_passed = any(
+                float(item.snapshot.spread_pct) <= float(spec.parameters["spread_ceiling_pct"])
+                for item in bundles
+            )
+            raw_reference = next(
+                (row for row in market_evaluations if row[2].action == "BUY"),
+                chosen,
+            )
+            raw_signal = raw_reference[2]
+            decisions_list.append(StrategyPreflight(
                 bot_id=spec.bot_id,
                 bot_name=spec.name,
                 family=spec.family,
@@ -420,21 +445,20 @@ class Arena50LiveRoundDriver:
                 risk_per_trade_pct=float(spec.risk_per_trade_pct),
                 max_position_pct=float(spec.max_position_pct),
                 spread_ceiling_pct=float(spec.parameters["spread_ceiling_pct"]),
-                spread_passed=float(bundle.snapshot.spread_pct) <= float(spec.parameters["spread_ceiling_pct"]),
+                spread_passed=spread_passed,
                 action=(signal.action if signal.action == "BUY" else "HOLD"),
                 reason=signal.reason,
-                reference_price=float(bundle.snapshot.close),
+                reference_price=float(chosen_bundle.snapshot.close),
                 raw_action_before_spread_filter=(
                     raw_signal.action if raw_signal.action == "BUY" else "HOLD"
                 ),
                 raw_reason_before_spread_filter=raw_signal.reason,
-            )
-            for spec in BOT_CATALOG
-            for signal, raw_signal in ((
-                evaluate_entry(spec, bundle.snapshot),
-                evaluate_entry(spec, diagnostic_snapshot),
-            ),)
-        )
+                selected_market_symbol=chosen_bundle.symbol,
+            ))
+        decisions = tuple(decisions_list)
+        # Preserve legacy top-level quote/snapshot fields as the primary market;
+        # each bot decision now records the market selected from the full universe.
+        bundle = bundles[0]
         buys = sum(row.action == "BUY" for row in decisions)
         return LivePreflightReport(
             observed_at_utc=observed_at,
