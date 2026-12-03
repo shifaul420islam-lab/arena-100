@@ -433,65 +433,44 @@ class Arena50LiveRoundDriver:
         if not bundles:
             raise RuntimeError("Preflight requires at least one reconciled active market")
         decisions_list: list[StrategyPreflight] = []
+        # Preflight mirrors execution: one independent strategy decision for
+        # every bot/market pair, not one selected coin per bot.
         for spec in BOT_CATALOG:
-            market_evaluations = []
             for candidate_bundle in bundles:
-                # Diagnostic-only counterfactual: reveal whether strategy conditions
-                # pass when spread is neutralized. It never changes the live decision.
-                diagnostic_snapshot = replace(candidate_bundle.snapshot, spread_pct=0.0)
                 signal = evaluate_entry(spec, candidate_bundle.snapshot)
+                diagnostic_snapshot = replace(candidate_bundle.snapshot, spread_pct=0.0)
                 raw_signal = evaluate_entry(spec, diagnostic_snapshot)
-                market_evaluations.append((candidate_bundle, signal, raw_signal))
-            # Independently rank every genuine BUY using this bot's own strategy.
-            # If none qualifies, report its strongest raw diagnostic candidate.
-            qualifying = [row for row in market_evaluations if row[1].action == "BUY"]
-            chosen = (
-                max(qualifying, key=lambda row: _market_strength(spec, row[0].snapshot))
-                if qualifying else market_evaluations[0]
-            )
-            chosen_bundle, signal, _raw_signal = chosen
-            spread_passed = any(
-                float(item.snapshot.spread_pct) <= float(spec.parameters["spread_ceiling_pct"])
-                for item in bundles
-            )
-            raw_qualifying = [row for row in market_evaluations if row[2].action == "BUY"]
-            raw_reference = (
-                max(raw_qualifying, key=lambda row: _market_strength(spec, row[0].snapshot))
-                if raw_qualifying else chosen
-            )
-            raw_signal = raw_reference[2]
-            # evaluate_entry prioritizes the spread rejection message even when
-            # the strategy's own conditions were not met. Keep the audit reason
-            # truthful: only call this a spread block when a real BUY would
-            # otherwise have occurred on a market whose quote failed its ceiling.
-            decision_reason = (
-                signal.reason if signal.action == "BUY"
-                else (
-                    "Spread ceiling exceeded; entry blocked"
-                    if raw_signal.action == "BUY"
-                    else raw_signal.reason
+                decision_reason = (
+                    signal.reason if signal.action == "BUY"
+                    else (
+                        "Spread ceiling exceeded; entry blocked"
+                        if raw_signal.action == "BUY"
+                        else raw_signal.reason
+                    )
                 )
-            )
-            decisions_list.append(StrategyPreflight(
-                bot_id=spec.bot_id,
-                bot_name=spec.name,
-                family=spec.family,
-                variant=spec.variant,
-                entry_rule=spec.entry_rule,
-                parameters=dict(spec.parameters),
-                risk_per_trade_pct=float(spec.risk_per_trade_pct),
-                max_position_pct=float(spec.max_position_pct),
-                spread_ceiling_pct=float(spec.parameters["spread_ceiling_pct"]),
-                spread_passed=spread_passed,
-                action=(signal.action if signal.action == "BUY" else "HOLD"),
-                reason=decision_reason,
-                reference_price=float(chosen_bundle.snapshot.close),
-                raw_action_before_spread_filter=(
-                    raw_signal.action if raw_signal.action == "BUY" else "HOLD"
-                ),
-                raw_reason_before_spread_filter=raw_signal.reason,
-                selected_market_symbol=chosen_bundle.symbol,
-            ))
+                decisions_list.append(StrategyPreflight(
+                    bot_id=spec.bot_id,
+                    bot_name=spec.name,
+                    family=spec.family,
+                    variant=spec.variant,
+                    entry_rule=spec.entry_rule,
+                    parameters=dict(spec.parameters),
+                    risk_per_trade_pct=float(spec.risk_per_trade_pct),
+                    max_position_pct=float(spec.max_position_pct),
+                    spread_ceiling_pct=float(spec.parameters["spread_ceiling_pct"]),
+                    spread_passed=(
+                        float(candidate_bundle.snapshot.spread_pct)
+                        <= float(spec.parameters["spread_ceiling_pct"])
+                    ),
+                    action=(signal.action if signal.action == "BUY" else "HOLD"),
+                    reason=decision_reason,
+                    reference_price=float(candidate_bundle.snapshot.close),
+                    raw_action_before_spread_filter=(
+                        raw_signal.action if raw_signal.action == "BUY" else "HOLD"
+                    ),
+                    raw_reason_before_spread_filter=raw_signal.reason,
+                    selected_market_symbol=candidate_bundle.symbol,
+                ))
         decisions = tuple(decisions_list)
         # Preserve legacy top-level quote/snapshot fields as the primary market;
         # each bot decision now records the market selected from the full universe.
@@ -512,7 +491,7 @@ class Arena50LiveRoundDriver:
             candle_count_15m=len(bundle.candles_15m),
             candle_count_1h=len(bundle.candles_1h),
             candle_count_4h=len(bundle.candles_4h),
-            bots_evaluated=len(decisions),
+            bots_evaluated=len({row.bot_id for row in decisions}),
             buy_signals=buys,
             hold_signals=len(decisions) - buys,
             spread_eligible_bots=sum(row.spread_passed for row in decisions),
