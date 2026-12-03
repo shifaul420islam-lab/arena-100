@@ -264,6 +264,29 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertTrue(all(row.parameters and row.spread_ceiling_pct > 0 for row in report.decisions))
         self.assertTrue(all(row.action in {"BUY", "HOLD"} for row in report.decisions))
         self.assertTrue(all(row.raw_action_before_spread_filter in {"BUY", "HOLD"} for row in report.decisions))
+        self.assertEqual(report.spread_eligible_bots, sum(row.spread_passed for row in report.decisions))
+        self.assertEqual(
+            report.raw_buy_signals_before_spread,
+            sum(row.raw_action_before_spread_filter == "BUY" for row in report.decisions),
+        )
+        self.assertEqual(
+            report.spread_blocked_raw_buy_signals,
+            sum(row.raw_action_before_spread_filter == "BUY" and not row.spread_passed
+                for row in report.decisions),
+        )
+
+    def test_preflight_explicitly_reports_when_spread_blocks_all_bots(self):
+        pair = make_pair("pool-wide-spread", 500_000, 900_000)
+        live_data = FakeLiveData({"pool-wide-spread": 2.0})
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([pair]), live_data, clock=lambda: NOW,
+        )
+        report = driver.preflight()
+        self.assertEqual(report.bots_evaluated, 50)
+        self.assertEqual(report.spread_eligible_bots, 0)
+        self.assertEqual(report.buy_signals, 0)
+        self.assertEqual(report.spread_blocked_raw_buy_signals, 0)
+        self.assertTrue(all(not row.spread_passed for row in report.decisions))
         self.assertEqual(report.paper_trades_created, 0)
         self.assertEqual(report.exchange_orders_sent, 0)
         self.assertEqual(report.quote_notional_usd, 40.0)
