@@ -60,18 +60,20 @@ class FakeMarket:
     def set_tracked_pairs(self, pairs):
         self.tracked = list(pairs)
     def refresh(self):
-        pair = self.discovered_pairs[0]
-        selected = next(p for p in self.discovered_pairs
-                        if p.pair_address == self.tracked[0].pair_address)
-        row = SimpleNamespace(
-            chain_id=selected.chain_id, pair_address=selected.pair_address,
-            price_usd=100.0, liquidity_usd=selected.liquidity_usd,
-            volume_24h_usd=selected.volume_24h_usd,
-        )
-        self.last_observed[(row.chain_id, row.pair_address)] = row
-        return [row]
+        rows = []
+        for tracked in self.tracked:
+            selected = next(p for p in self.discovered_pairs
+                            if p.pair_address == tracked.pair_address)
+            row = SimpleNamespace(
+                chain_id=selected.chain_id, pair_address=selected.pair_address,
+                price_usd=100.0, liquidity_usd=selected.liquidity_usd,
+                volume_24h_usd=selected.volume_24h_usd,
+            )
+            self.last_observed[(row.chain_id, row.pair_address)] = row
+            rows.append(row)
+        return rows
     def health(self, max_age_seconds=45):
-        return {"healthy": True, "fresh_pairs": 1}
+        return {"healthy": True, "fresh_pairs": len(self.tracked)}
 
 
 class FakeLiveData:
@@ -124,6 +126,24 @@ class FakeLiveData:
 
 
 class Arena50LiveRoundTests(unittest.TestCase):
+    def test_builds_bounded_multi_coin_universe_instead_of_one_shared_pair(self):
+        pairs = [
+            make_pair(f"pool-{index}", 500_000-index*1000, 900_000-index*1000)
+            for index in range(1, 5)
+        ]
+        market = FakeMarket(pairs)
+        driver = Arena50LiveRoundDriver(
+            market, FakeLiveData(), clock=lambda: NOW,
+        )
+        driver.discover_and_select()
+        self.assertEqual(len(driver.selected_pairs), 4)
+        self.assertEqual(len(market.tracked), 4)
+        self.assertEqual(driver.market_selection_diagnostics["active_market_count"], 4)
+        self.assertEqual(
+            {pair.pair_address for pair in driver.selected_pairs},
+            {pair.pair_address for pair in pairs},
+        )
+
     def test_selects_highest_liquidity_supported_usdc_pair_deterministically(self):
         low = make_pair("pool-low", 50_000, 900_000)
         high = make_pair("pool-high", 200_000, 100_000)
