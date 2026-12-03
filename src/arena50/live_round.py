@@ -27,6 +27,7 @@ from .live_data import CandleQuoteMismatchError
 # Probe a wider liquidity-ranked sample before choosing the tightest
 # reconciled executable route. This is a discovery cap, not a spread relaxation.
 MAX_EXECUTABLE_MARKET_CANDIDATES = 30
+MAX_ACTIVE_MARKET_UNIVERSE = 8
 
 
 @dataclass(frozen=True)
@@ -126,6 +127,7 @@ class Arena50LiveRoundDriver:
         self.checkpoint_path = checkpoint_path
         self.clock = clock
         self.selected_pair: Any | None = None
+        self.selected_pairs: list[Any] = []
         self.market_selection_diagnostics: dict[str, Any] = {
             "status": "NOT_RUN",
             "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
@@ -230,9 +232,11 @@ class Arena50LiveRoundDriver:
             str(row[2].chain_id), str(row[2].pair_address).lower(),
         ))
         self.selected_pair = None
-        selected_spread = None
-        selected_spread_eligible_bots = 0
+        self.selected_pairs = []
+        accepted: list[tuple[int, float, Any]] = []
         for eligible_count, spread, candidate in quoted:
+            if len(accepted) >= MAX_ACTIVE_MARKET_UNIVERSE:
+                break
             try:
                 self.live_data.fetch(
                     candidate, int(self.clock()), self.quote_notional_usd
@@ -244,10 +248,15 @@ class Arena50LiveRoundDriver:
                     "reason": str(exc),
                 })
                 continue
-            self.selected_pair = candidate
-            selected_spread = spread
-            selected_spread_eligible_bots = eligible_count
-            break
+            accepted.append((eligible_count, spread, candidate))
+        if accepted:
+            self.selected_pairs = [row[2] for row in accepted]
+            self.selected_pair = self.selected_pairs[0]
+            selected_spread = accepted[0][1]
+            selected_spread_eligible_bots = accepted[0][0]
+        else:
+            selected_spread = None
+            selected_spread_eligible_bots = 0
         if self.selected_pair is None:
             self.market_selection_diagnostics = {
                 "status": "NO_RECONCILED_CANDIDATE",
@@ -270,6 +279,13 @@ class Arena50LiveRoundDriver:
             "quoted_candidates": len(quoted),
             "selected_pair": self.selected_pair.pair_address,
             "selected_symbol": f"{self.selected_pair.base_symbol}/{self.selected_pair.quote_symbol}",
+            "active_market_universe": [
+                {"pair_address": pair.pair_address,
+                 "symbol": f"{pair.base_symbol}/{pair.quote_symbol}"}
+                for pair in self.selected_pairs
+            ],
+            "active_market_count": len(self.selected_pairs),
+            "active_market_limit": MAX_ACTIVE_MARKET_UNIVERSE,
             "selected_spread_pct": selected_spread,
             "selected_spread_eligible_bots": selected_spread_eligible_bots,
             "candidate_quotes": quote_diagnostics,
@@ -277,36 +293,49 @@ class Arena50LiveRoundDriver:
             "selection_rule": "most bots passing unchanged spread ceilings using discovery-time candidate quotes only; final entry eligibility is recomputed from the fresh shared snapshot quote",
         }
         self.market.set_tracked_pairs([
-            TrackedPair(self.selected_pair.chain_id, self.selected_pair.pair_address)
+            TrackedPair(pair.chain_id, pair.pair_address)
+            for pair in self.selected_pairs
         ])
         return self.selected_pair
 
-    def _fetch_common_bundle(self):
-        pair = self.selected_pair or self.discover_and_select()
+    def _fetch_common_bundles(self):
+        if not self.selected_pairs:
+            self.discover_and_select()
+        pairs = list(self.selected_pairs)
         observations = self.market.refresh()
-        key = (pair.chain_id, pair.pair_address)
-        matching = [row for row in observations
-                    if (row.chain_id, row.pair_address) == key]
-        if len(matching) != 1:
-            raise RuntimeError("Selected DexScreener pair was not refreshed exactly once")
+        by_key = {(row.chain_id, row.pair_address): row for row in observations}
+        if len(by_key) != len(pairs):
+            raise RuntimeError("DexScreener did not refresh every active market exactly once")
         health = self.market.health(max_age_seconds=45)
-        if not health["healthy"] or health["fresh_pairs"] != 1:
-            raise RuntimeError("DexScreener observation is stale or incomplete")
-        now_seconds = int(self.clock())
-        bundle = self.live_data.fetch(pair, now_seconds, self.quote_notional_usd)
-        dex_price = float(matching[0].price_usd)
-        route_mid = float(bundle.quote.mid_price)
-        relative_gap = abs(dex_price - route_mid) / route_mid
-        if relative_gap > 0.10:
-            raise RuntimeError(
-                "DexScreener pool price and 1inch aggregate route diverge by more than 10%"
-            )
-        # Timestamp only after all providers return. This avoids passing an
-        # older caller timestamp to a quote which was observed during fetching.
+        if not health["healthy"] or health["fresh_pairs"] != len(pairs):
+            raise RuntimeError("One or more active DexScreener observations are stale or incomplete")
+        bundles = []
+        for pair in pairs:
+            key = (pair.chain_id, pair.pair_address)
+            matching = by_key.get(key)
+            if matching is None:
+                raise RuntimeError(f"Active market missing from fresh observations: {pair.pair_address}")
+            bundle = self.live_data.fetch(pair, int(self.clock()), self.quote_notional_usd)
+            dex_price = float(matching.price_usd)
+            route_mid = float(bundle.quote.mid_price)
+            relative_gap = abs(dex_price - route_mid) / route_mid
+            if relative_gap > 0.10:
+                raise RuntimeError(
+                    f"DexScreener pool/1inch route divergence exceeds 10% for {pair.pair_address}"
+                )
+            bundles.append(bundle)
+        observed_epoch = max(
+            [self.clock(), *(bundle.quote.observed_at_seconds for bundle in bundles)]
+        )
         observed_at = datetime.fromtimestamp(
-            max(self.clock(), bundle.quote.observed_at_seconds), tz=timezone.utc
+            observed_epoch, tz=timezone.utc
         ).isoformat()
-        return bundle, observed_at
+        return bundles, observed_at
+
+    def _fetch_common_bundle(self):
+        bundles, observed_at = self._fetch_common_bundles()
+        # Retain the single-bundle interface for read-only preflight displays.
+        return bundles[0], observed_at
 
     def preflight(self) -> LivePreflightReport:
         """Fetch one fresh market snapshot and evaluate 50 bots without trading."""
@@ -392,17 +421,19 @@ class Arena50LiveRoundDriver:
             raise RuntimeError("Paper tick blocked: paper_enabled must be explicitly true")
         if self.session is None:
             raise RuntimeError("Paper tick requires an initialized 50-account round session")
-        bundle, observed_at = self._fetch_common_bundle()
-        results = self.session.process_tick(observed_at, [bundle])
+        bundles, observed_at = self._fetch_common_bundles()
+        results = self.session.process_tick(observed_at, bundles)
         if self.checkpoint_path:
             save_checkpoint(self.session, self.checkpoint_path)
         return {
             "round_id": self.session.round_id,
             "observed_at_utc": observed_at,
-            "symbol": bundle.symbol,
+            "symbol": self.selected_pair and f"{self.selected_pair.base_symbol}/{self.selected_pair.quote_symbol}",
+            "markets_processed": [bundle.symbol for bundle in bundles],
+            "market_count": len(bundles),
             "bots_processed": len({row.bot_id for row in results}),
             "paper_trades_created": sum(row.trade_id is not None for row in results),
             "exchange_orders_sent": 0,
-            "quote_notional_usd": bundle.quote.notional_usd,
+            "quote_notional_usd_per_market": [bundle.quote.notional_usd for bundle in bundles],
             "actions": [asdict(row) for row in results],
         }
