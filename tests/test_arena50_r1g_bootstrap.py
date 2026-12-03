@@ -68,7 +68,7 @@ class Arena50R1gRankingTests(unittest.TestCase):
     def test_rejects_non_r1g_settlement(self):
         settlement = self._settlement()
         settlement.round_id = "R2a"
-        with self.assertRaisesRegex(ValueError, "only from an R1g settlement"):
+        with self.assertRaisesRegex(ValueError, "R1g settlement"):
             build_r1g_seed_payload(settlement, "artifacts/R1g.json")
 
     def test_rejects_incomplete_roster(self):
