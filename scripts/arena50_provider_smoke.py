@@ -31,7 +31,7 @@ def main() -> None:
             "WBTC USDC", "USDC WBTC", "LINK USDC", "USDC LINK",
             "AAVE USDC", "USDC AAVE",
         ),
-        max_token_expansions=0,
+        max_token_expansions=30,
     ).collect()
 
     has_1inch_key = bool(os.environ.get("ONEINCH_API_KEY", "").strip())
