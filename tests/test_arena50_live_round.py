@@ -162,12 +162,12 @@ class Arena50LiveRoundTests(unittest.TestCase):
             market, FakeLiveData(), clock=lambda: NOW,
         )
         driver.discover_and_select()
-        self.assertEqual(len(driver.selected_pairs), 4)
+        self.assertEqual(len(driver.selected_pairs), 3)
         self.assertEqual(len(market.tracked), 4)
-        self.assertEqual(driver.market_selection_diagnostics["active_market_count"], 4)
+        self.assertEqual(driver.market_selection_diagnostics["active_market_count"], 3)
         self.assertEqual(
             {pair.pair_address for pair in driver.selected_pairs},
-            {pair.pair_address for pair in pairs},
+            {pair.pair_address for pair in pairs[:3]},
         )
 
     def test_deduplicates_same_base_token_across_different_pool_quote_assets(self):
@@ -268,9 +268,11 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "pool-4")
-        self.assertEqual(len(live_data.quote_calls), 10)
+        self.assertEqual(len(live_data.quote_calls), 8)
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
-        self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 30)
+        self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 12)
+        self.assertEqual(driver.market_selection_diagnostics["candle_probe_limit"], 3)
+        self.assertEqual(driver.market_selection_diagnostics["candle_candidates_probed"], 3)
 
     def test_skips_unverified_stable_quote_metadata_and_tries_next_market(self):
         unverified = make_pair("pool-unverified-stable", 500_000, 900_000)
