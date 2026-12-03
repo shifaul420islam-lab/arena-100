@@ -58,6 +58,35 @@ class FakeOpener:
 
 
 class Arena50StableQuoteTests(unittest.TestCase):
+    def test_resolves_trusted_usdc_token_on_chain_and_caches_it(self):
+        urls = []
+
+        def opener(request, timeout=15):
+            urls.append(request.full_url)
+            return FakeResponse([
+                {
+                    "symbol": "USDC", "address": USDT, "decimals": 18,
+                    "tags": ["PEG:USD"], "rating": 100,
+                    "blacklisted": False, "tradingRestricted": False,
+                    "isFoT": False,
+                },
+                {
+                    "symbol": "USDC", "address": BASE, "decimals": 18,
+                    "tags": [], "rating": 999,
+                },
+            ])
+
+        provider = Arena50OneInchQuoteProvider(
+            api_key="test-key", opener=opener, clock=lambda: 2_000_000_000,
+            sleeper=lambda _: None,
+        )
+        first = provider.get_usdc_token("bsc")
+        second = provider.get_usdc_token("bsc")
+        self.assertEqual(first, second)
+        self.assertEqual(first["address"], USDT)
+        self.assertEqual(len(urls), 1)
+        self.assertIn("/token/v1.7/56/search?", urls[0])
+
     def test_usdt_route_uses_verified_token_decimals_not_usdc_assumption(self):
         opener = FakeOpener()
         provider = Arena50OneInchQuoteProvider(
