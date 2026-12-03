@@ -1439,7 +1439,7 @@
     "audit_gate_status": "FAIL",
     "knockout_seed_count": 50,
     "known_competitor_count": 50,
-    "unresolved_seed_slots": 0,
+    "unresolved_seed_slots": 50,
     "note": "R1g is the only permitted seed source, but its original report has not been supplied and verified. No official seed order exists yet; all 50 seed and rank fields remain null.",
     "opening_byes": 14,
     "opening_matches": 18,
