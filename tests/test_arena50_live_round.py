@@ -145,7 +145,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
             market, FakeLiveData(), clock=lambda: NOW,
         )
         driver.discover_and_select()
-        self.assertEqual(market.discovery_queries, ("USDC",))
+        self.assertEqual(market.discovery_queries, ("USDC", "USDT"))
 
     def test_builds_bounded_multi_coin_universe_instead_of_one_shared_pair(self):
         pairs = [
