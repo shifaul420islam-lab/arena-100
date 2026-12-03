@@ -92,7 +92,12 @@ class Arena50LiveRoundOrchestrator:
             self.sleep(remaining)
         if self.wall_clock() < ends_epoch:
             raise RuntimeError("Scheduler could not reach the official round end")
-        bundles, observed_at = self.driver._fetch_common_bundles()
+        if hasattr(self.driver, "_fetch_common_bundles"):
+            bundles, observed_at = self.driver._fetch_common_bundles()
+        else:
+            # Backward-compatible adapter for deterministic orchestration tests.
+            bundle, observed_at = self.driver._fetch_common_bundle()
+            bundles = [bundle]
         observed = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
         if observed.timestamp() < ends_epoch:
             raise RuntimeError("Final market observation predates the scheduled round end")
