@@ -81,14 +81,14 @@ def main() -> None:
         # Do not hard-code coin tickers. Expand DexScreener's rolling
         # profile/boost token feeds into the broad available pool universe.
         # Search by quote asset only; base-coin selection remains unrestricted.
-        queries=("USDC",),
+        queries=("USDC", "USDT"),
         max_token_expansions=250,
     ).collect()
 
     has_1inch_key = bool(os.environ.get("ONEINCH_API_KEY", "").strip())
     candidates = []
     for pair in discovery.observations:
-        if pair.quote_symbol.upper() != "USDC":
+        if pair.quote_symbol.upper() not in {"USDC", "USDT"}:
             continue
         if pair.base_symbol.upper() in STABLE_BASE_SYMBOLS:
             continue
