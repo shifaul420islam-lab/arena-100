@@ -84,6 +84,13 @@ class Arena50R1gRankingTests(unittest.TestCase):
         self.assertEqual(payload["rankings"][0]["bot_id"], BOT_CATALOG[48].bot_id)
         self.assertEqual(payload["rankings"][1]["bot_id"], BOT_CATALOG[46].bot_id)
 
+    def test_refuses_official_seeds_when_every_bot_forfeits(self):
+        settlement = self._settlement()
+        for row in settlement.bot_results:
+            row.qualified = False
+        with self.assertRaisesRegex(ValueError, "no qualified competitors"):
+            build_r1g_seed_payload(settlement, "artifacts/R1g.json")
+
     def test_rejects_non_r1g_settlement(self):
         settlement = self._settlement()
         settlement.round_id = "R2a"
