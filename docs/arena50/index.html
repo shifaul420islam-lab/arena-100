@@ -24,7 +24,7 @@ h1{font-size:clamp(28px,5vw,54px);line-height:1.02;letter-spacing:-.045em;margin
 </style></head><body><main class="wrap">
 <div class="top"><div class="brand">ARENA <b>50</b> / TOURNAMENT CONTROL</div><div class="tag" id="statusTag">● NOT STARTED</div></div>
 <h1>50 BOTS. <span>ONE CHAMPION.</span></h1><p class="sub">TOURNAMENT 03 · $100 USDT fresh paper bankroll per bot, per 60-minute knockout round</p>
-<div class="banner"><div><strong><i class="dot"></i><span id="roundName">Waiting for Round 1</span></strong><small id="roundMeta">The tournament has not started. No performance figures are being invented.</small></div><div class="pill" id="updated">NO DATA YET</div></div>
+<div class="banner"><div><strong><i class="dot"></i><span id="roundName">Waiting for Round 1</span></strong><small id="roundMeta">The tournament has not started. No performance figures are being invented.</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="pill" id="updated">NO DATA YET</div><div class="pill" id="auditFreshnessTop">AUDIT CHECK PENDING</div></div></div>
 <div class="grid">
 <div class="card"><div class="label">Entrants</div><div class="value" id="entrants">50</div><div class="hint">Independent accounts</div></div>
 <div class="card"><div class="label">Active bots</div><div class="value" id="active">0</div><div class="hint">Currently competing</div></div>
@@ -103,8 +103,11 @@ function renderLiveAudit(){
  // Provider audits run every 30 minutes; allow 15 minutes of scheduling/queue delay.
  const stale=ageMs<0||ageMs>45*60000;
  const freshness=!Number.isFinite(generated)?"Timestamp missing":ageMs<0?"Timestamp is in the future":stale?"Audit is "+ageMinutes+" minutes old":"Audit is "+ageMinutes+" minutes old";
- $("decisionStatus").textContent=!rows.length?"NO LIVE BOT AUDIT":(stale?"STALE SNAPSHOT":"FRESH READ-ONLY AUDIT");
+ const freshnessStatus=!rows.length?"NO LIVE BOT AUDIT":(stale?"STALE PROVIDER AUDIT":"FRESH READ-ONLY AUDIT");
+ $("decisionStatus").textContent=freshnessStatus;
  $("decisionStatus").style.color=rows.length?(stale?"var(--amber)":"var(--green)"):"var(--muted)";
+ $("auditFreshnessTop").textContent=freshnessStatus;
+ $("auditFreshnessTop").style.color=rows.length?(stale?"var(--amber)":"var(--green)"):"var(--muted)";
  $("decisionMeta").innerHTML=[
   "Generated: "+(a.generated_at_utc?esc(a.generated_at_utc):"—"),
   "Freshness: "+esc(freshness)+" (45-minute limit; scheduled every 30 minutes)",
