@@ -99,8 +99,8 @@ class Arena50RoundSession:
             item.quote.require_fresh(int(now.timestamp()))
             if item.quote_market_id != item.quote.market_id:
                 raise ValueError("Bundle quote market identity is inconsistent")
-        # Every bot independently evaluates the full supplied market universe
-        # and receives exactly one decision per 20-second observation.
+        # Every bot independently evaluates every supplied market and receives
+        # one decision per bot/market pair. The same bot may hold several coins.
         results = self.manager.process_market_universe(
             items, timestamp, network_fees_by_symbol=fees,
         )
