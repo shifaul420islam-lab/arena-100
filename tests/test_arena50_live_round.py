@@ -169,6 +169,20 @@ class Arena50LiveRoundTests(unittest.TestCase):
             {pair.pair_address for pair in pairs},
         )
 
+    def test_deduplicates_same_base_token_across_different_pool_quote_assets(self):
+        primary = make_pair("pool-token-usdt", 500_000, 900_000)
+        duplicate = make_pair("pool-token-weth", 300_000, 500_000)
+        duplicate.base_address = primary.base_address
+        duplicate.quote_symbol = "WETH"
+        duplicate.quote_address = "0x4444444444444444444444444444444444444444"
+        market = FakeMarket([primary, duplicate])
+        driver = Arena50LiveRoundDriver(
+            market, FakeLiveData(), clock=lambda: NOW,
+        )
+        driver.discover_and_select()
+        self.assertEqual(len(driver.selected_pairs), 1)
+        self.assertEqual(driver.selected_pairs[0].pair_address, "pool-token-usdt")
+
     def test_live_tick_bundle_fetches_every_active_market_with_unique_identity(self):
         pairs = [make_pair("pool-multi-a", 500_000, 900_000),
                  make_pair("pool-multi-b", 400_000, 800_000)]
