@@ -49,7 +49,7 @@ h1{font-size:clamp(28px,5vw,54px);line-height:1.02;letter-spacing:-.045em;margin
  <div class="panel"><h2>TOURNAMENT 03 — OFFICIAL RULES</h2>
  <ul>
  <li>Fresh $100 USDT paper bankroll for every bot in every 60-minute knockout round. Round scores are added separately; no compounded running bankroll.</li>
- <li>Only R1g supplies accepted seeding results. R1g remains accepted even though its audit gate is marked FAIL.</li>
+ <li>R1g is the only permitted seed source, but it is NOT accepted yet: the original R1g report and all 50 verified rank-to-bot identities are still required. No official seed order or knockout bracket exists.</li>
  <li>50 entrants → 32 → 16 → 8 → 4 → 2 → champion. In R2a, seeds 1–14 receive byes and seeds 15–50 play 18 matches. R3a–R7b then follow the 32 → 16 → 8 → 4 → 2 → 1 bracket.</li>
  <li>No qualifying trade means a forfeit. Otherwise, higher round P&amp;L wins; a tie goes to the higher seed.</li>
  <li>From the quarterfinals onward, a standing winner must be profitable and participation-qualified.</li>
@@ -58,10 +58,10 @@ h1{font-size:clamp(28px,5vw,54px);line-height:1.02;letter-spacing:-.045em;margin
  <li>Fees: 0.5% per buy and 0.5% per sale, plus configured network fees. Simulated slippage is zero; observed market prices can move beyond stop/TP triggers.</li>
  <li>Eight random-selection controls, one active BUZZ-DIP rule control and one cash reference remain outside the winner pool. Tape must distinguish competitor, random and rule executions.</li>
  <li>Official scope only: R1g, R2a, R3a, R4a, R5a, R6a and R7b. Brackets, charts, profiles, P&amp;L rankings and trade filters must use this scope.</li>
- <li>All seven packaged audit gates show FAIL. Ledger-integrity checks show PASS. Accepted official results remain visible beside warnings.</li>
+ <li>Audit-gate failures remain visible; ledger-integrity PASS does not approve seeding or tournament results. No official round results are accepted until the required source and verification checks pass.</li>
  <li>No real wallets, private keys or exchange execution.</li>
  </ul>
- <div id="scopeWarning" class="empty">50 entrants: 14 opening byes + 18 matches = 32 advancing bots. Seed order remains pending verification from the original R1g report.</div>
+ <div id="scopeWarning" class="empty">50 configured bot profiles: 14 opening byes + 18 matches = 32 advancing bots once seeding is verified. R1g source report missing; all 50 official seed/rank positions remain unassigned.</div>
  <div id="auditInfo" class="empty">Waiting for verified run metadata.</div>
  </div></section>
 <div class="foot">ARENA 50 · Independent paper-trading experiment. Dashboard values are read from tournament JSON; this page never fabricates results. <span id="sourceStatus">Loading tournament data…</span></div>
@@ -97,18 +97,23 @@ function renderStrategies(){
 }
 function renderLiveAudit(){
  const a=LIVE_AUDIT||{},p=a.strategy_preflight||{},rows=p.bot_decisions||[],q=($("decisionSearch")?.value||"").toLowerCase(),family=$("decisionFamily")?.value||"",action=$("decisionAction")?.value||"";
- const age=a.generated_at_utc?Date.now()-Date.parse(a.generated_at_utc):Infinity,stale=age>300000;
- $("decisionStatus").textContent=!rows.length?"NO LIVE BOT AUDIT":(stale?"STALE SNAPSHOT":"LIVE AUDIT AVAILABLE");
+ const generated=Date.parse(a.generated_at_utc||"");
+ const ageMs=Number.isFinite(generated)?Date.now()-generated:Infinity;
+ const ageMinutes=Math.floor(ageMs/60000);
+ // Provider audits run every 30 minutes; allow 15 minutes of scheduling/queue delay.
+ const stale=ageMs<0||ageMs>45*60000;
+ const freshness=!Number.isFinite(generated)?"Timestamp missing":ageMs<0?"Timestamp is in the future":stale?"Audit is "+ageMinutes+" minutes old":"Audit is "+ageMinutes+" minutes old";
+ $("decisionStatus").textContent=!rows.length?"NO LIVE BOT AUDIT":(stale?"STALE SNAPSHOT":"FRESH READ-ONLY AUDIT");
  $("decisionStatus").style.color=rows.length?(stale?"var(--amber)":"var(--green)"):"var(--muted)";
  $("decisionMeta").innerHTML=[
   "Generated: "+(a.generated_at_utc?esc(a.generated_at_utc):"—"),
+  "Freshness: "+esc(freshness)+" (45-minute limit; scheduled every 30 minutes)",
   "Market: "+esc(a.dexscreener?.selected_symbol||"Not selected"),
   "Bots audited: "+rows.length+"/50",
   "Actual BUY: "+(p.first_tick_buy_signals??"—"),
   "Counterfactual BUY: "+(p.raw_strategy_buy_signals_before_spread_filter??"—"),
   "Paper trades: "+(a.paper_trades_created??"—"),
-  "Exchange orders: "+(a.orders_sent??"—"),
-  stale?"Snapshot older than 5 minutes":"Timestamp within 5 minutes"
+  "Exchange orders: "+(a.orders_sent??"—")
  ].map(x=>'<span>'+x+'</span>').join("");
  const filtered=rows.filter(b=>(!q||(b.bot_id+" "+b.bot_name).toLowerCase().includes(q))&&(!family||b.family===family)&&(!action||(action==="BLOCKED"?(b.counterfactual_without_spread?.action==="BUY"&&b.actual_decision?.action!=="BUY"):b.actual_decision?.action===action)));
  $("decisionCount").textContent=filtered.length+" of "+rows.length+" bot decision records";
