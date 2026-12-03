@@ -233,13 +233,13 @@ class Arena50LiveDataTests(unittest.TestCase):
             cached.fetch(pair(), NOW, 40.0)
         self.assertEqual(cached._cache, {})
 
-    def test_rejects_non_usdc_pair_before_fetching(self):
+    def test_rejects_unverified_stable_quote_before_fetching(self):
         candle_client = FakeCandleClient()
         service = Arena50LiveMarketData(
             FakeQuoteProvider(), candle_client, clock=lambda: NOW
         )
         with self.assertRaisesRegex(ValueError, "USD-pegged stable quote"):
-            service.fetch(pair("DAI"), NOW, 100.0)
+            service.fetch(pair("EURC"), NOW, 100.0)
         self.assertEqual(candle_client.calls, [])
 
     def test_rejects_quote_timestamp_in_future_after_network_fetch(self):
