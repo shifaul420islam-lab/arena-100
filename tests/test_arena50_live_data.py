@@ -65,7 +65,25 @@ def pair(quote_symbol="USDC"):
     )
 
 
+class FakeUSDCResolverQuoteProvider(FakeQuoteProvider):
+    def get_usdc_token(self, chain_id):
+        return {"address": USDC, "symbol": "USDC", "decimals": 6}
+
+
 class Arena50LiveDataTests(unittest.TestCase):
+    def test_nonstable_pool_quote_uses_canonical_usdc_route(self):
+        market = pair("WETH")
+        market.quote_address = "0x3333333333333333333333333333333333333333"
+        candle_client = FakeCandleClient()
+        quote_provider = FakeUSDCResolverQuoteProvider()
+        service = Arena50LiveMarketData(
+            quote_provider, candle_client, clock=lambda: NOW
+        )
+        quote = service.quote(market, NOW, 40.0)
+        self.assertEqual(quote.quote_symbol, "USDC")
+        self.assertEqual(quote.quote_address.lower(), USDC.lower())
+        self.assertEqual(quote.market_id, ROUTE_ID)
+
     def test_quote_only_probe_does_not_request_candles(self):
         candle_client = FakeCandleClient()
         quote_provider = FakeQuoteProvider()
