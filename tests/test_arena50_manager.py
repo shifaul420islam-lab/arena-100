@@ -96,7 +96,7 @@ class Arena50ManagerTests(unittest.TestCase):
         self.assertEqual(next(r.action for r in second if r.bot_id == bot), "SELL")
         self.assertAlmostEqual(self.accounts[bot].trades[-1].price, 103.0)
 
-    def test_each_bot_can_select_a_different_coin_from_market_universe(self):
+    def test_every_bot_evaluates_every_coin_and_can_share_the_same_coin(self):
         weak = snap(ema_fast=90, ema_slow=100, ema_long=110,
                     volume_ratio=.1, momentum_15m=-.5, momentum_1h=-.5,
                     momentum_4h=-.5, breakout_pct=0, rsi=95,
@@ -114,11 +114,45 @@ class Arena50ManagerTests(unittest.TestCase):
         ]
         rows = self.manager.process_market_universe(
             items, "2026-12-02T00:00:00+00:00")
-        self.assertEqual(len(rows), 50)
-        self.assertEqual(len({row.bot_id for row in rows}), 50)
+        self.assertEqual(len(rows), 100)
+        self.assertEqual(len({(row.bot_id, row.symbol) for row in rows}), 100)
+        self.assertEqual(sum(row.symbol == "COIN-A/USDC" for row in rows), 50)
+        self.assertEqual(sum(row.symbol == "COIN-B/USDT" for row in rows), 50)
         self.assertTrue(all(row.symbol == "COIN-B/USDT" for row in rows
                             if row.action == "BUY"))
         self.assertTrue(any(row.action == "BUY" for row in rows))
+
+    def test_bot_can_hold_multiple_coins_and_same_coin_can_be_bought_by_many(self):
+        q1 = quote(1796169600, market_id="chain:pool-one")
+        q2 = quote(1796169600, market_id="chain:pool-two")
+        good1 = snap(spread_pct=q1.spread_pct)
+        good2 = snap(spread_pct=q2.spread_pct)
+        items = [
+            __import__("types").SimpleNamespace(
+                symbol="COIN-ONE/USDC", snapshot=good1, quote=q1,
+                quote_market_id=q1.market_id),
+            __import__("types").SimpleNamespace(
+                symbol="COIN-TWO/USDC", snapshot=good2, quote=q2,
+                quote_market_id=q2.market_id),
+        ]
+        rows = self.manager.process_market_universe(
+            items, "2026-12-02T00:00:00+00:00")
+        self.assertEqual(len(rows), 100)
+        self.assertEqual(len({(row.bot_id, row.symbol) for row in rows}), 100)
+        for symbol in ("COIN-ONE/USDC", "COIN-TWO/USDC"):
+            buys = [row for row in rows if row.symbol == symbol and row.action == "BUY"]
+            self.assertGreater(len(buys), 0)
+        shared_buyers = {
+            row.bot_id for row in rows
+            if row.action == "BUY" and row.symbol == "COIN-ONE/USDC"
+        } & {
+            row.bot_id for row in rows
+            if row.action == "BUY" and row.symbol == "COIN-TWO/USDC"
+        }
+        self.assertTrue(shared_buyers)
+        self.assertTrue(any(
+            len(self.accounts[bot_id].positions) == 2 for bot_id in shared_buyers
+        ))
 
     def test_market_ranking_is_strategy_specific_not_shared(self):
         trend_bot = next(bot for bot in BOT_CATALOG if bot.family == "trend")
