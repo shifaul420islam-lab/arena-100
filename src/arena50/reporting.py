@@ -167,7 +167,7 @@ def export_round_bundle(
         )
         seed_path = target / "r1g-seeds.json"
         seed_path.write_text(
-            json.dumps(seed_payload, indent=2, sort_keys=True, allow_nan=False) + "\\n",
+            json.dumps(seed_payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
             encoding="utf-8",
         )
         files["r1g_seeds"] = str(seed_path)
