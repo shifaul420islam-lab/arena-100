@@ -26,7 +26,7 @@ from .live_data import CandleQuoteMismatchError
 
 # Probe a wider liquidity-ranked sample before choosing the tightest
 # reconciled executable route. This is a discovery cap, not a spread relaxation.
-MAX_EXECUTABLE_MARKET_CANDIDATES = 8
+MAX_EXECUTABLE_MARKET_CANDIDATES = 30
 
 
 @dataclass(frozen=True)
@@ -192,10 +192,16 @@ class Arena50LiveRoundDriver:
                 raise RuntimeError("Candidate returned an invalid executable spread")
             pool_price = float(getattr(candidate, "price_usd", quote.mid_price))
             pool_gap = abs(pool_price - quote.mid_price) / quote.mid_price
+            eligible_bot_ids = [
+                spec.bot_id for spec in BOT_CATALOG
+                if spread <= float(spec.parameters["spread_ceiling_pct"])
+            ]
             quote_row = {
                 "pair_address": candidate.pair_address,
                 "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
                 "spread_pct": spread,
+                "spread_eligible_bots": len(eligible_bot_ids),
+                "spread_eligible_bot_ids": eligible_bot_ids,
                 "liquidity_usd": float(candidate.liquidity_usd),
                 "volume_24h_usd": float(candidate.volume_24h_usd),
                 "pool_route_price_gap_pct": pool_gap * 100.0,
@@ -209,17 +215,20 @@ class Arena50LiveRoundDriver:
                     "reason": f"DexScreener pool/route price gap {pool_gap:.4%} exceeds 10%",
                 })
                 continue
-            quoted.append((spread, candidate))
-        # Lowest spread is probed first. Full candle history is fetched only
-        # until the first candidate passes candle/route reconciliation.
+            quoted.append((len(eligible_bot_ids), spread, candidate))
+        # Prefer the candidate that admits the most bots under their unchanged
+        # individual spread ceilings. Tie-break on lower spread, then liquidity.
+        # If none admit any bot, the tightest reconciled route remains diagnostic
+        # only; the spread gate still blocks every bot and no trade is forced.
         quoted.sort(key=lambda row: (
-            row[0], -float(row[1].liquidity_usd),
-            -float(row[1].volume_24h_usd),
-            str(row[1].chain_id), str(row[1].pair_address).lower(),
+            -row[0], row[1], -float(row[2].liquidity_usd),
+            -float(row[2].volume_24h_usd),
+            str(row[2].chain_id), str(row[2].pair_address).lower(),
         ))
         self.selected_pair = None
         selected_spread = None
-        for spread, candidate in quoted:
+        selected_spread_eligible_bots = 0
+        for eligible_count, spread, candidate in quoted:
             try:
                 self.live_data.fetch(
                     candidate, int(self.clock()), self.quote_notional_usd
@@ -233,6 +242,7 @@ class Arena50LiveRoundDriver:
                 continue
             self.selected_pair = candidate
             selected_spread = spread
+            selected_spread_eligible_bots = eligible_count
             break
         if self.selected_pair is None:
             self.market_selection_diagnostics = {
@@ -240,6 +250,7 @@ class Arena50LiveRoundDriver:
                 "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
             "candidates_probed": len(shortlist),
                 "quoted_candidates": len(quoted),
+                "max_spread_eligible_bots": max((row[0] for row in quoted), default=0),
                 "selected_pair": None,
                 "candidate_quotes": quote_diagnostics,
                 "rejected_candidates": rejected,
@@ -256,9 +267,10 @@ class Arena50LiveRoundDriver:
             "selected_pair": self.selected_pair.pair_address,
             "selected_symbol": f"{self.selected_pair.base_symbol}/{self.selected_pair.quote_symbol}",
             "selected_spread_pct": selected_spread,
+            "selected_spread_eligible_bots": selected_spread_eligible_bots,
             "candidate_quotes": quote_diagnostics,
             "rejected_candidates": rejected,
-            "selection_rule": "lowest reconciled executable spread; liquidity/volume tie-break",
+            "selection_rule": "most bots passing unchanged spread ceilings; lowest spread then liquidity/volume tie-break",
         }
         self.market.set_tracked_pairs([
             TrackedPair(self.selected_pair.chain_id, self.selected_pair.pair_address)
