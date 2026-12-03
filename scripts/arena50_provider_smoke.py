@@ -92,9 +92,11 @@ def main() -> None:
             clock=time.time,
         )
         first = driver.preflight()
+        # Capture diagnostics from the same first snapshot used by the bot decisions
+        # and entry-readiness fields below. The second preflight is only a cache check.
+        result["market_selection"] = driver.market_selection_diagnostics
         candle_requests_after_first = cached_data.service.candle_client.request_count
         second = driver.preflight()
-        result["market_selection"] = driver.market_selection_diagnostics
         # Selection diagnostics include quote ranking and candle reconciliation.
         # This is still a read-only preflight; no orders or paper trades are produced.
         candle_requests_after_second = cached_data.service.candle_client.request_count
