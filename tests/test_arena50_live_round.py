@@ -329,6 +329,28 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertIn("Ask cannot be below bid", rejected[0]["reason"])
         self.assertIn("pool-valid-after-crossed", live_data.fetch_calls)
 
+    def test_skips_crossed_quote_on_fresh_post_candle_requote(self):
+        crossed = make_pair("pool-crossed-after-candles", 500_000, 900_000)
+        valid = make_pair("pool-valid-after-requote", 300_000, 500_000)
+        live_data = FakeLiveData()
+        original_fetch = live_data.fetch
+
+        def fetch_with_crossed_requote(pair, now_seconds, quote_notional_usd):
+            if pair.pair_address == "pool-crossed-after-candles":
+                raise OneInchQuoteError(
+                    "1inch returned an invalid two-sided market: Ask cannot be below bid"
+                )
+            return original_fetch(pair, now_seconds, quote_notional_usd)
+
+        live_data.fetch = fetch_with_crossed_requote
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([crossed, valid]), live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-valid-after-requote")
+        self.assertIn("Fresh executable route rejected",
+                      driver.market_selection_diagnostics["rejected_candidates"][0]["reason"])
+
     def test_skips_candidate_without_executable_1inch_route(self):
         no_route = make_pair("pool-no-route", 500_000, 900_000)
         valid = make_pair("pool-valid-route", 300_000, 500_000)
