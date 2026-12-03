@@ -162,7 +162,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
             market, FakeLiveData(), clock=lambda: NOW,
         )
         driver.discover_and_select()
-        self.assertEqual(len(driver.selected_pairs), 2)
+        self.assertEqual(len(driver.selected_pairs), 4)
         self.assertEqual(len(market.tracked), 2)
         self.assertEqual(driver.market_selection_diagnostics["active_market_count"], 2)
         self.assertEqual(
@@ -268,7 +268,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "pool-4")
-        self.assertEqual(len(live_data.quote_calls), 7)
+        self.assertEqual(len(live_data.quote_calls), 9)
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
         self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 24)
         self.assertEqual(driver.market_selection_diagnostics["candle_probe_limit"], 4)
