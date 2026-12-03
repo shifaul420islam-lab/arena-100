@@ -8,16 +8,16 @@
         "symbol": "SOL/WETH"
       }
     ],
-    "eligible_pairs": 71,
-    "liquidity_usd": 686966.39,
+    "eligible_pairs": 76,
+    "liquidity_usd": 685470.99,
     "market_universe_status": "SINGLE_ELIGIBLE_MARKET",
-    "raw_pairs": 277,
+    "raw_pairs": 284,
     "refresh_status": "PASS",
     "selected_chain": "base",
     "selected_pair": "0xab07dE353E15b80fa3B4224D5C8fDF3Ac9F50670",
     "selected_symbol": "SOL/USDC@base:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
     "status": "PASS",
-    "volume_24h_usd": 3749998.75
+    "volume_24h_usd": 4813018.42
   },
   "entry_readiness": {
     "bots_evaluated": 50,
@@ -25,9 +25,9 @@
     "maximum_bot_spread_ceiling_pct": 0.29,
     "note": "This is only the live entry-gate status, not official tournament authorization. R1g seed verification and explicit paper-round authorization remain separate requirements.",
     "paper_trades_created": 0,
-    "raw_buy_signals_blocked_by_spread": 0,
+    "raw_buy_signals_blocked_by_spread": 3,
     "spread_eligible_bots": 0,
-    "spread_pct": 0.573351460985683,
+    "spread_pct": 0.5840782702140582,
     "status": "BLOCKED_NO_SPREAD_ELIGIBLE_BOTS"
   },
   "geckoterminal": {
@@ -40,7 +40,7 @@
     "candles_4h": 249,
     "status": "PASS"
   },
-  "generated_at_utc": "2026-12-03T12:07:25Z",
+  "generated_at_utc": "2026-12-03T13:06:48Z",
   "market_selection": {
     "active_market_count": 1,
     "active_market_limit": 1,
@@ -54,81 +54,81 @@
     "candidate_quote_role": "Discovery-time quote used only to rank candidate markets; it is not the fresh quote used for bot entry decisions.",
     "candidate_quotes": [
       {
-        "liquidity_usd": 7632221.13,
+        "liquidity_usd": 7649026.53,
         "pair_address": "0xD0e226f674bBf064f54aB47F42473fF80DB98CBA",
-        "pool_route_price_gap_pct": 0.308551036478036,
+        "pool_route_price_gap_pct": 0.3145615078467865,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 0.6324422630504147,
+        "spread_pct": 0.6145677462454046,
         "symbol": "ETH/WBNB",
-        "volume_24h_usd": 8850599.99
+        "volume_24h_usd": 12457180.0
       },
       {
-        "liquidity_usd": 910173.18,
+        "liquidity_usd": 902032.58,
         "pair_address": "0xbFFEc96e8f3b5058B1817c14E4380758Fada01EF",
-        "pool_route_price_gap_pct": 0.29734118070451243,
+        "pool_route_price_gap_pct": 0.041610405543696515,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 0.7594133466634684,
+        "spread_pct": 0.6873590600982887,
         "symbol": "SOL/WBNB",
-        "volume_24h_usd": 1473196.74
+        "volume_24h_usd": 1766216.2
       },
       {
-        "liquidity_usd": 686966.39,
+        "liquidity_usd": 685470.99,
         "pair_address": "0xab07dE353E15b80fa3B4224D5C8fDF3Ac9F50670",
-        "pool_route_price_gap_pct": 0.3457395119048705,
+        "pool_route_price_gap_pct": 0.0015489713529248266,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 0.6296787546424264,
+        "spread_pct": 0.5429977410460761,
         "symbol": "SOL/WETH",
-        "volume_24h_usd": 3749998.75
+        "volume_24h_usd": 4813018.42
       },
       {
-        "liquidity_usd": 517487.15,
-        "pair_address": "0x1Afbd234f86FBa1F8E9E3766713E5592A84BD638",
-        "pool_route_price_gap_pct": 2.952219508328333,
-        "quote_status": "PASS",
-        "spread_eligible_bot_ids": [],
-        "spread_eligible_bots": 0,
-        "spread_pct": 1.1319536266924293,
-        "symbol": "NaiWa/USDT",
-        "volume_24h_usd": 22416462.11
-      },
-      {
-        "liquidity_usd": 177375.8,
+        "liquidity_usd": 177222.52,
         "pair_address": "0x9E7809C21BA130c1A51C112928eA6474D9a9Ae3C",
-        "pool_route_price_gap_pct": 0.1751366900614208,
+        "pool_route_price_gap_pct": 0.46460330444323084,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 2.6401067629666333,
+        "spread_pct": 2.495644919836725,
         "symbol": "BNB/WETH",
-        "volume_24h_usd": 32378.81
+        "volume_24h_usd": 34341.83
       },
       {
-        "liquidity_usd": 126535.74,
+        "liquidity_usd": 125411.0,
         "pair_address": "0xdaf544bCAB17E2dCD293C3Af28e67C7E8b5A49EE",
-        "pool_route_price_gap_pct": 0.327622545880838,
+        "pool_route_price_gap_pct": 0.6330598885997873,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 0.9840732934649559,
+        "spread_pct": 0.831016151344958,
         "symbol": "SOL/WETH",
-        "volume_24h_usd": 72127.29
+        "volume_24h_usd": 74821.36
+      },
+      {
+        "liquidity_usd": 125268.64,
+        "pair_address": "0x019C29d5C97f8CBAa67013E2Cf4b6506a5cf183a",
+        "pool_route_price_gap_pct": 0.03682657879766601,
+        "quote_status": "PASS",
+        "spread_eligible_bot_ids": [],
+        "spread_eligible_bots": 0,
+        "spread_pct": 1.1200020956704158,
+        "symbol": "SOL/WETH",
+        "volume_24h_usd": 64946.63
       }
     ],
     "candidate_selection_spread_eligible_bots": 0,
-    "candidate_selection_spread_pct": 0.6296787546424264,
+    "candidate_selection_spread_pct": 0.5429977410460761,
     "candidates_probed": 8,
     "candle_candidates_probed": 1,
     "candle_probe_limit": 2,
     "entry_snapshot_interpretation": "Only entry_snapshot_spread_pct and entry_snapshot_spread_eligible_bots represent the fresh quote and spread gate used to evaluate the 50 bots.",
     "entry_snapshot_quote_matches_candidate_quote": false,
     "entry_snapshot_spread_eligible_bots": 0,
-    "entry_snapshot_spread_pct": 0.573351460985683,
+    "entry_snapshot_spread_pct": 0.5840782702140582,
     "quoted_candidates": 6,
     "rejected_candidates": [
       {
@@ -144,45 +144,45 @@
     ],
     "selected_pair": "0xab07dE353E15b80fa3B4224D5C8fDF3Ac9F50670",
     "selected_spread_eligible_bots": 0,
-    "selected_spread_pct": 0.6296787546424264,
+    "selected_spread_pct": 0.5429977410460761,
     "selected_symbol": "SOL/WETH",
     "selection_rule": "most bots passing unchanged spread ceilings using discovery-time candidate quotes only; final entry eligibility is recomputed from the fresh shared snapshot quote",
     "status": "PASS"
   },
   "market_snapshot": {
-    "first_tick_observed_at_utc": "2026-12-03T12:07:23.084734+00:00",
+    "first_tick_observed_at_utc": "2026-12-03T13:06:46.097467+00:00",
     "indicators": {
-      "adx": 66.52177509043047,
-      "atr_pct": 0.8993290259534686,
-      "bb_percent_b": 0.10099764683083143,
-      "breakout_pct": -5.777910311414825,
-      "close": 64.0874471649544,
-      "ema_fast": 64.8197544505592,
-      "ema_long": 70.91388316499061,
-      "ema_slow": 65.91856229549305,
-      "macd_hist": -0.039120725772131326,
-      "momentum_15m": -0.6959276430407058,
-      "momentum_1h": -0.6239716013650476,
+      "adx": 71.11936178766676,
+      "atr_pct": 1.0320556395375213,
+      "bb_percent_b": 0.17360216471616807,
+      "breakout_pct": -5.648265120284101,
+      "close": 63.39669068959119,
+      "ema_fast": 63.92544370659429,
+      "ema_long": 70.65573331403415,
+      "ema_slow": 65.09017940172569,
+      "macd_hist": -0.04607697088213625,
+      "momentum_15m": 0.46161067566721226,
+      "momentum_1h": -1.0778342810024433,
       "momentum_4h": -4.230329072572669,
-      "range_position": 0.0,
-      "rsi": 27.583992205192516,
-      "spread_pct": 0.573351460985683,
-      "trend_strength": 66.52177509043047,
-      "volume_ratio": 0.5949519375180605,
-      "vwap_gap_pct": -2.3957644074898865
+      "range_position": 0.21912007984361845,
+      "rsi": 27.65917367703028,
+      "spread_pct": 0.5840782702140582,
+      "trend_strength": 71.11936178766676,
+      "volume_ratio": 0.5533747973545511,
+      "vwap_gap_pct": -1.8310694077887657
     },
     "interpretation": "Indicators are the exact shared market snapshot evaluated by all 50 bots.",
-    "second_tick_observed_at_utc": "2026-12-03T12:07:25.742816+00:00",
+    "second_tick_observed_at_utc": "2026-12-03T13:06:48.708285+00:00",
     "status": "PASS"
   },
   "mode": "read_only_provider_smoke",
   "oneinch": {
-    "ask": 64.03417785822676,
-    "bid": 63.66808645913905,
+    "ask": 63.86443848175179,
+    "bid": 63.492506361532726,
     "market_identity": "aggregated token route; not a specific DexScreener pool quote",
     "notional_usd": 40.0,
     "provider": "1inch Classic Swap v6.1 (verified stable quote)",
-    "spread_pct": 0.573351460985683,
+    "spread_pct": 0.5840782702140582,
     "status": "PASS"
   },
   "orders_sent": 0,
@@ -193,7 +193,7 @@
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-01",
         "bot_name": "AtlasRotation",
@@ -232,13 +232,13 @@
         "risk_per_trade_pct": 0.2,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-02",
         "bot_name": "WickReclaimer",
@@ -277,13 +277,13 @@
         "risk_per_trade_pct": 0.208,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-03",
         "bot_name": "FibRetraceFalcon",
@@ -322,13 +322,13 @@
         "risk_per_trade_pct": 0.216,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-04",
         "bot_name": "CloudSentinel",
@@ -367,13 +367,13 @@
         "risk_per_trade_pct": 0.224,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-05",
         "bot_name": "TrendHelix",
@@ -412,13 +412,13 @@
         "risk_per_trade_pct": 0.232,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-06",
         "bot_name": "VolumeDiver",
@@ -457,13 +457,13 @@
         "risk_per_trade_pct": 0.28,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-07",
         "bot_name": "PivotPhoenix",
@@ -502,13 +502,13 @@
         "risk_per_trade_pct": 0.288,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-08",
         "bot_name": "FlowAccumulator",
@@ -547,13 +547,13 @@
         "risk_per_trade_pct": 0.296,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-09",
         "bot_name": "SARStriker",
@@ -592,13 +592,13 @@
         "risk_per_trade_pct": 0.304,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-10",
         "bot_name": "KlingerPulse",
@@ -637,13 +637,13 @@
         "risk_per_trade_pct": 0.312,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-11",
         "bot_name": "BreadthBeacon",
@@ -682,13 +682,13 @@
         "risk_per_trade_pct": 0.36,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-12",
         "bot_name": "KalmanCompass",
@@ -727,13 +727,13 @@
         "risk_per_trade_pct": 0.368,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-13",
         "bot_name": "HurstNavigator",
@@ -772,13 +772,13 @@
         "risk_per_trade_pct": 0.376,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-14",
         "bot_name": "FractalEdge",
@@ -817,13 +817,13 @@
         "risk_per_trade_pct": 0.384,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-15",
         "bot_name": "AroonSentinel",
@@ -862,13 +862,13 @@
         "risk_per_trade_pct": 0.392,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-16",
         "bot_name": "VortexVoyager",
@@ -907,13 +907,13 @@
         "risk_per_trade_pct": 0.44,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-17",
         "bot_name": "TRIXVector",
@@ -952,13 +952,13 @@
         "risk_per_trade_pct": 0.448,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-18",
         "bot_name": "FisherTurn",
@@ -997,13 +997,13 @@
         "risk_per_trade_pct": 0.456,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-19",
         "bot_name": "CCIFrontier",
@@ -1042,13 +1042,13 @@
         "risk_per_trade_pct": 0.464,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-20",
         "bot_name": "ForceField",
@@ -1087,13 +1087,13 @@
         "risk_per_trade_pct": 0.472,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-21",
         "bot_name": "EaseOfMotion",
@@ -1132,13 +1132,13 @@
         "risk_per_trade_pct": 0.52,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-22",
         "bot_name": "ADLCompass",
@@ -1177,13 +1177,13 @@
         "risk_per_trade_pct": 0.528,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-23",
         "bot_name": "ElderRay",
@@ -1222,13 +1222,13 @@
         "risk_per_trade_pct": 0.536,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-24",
         "bot_name": "ChandeSurge",
@@ -1267,13 +1267,13 @@
         "risk_per_trade_pct": 0.544,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-25",
         "bot_name": "PPOPathfinder",
@@ -1312,13 +1312,13 @@
         "risk_per_trade_pct": 0.552,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-26",
         "bot_name": "KAMAAssassin",
@@ -1357,13 +1357,13 @@
         "risk_per_trade_pct": 0.6,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-27",
         "bot_name": "T3Glider",
@@ -1402,13 +1402,13 @@
         "risk_per_trade_pct": 0.608,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-28",
         "bot_name": "LinearChannel",
@@ -1447,13 +1447,13 @@
         "risk_per_trade_pct": 0.616,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-29",
         "bot_name": "MedianPricePilot",
@@ -1492,13 +1492,13 @@
         "risk_per_trade_pct": 0.624,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-30",
         "bot_name": "RangeExpansion",
@@ -1537,13 +1537,13 @@
         "risk_per_trade_pct": 0.632,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-31",
         "bot_name": "CandlePressure",
@@ -1582,13 +1582,13 @@
         "risk_per_trade_pct": 0.68,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-32",
         "bot_name": "ThreeBarReversal",
@@ -1627,13 +1627,13 @@
         "risk_per_trade_pct": 0.688,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-33",
         "bot_name": "InsideBarSpring",
@@ -1672,13 +1672,13 @@
         "risk_per_trade_pct": 0.696,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-34",
         "bot_name": "OutsideBarTrap",
@@ -1717,13 +1717,13 @@
         "risk_per_trade_pct": 0.704,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-35",
         "bot_name": "TweezerTurn",
@@ -1762,13 +1762,13 @@
         "risk_per_trade_pct": 0.712,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-36",
         "bot_name": "MarubozuDrive",
@@ -1807,13 +1807,13 @@
         "risk_per_trade_pct": 0.76,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-37",
         "bot_name": "GaplessSession",
@@ -1852,13 +1852,13 @@
         "risk_per_trade_pct": 0.768,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-38",
         "bot_name": "WeeklySeason",
@@ -1897,13 +1897,13 @@
         "risk_per_trade_pct": 0.776,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-39",
         "bot_name": "VolTargetPilot",
@@ -1942,13 +1942,13 @@
         "risk_per_trade_pct": 0.784,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-40",
         "bot_name": "CorrelationSentinel",
@@ -1987,13 +1987,13 @@
         "risk_per_trade_pct": 0.792,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-41",
         "bot_name": "PairSpreadArb",
@@ -2032,13 +2032,13 @@
         "risk_per_trade_pct": 0.84,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-42",
         "bot_name": "ResidualMomentum",
@@ -2077,13 +2077,13 @@
         "risk_per_trade_pct": 0.848,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-43",
         "bot_name": "BetaNeutralRotor",
@@ -2122,13 +2122,13 @@
         "risk_per_trade_pct": 0.856,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-44",
         "bot_name": "LiquidityVacuum",
@@ -2167,13 +2167,13 @@
         "risk_per_trade_pct": 0.864,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-45",
         "bot_name": "TradeFlowImbalance",
@@ -2212,7 +2212,7 @@
         "risk_per_trade_pct": 0.872,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       },
       {
@@ -2223,8 +2223,8 @@
         "bot_id": "A50-46",
         "bot_name": "OrderBookPressure",
         "counterfactual_without_spread": {
-          "action": "HOLD",
-          "reason": "Entry conditions not met"
+          "action": "BUY",
+          "reason": "Weighted trend, momentum, volume, and reversion score"
         },
         "entry_rule": "weighted trend, momentum, volume, and mean-reversion score >= score_threshold",
         "family": "hybrid",
@@ -2257,7 +2257,7 @@
         "risk_per_trade_pct": 0.92,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 1
       },
       {
@@ -2268,8 +2268,8 @@
         "bot_id": "A50-47",
         "bot_name": "AuctionReclaim",
         "counterfactual_without_spread": {
-          "action": "HOLD",
-          "reason": "Entry conditions not met"
+          "action": "BUY",
+          "reason": "Weighted trend, momentum, volume, and reversion score"
         },
         "entry_rule": "weighted trend, momentum, volume, and mean-reversion score >= score_threshold",
         "family": "hybrid",
@@ -2302,7 +2302,7 @@
         "risk_per_trade_pct": 0.928,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 2
       },
       {
@@ -2313,8 +2313,8 @@
         "bot_id": "A50-48",
         "bot_name": "RangeAcceptance",
         "counterfactual_without_spread": {
-          "action": "HOLD",
-          "reason": "Entry conditions not met"
+          "action": "BUY",
+          "reason": "Weighted trend, momentum, volume, and reversion score"
         },
         "entry_rule": "weighted trend, momentum, volume, and mean-reversion score >= score_threshold",
         "family": "hybrid",
@@ -2347,13 +2347,13 @@
         "risk_per_trade_pct": 0.936,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-49",
         "bot_name": "RegimeEnsemble",
@@ -2392,13 +2392,13 @@
         "risk_per_trade_pct": 0.944,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-50",
         "bot_name": "DrawdownGuardian",
@@ -2437,7 +2437,7 @@
         "risk_per_trade_pct": 0.952,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.573351460985683,
+        "spread_pct": 0.5840782702140582,
         "variant": 5
       }
     ],
@@ -2450,7 +2450,7 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 5
         },
         "raw_buy_bot_ids_before_spread_filter": [],
         "raw_buys_before_spread_filter": 0,
@@ -2463,12 +2463,17 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 2,
+          "Spread ceiling exceeded; entry blocked": 3
         },
-        "raw_buy_bot_ids_before_spread_filter": [],
-        "raw_buys_before_spread_filter": 0,
+        "raw_buy_bot_ids_before_spread_filter": [
+          "A50-46",
+          "A50-47",
+          "A50-48"
+        ],
+        "raw_buys_before_spread_filter": 3,
         "raw_hold_reasons_before_spread_filter": {
-          "Entry conditions not met": 5
+          "Entry conditions not met": 2
         }
       },
       "mean_reversion": {
@@ -2476,7 +2481,7 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 5
         },
         "raw_buy_bot_ids_before_spread_filter": [],
         "raw_buys_before_spread_filter": 0,
@@ -2489,7 +2494,7 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 5
         },
         "raw_buy_bot_ids_before_spread_filter": [],
         "raw_buys_before_spread_filter": 0,
@@ -2502,7 +2507,7 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 5
         },
         "raw_buy_bot_ids_before_spread_filter": [],
         "raw_buys_before_spread_filter": 0,
@@ -2515,7 +2520,7 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 5
         },
         "raw_buy_bot_ids_before_spread_filter": [],
         "raw_buys_before_spread_filter": 0,
@@ -2528,7 +2533,7 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 5
         },
         "raw_buy_bot_ids_before_spread_filter": [],
         "raw_buys_before_spread_filter": 0,
@@ -2541,7 +2546,7 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 5
         },
         "raw_buy_bot_ids_before_spread_filter": [],
         "raw_buys_before_spread_filter": 0,
@@ -2554,7 +2559,7 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 5
         },
         "raw_buy_bot_ids_before_spread_filter": [],
         "raw_buys_before_spread_filter": 0,
@@ -2567,7 +2572,7 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 5
         },
         "raw_buy_bot_ids_before_spread_filter": [],
         "raw_buys_before_spread_filter": 0,
@@ -2579,9 +2584,9 @@
     "first_tick_buy_signals": 0,
     "interpretation": "A zero-signal result is a market/strategy observation, not a provider failure. No strategy conditions are weakened and no trades are forced.",
     "paper_trades_created": 0,
-    "raw_strategy_buy_signals_before_spread_filter": 0,
+    "raw_strategy_buy_signals_before_spread_filter": 3,
     "second_tick_buy_signals": 0,
-    "spread_blocked_strategy_signals": 0,
+    "spread_blocked_strategy_signals": 3,
     "spread_gate": {
       "blocked_bot_ids": [
         "A50-01",
@@ -2637,9 +2642,9 @@
       ],
       "eligible_bot_ids": [],
       "eligible_bots": 0,
-      "quote_spread_pct": 0.573351460985683,
-      "raw_buy_signals_before_spread": 0,
-      "raw_buy_signals_blocked_by_spread": 0,
+      "quote_spread_pct": 0.5840782702140582,
+      "raw_buy_signals_before_spread": 3,
+      "raw_buy_signals_blocked_by_spread": 3,
       "status": "BLOCKED"
     },
     "status": "PASS"
