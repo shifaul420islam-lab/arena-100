@@ -56,7 +56,9 @@ class FakeMarket:
         self.discovered_pairs = pairs
         self.tracked = []
         self.last_observed = {}
-    def discover(self, filters=None):
+        self.discovery_queries = None
+    def discover(self, filters=None, queries=()):
+        self.discovery_queries = tuple(queries)
         return []
     def set_tracked_pairs(self, pairs):
         self.tracked = list(pairs)
@@ -131,6 +133,15 @@ class FakeLiveData:
 
 
 class Arena50LiveRoundTests(unittest.TestCase):
+    def test_discovery_searches_quote_asset_not_a_base_coin_allowlist(self):
+        pair = make_pair("pool-query", 200_000, 500_000)
+        market = FakeMarket([pair])
+        driver = Arena50LiveRoundDriver(
+            market, FakeLiveData(), clock=lambda: NOW,
+        )
+        driver.discover_and_select()
+        self.assertEqual(market.discovery_queries, ("USDC",))
+
     def test_builds_bounded_multi_coin_universe_instead_of_one_shared_pair(self):
         pairs = [
             make_pair(f"pool-{index}", 500_000-index*1000, 900_000-index*1000)
