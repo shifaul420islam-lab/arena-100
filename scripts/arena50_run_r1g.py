@@ -48,13 +48,21 @@ def main() -> int:
         live_data,
         r1g_ranking_run_confirmed=True,
         paper_enabled=True,
-        max_active_markets=2,
-        max_candle_probe_candidates=2,
+        max_active_markets=4,
+        max_candle_probe_candidates=4,
     )
     preflight = preflight_driver.preflight()
     preflight_path = output_dir / "R1g-preflight.json"
+    preflight_artifact = asdict(preflight)
+    # Preserve the full discovery-time quote ranking and candidate rejections
+    # beside the fresh entry snapshot. This makes a blocked preflight actionable
+    # without weakening spread ceilings or guessing why candidates were skipped.
+    preflight_artifact["market_selection_diagnostics"] = (
+        preflight_driver.market_selection_diagnostics
+    )
+    preflight_artifact["discovery_diagnostics"] = market.discovery_diagnostics
     preflight_path.write_text(
-        json.dumps(asdict(preflight), indent=2, sort_keys=True, allow_nan=False) + "\n",
+        json.dumps(preflight_artifact, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
     if preflight.spread_eligible_bots < 1:
