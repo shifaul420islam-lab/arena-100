@@ -26,6 +26,8 @@ def _parse_aware(value: str) -> datetime:
 @dataclass(frozen=True)
 class BotRoundResult:
     bot_id: str
+    seed: int | None
+    pnl_usd: float
     summary: dict[str, Any]
     qualified: bool
     qualification_reasons: tuple[str, ...]
@@ -173,6 +175,14 @@ class Arena50RoundSession:
             final_prices[symbol] = item.quote.bid_price
 
         fees = network_fees_by_symbol or {}
+        seed_by_bot_id: dict[str, int] = {}
+        if self.seed_identity is not None:
+            seeded_ids = self.seed_identity.get("seeded_bot_ids")
+            if (not isinstance(seeded_ids, list) or len(seeded_ids) != self.config.bot_count
+                    or len(set(seeded_ids)) != self.config.bot_count
+                    or set(seeded_ids) != set(self.accounts)):
+                raise ValueError("Round seed identity does not contain the exact 50-bot roster")
+            seed_by_bot_id = {bot_id: rank for rank, bot_id in enumerate(seeded_ids, 1)}
         results: list[BotRoundResult] = []
         prior_trade_counts = {bot_id: len(account.trades)
                               for bot_id, account in self.accounts.items()}
@@ -192,6 +202,8 @@ class Arena50RoundSession:
             )
             results.append(BotRoundResult(
                 bot_id=bot_id,
+                seed=seed_by_bot_id.get(bot_id),
+                pnl_usd=float(summary["round_pnl_usd"]),
                 summary=summary,
                 qualified=participation.qualified,
                 qualification_reasons=participation.reasons,
@@ -212,8 +224,8 @@ class Arena50RoundSession:
         self.ledger.append("ROUND_SETTLEMENT", timestamp, {
             "tick_count": self.tick_count,
             "bots": [
-                {"bot_id": row.bot_id, "summary": row.summary,
-                 "qualified": row.qualified,
+                {"bot_id": row.bot_id, "seed": row.seed, "pnl_usd": row.pnl_usd,
+                 "summary": row.summary, "qualified": row.qualified,
                  "qualification_reasons": list(row.qualification_reasons)}
                 for row in results
             ],
