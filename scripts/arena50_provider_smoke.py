@@ -140,9 +140,22 @@ def main() -> None:
             "selected_chain": selected.chain_id,
             "selected_pair": selected.pair_address,
             "selected_symbol": first.symbol,
+            "active_market_count": len(driver.selected_pairs),
+            "active_market_universe": [
+                {
+                    "chain_id": pair.chain_id,
+                    "pair_address": pair.pair_address,
+                    "symbol": f"{pair.base_symbol}/{pair.quote_symbol}",
+                }
+                for pair in driver.selected_pairs
+            ],
             "liquidity_usd": selected.liquidity_usd,
             "volume_24h_usd": selected.volume_24h_usd,
             "refresh_status": "PASS",
+            "market_universe_status": (
+                "PASS" if len(driver.selected_pairs) > 1
+                else "SINGLE_ELIGIBLE_MARKET"
+            ),
         })
         result["geckoterminal"] = {
             "status": "PASS",
