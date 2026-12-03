@@ -12,7 +12,7 @@ from typing import Any, Callable
 import time
 
 from arena100.candles import gecko_network_for_dex_chain
-from arena100.market_data import PairFilters
+from arena100.market_data import PairFilters, DISCOVERY_QUERIES
 from arena100.oneinch_quotes import OneInchQuoteError, oneinch_chain_id
 from arena100.strategies import evaluate_entry
 
@@ -137,7 +137,10 @@ class Arena50LiveRoundDriver:
 
     def discover_and_select(self) -> Any:
         if not self.market.discovered_pairs:
-            self.market.discover(filters=PairFilters(require_stable_quote=False), queries=())
+            self.market.discover(
+                filters=PairFilters(require_stable_quote=False),
+                queries=DISCOVERY_QUERIES,
+            )
         candidates = []
         for pair in self.market.discovered_pairs:
             if str(pair.base_symbol).upper() in STABLE_BASE_SYMBOLS:
