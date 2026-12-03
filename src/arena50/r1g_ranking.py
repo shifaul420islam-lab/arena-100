@@ -25,6 +25,9 @@ def build_r1g_seed_payload(settlement: Any, source_artifact: str) -> dict[str, A
     if len(rows) != 50 or {getattr(row, "bot_id", None) for row in rows} != expected:
         raise ValueError("R1g settlement must contain exactly the canonical 50 bots")
 
+    if not any(bool(row.qualified) for row in rows):
+        raise ValueError("R1g has no qualified competitors; official seed rankings cannot be generated")
+
     def key(row: Any) -> tuple[Any, ...]:
         summary = row.summary
         return (
