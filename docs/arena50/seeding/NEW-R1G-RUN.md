@@ -29,7 +29,7 @@ A completed R1g exports:
 
 Ranking order: qualified bots first; then higher net round P&L; more completed
 round trips; higher cumulative buys; higher dollar-minutes; canonical bot ID
-ascending as the final deterministic tie-break. The seed importer revalidates
+ascending as the final deterministic tie-break. At least one bot must qualify or the run produces no official seed file. The seed importer revalidates
 all 50 unique canonical IDs and ranks 1–50.
 
 The workflow uploads its reports as a GitHub Actions artifact. An incomplete
