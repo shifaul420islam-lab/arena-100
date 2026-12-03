@@ -213,6 +213,26 @@ def main() -> None:
                 "No strategy conditions are weakened and no trades are forced."
             ),
         }
+        result["entry_readiness"] = {
+            "status": (
+                "ENTRY_GATE_OPEN" if first.spread_eligible_bots > 0
+                else "BLOCKED_NO_SPREAD_ELIGIBLE_BOTS"
+            ),
+            "bots_evaluated": first.bots_evaluated,
+            "spread_eligible_bots": first.spread_eligible_bots,
+            "spread_pct": first.quote_spread_pct,
+            "maximum_bot_spread_ceiling_pct": max(
+                row.spread_ceiling_pct for row in first.decisions
+            ),
+            "raw_buy_signals_blocked_by_spread": first.spread_blocked_raw_buy_signals,
+            "paper_trades_created": 0,
+            "exchange_orders_sent": 0,
+            "note": (
+                "This is only the live entry-gate status, not official tournament "
+                "authorization. R1g seed verification and explicit paper-round "
+                "authorization remain separate requirements."
+            ),
+        }
         result["market_snapshot"] = {
             "status": "PASS",
             "first_tick_observed_at_utc": first.observed_at_utc,
