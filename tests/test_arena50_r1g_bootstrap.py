@@ -58,6 +58,18 @@ class Arena50R1gRankingTests(unittest.TestCase):
                 None, None, session, r1g_ranking_run_confirmed=True
             )
 
+    def test_session_attachment_is_blocked_without_live_spread_preflight(self):
+        accounts = {
+            spec.bot_id: PaperAccount(spec.bot_id, "R1g")
+            for spec in BOT_CATALOG
+        }
+        session = Arena50RoundSession("R1g", "2026-12-03T00:00:00+00:00", accounts)
+        driver = Arena50LiveRoundDriver(
+            None, None, r1g_ranking_run_confirmed=True, paper_enabled=True
+        )
+        with self.assertRaisesRegex(RuntimeError, "live preflight passes the spread gate"):
+            driver.attach_r1g_session(session)
+
     def test_ranks_actual_settlement_metrics_with_qualified_bots_first(self):
         payload = build_r1g_seed_payload(self._settlement(), "artifacts/R1g.json")
         self.assertEqual(len(payload["rankings"]), 50)
