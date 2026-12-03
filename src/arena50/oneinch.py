@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from urllib.parse import urlencode
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
@@ -32,6 +33,78 @@ class Arena50OneInchQuoteProvider(OneInchQuoteProvider):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._stable_metadata: dict[tuple[int, str], tuple[int, str]] = {}
+        self._usdc_token_cache: dict[int, dict[str, object]] = {}
+
+    def get_usdc_token(self, dex_chain_id: str) -> dict[str, object]:
+        """Resolve a trusted USDC token address on a supported chain."""
+        chain = oneinch_chain_id(dex_chain_id)
+        cached = self._usdc_token_cache.get(chain)
+        if cached is not None:
+            return dict(cached)
+
+        if self.last_request is not None:
+            delay = self.min_request_interval - (self.clock() - self.last_request)
+            if delay > 0:
+                self.sleeper(delay)
+        query = urlencode({"query": "USDC", "limit": "50"})
+        url = f"{BASE_URL}/token/v1.7/{chain}/search?{query}"
+        request = Request(url, headers={
+            "Authorization": f"Bearer {self.api_key}",
+            "Accept": "application/json",
+            "User-Agent": "ARENA50-paper-research/0.1",
+        })
+        try:
+            with self.opener(request, timeout=self.timeout) as response:
+                status = getattr(response, "status", 200)
+                if status != 200:
+                    raise OneInchQuoteError(f"1inch Token API HTTP {status}")
+                payload = json.loads(response.read().decode("utf-8"))
+        except HTTPError as exc:
+            raise OneInchQuoteError(f"1inch Token API HTTP {exc.code}") from exc
+        except (URLError, TimeoutError, OSError, ValueError) as exc:
+            raise OneInchQuoteError(f"1inch Token API request failed: {exc}") from exc
+        self.last_request = self.clock()
+        self.request_count += 1
+
+        if not isinstance(payload, list):
+            raise OneInchQuoteError("1inch Token API returned malformed USDC search results")
+        candidates = []
+        for row in payload:
+            if not isinstance(row, dict) or str(row.get("symbol", "")).upper() != "USDC":
+                continue
+            address = str(row.get("address", ""))
+            try:
+                decimals = int(row["decimals"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            tags = row.get("tags", [])
+            tag_values = {
+                str(tag.get("value", "") if isinstance(tag, dict) else tag).upper()
+                for tag in tags
+            } if isinstance(tags, list) else set()
+            if (
+                not address or not 0 <= decimals <= 36
+                or "PEG:USD" not in tag_values
+                or row.get("blacklisted") is True
+                or row.get("tradingRestricted") is True
+                or row.get("isFoT") is True
+            ):
+                continue
+            try:
+                rating = float(row.get("rating", 0) or 0)
+            except (TypeError, ValueError):
+                rating = 0.0
+            candidates.append((rating, address.lower(), address, decimals))
+        if not candidates:
+            raise OneInchQuoteError(
+                f"1inch has no unrestricted, USD-pegged USDC token route on chain {dex_chain_id}"
+            )
+        candidates.sort(key=lambda item: (-item[0], item[1]))
+        _, _, address, decimals = candidates[0]
+        self._stable_metadata[(chain, address.lower())] = (decimals, "USDC")
+        token = {"address": address, "symbol": "USDC", "decimals": decimals}
+        self._usdc_token_cache[chain] = token
+        return dict(token)
 
     def _stable_quote_metadata(
         self, chain: int, address: str, expected_symbol: str
