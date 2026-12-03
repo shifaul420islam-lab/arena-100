@@ -146,6 +146,8 @@ def main() -> None:
         cached_data = Arena50CachedLiveMarketData(Arena50LiveMarketData())
         driver = Arena50LiveRoundDriver(
             observer, cached_data, quote_notional_usd=40.0,
+            max_active_markets=1,
+            max_candle_probe_candidates=1,
             clock=time.time,
         )
         first = driver.preflight()
