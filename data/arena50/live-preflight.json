@@ -3,21 +3,21 @@
     "active_market_count": 1,
     "active_market_universe": [
       {
-        "chain_id": "base",
-        "pair_address": "0xab07dE353E15b80fa3B4224D5C8fDF3Ac9F50670",
-        "symbol": "SOL/WETH"
+        "chain_id": "bsc",
+        "pair_address": "0xD0e226f674bBf064f54aB47F42473fF80DB98CBA",
+        "symbol": "ETH/WBNB"
       }
     ],
     "eligible_pairs": 77,
-    "liquidity_usd": 717378.12,
+    "liquidity_usd": 7798251.93,
     "market_universe_status": "SINGLE_ELIGIBLE_MARKET",
-    "raw_pairs": 297,
+    "raw_pairs": 290,
     "refresh_status": "PASS",
-    "selected_chain": "base",
-    "selected_pair": "0xab07dE353E15b80fa3B4224D5C8fDF3Ac9F50670",
-    "selected_symbol": "SOL/USDC@base:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+    "selected_chain": "bsc",
+    "selected_pair": "0xD0e226f674bBf064f54aB47F42473fF80DB98CBA",
+    "selected_symbol": "ETH/USDC@bsc:0x2170ed0880ac9a755fd29b2688956bd959f933f8",
     "status": "PASS",
-    "volume_24h_usd": 7045884.33
+    "volume_24h_usd": 15555026.57
   },
   "entry_readiness": {
     "bots_evaluated": 50,
@@ -25,9 +25,9 @@
     "maximum_bot_spread_ceiling_pct": 0.29,
     "note": "This is only the live entry-gate status, not official tournament authorization. R1g seed verification and explicit paper-round authorization remain separate requirements.",
     "paper_trades_created": 0,
-    "raw_buy_signals_blocked_by_spread": 5,
+    "raw_buy_signals_blocked_by_spread": 4,
     "spread_eligible_bots": 0,
-    "spread_pct": 0.6221543784970148,
+    "spread_pct": 0.6409953247758936,
     "status": "BLOCKED_NO_SPREAD_ELIGIBLE_BOTS"
   },
   "geckoterminal": {
@@ -40,107 +40,96 @@
     "candles_4h": 249,
     "status": "PASS"
   },
-  "generated_at_utc": "2026-12-03T18:58:59Z",
+  "generated_at_utc": "2026-12-03T19:18:00Z",
   "market_selection": {
     "active_market_count": 1,
     "active_market_limit": 1,
     "active_market_universe": [
       {
-        "pair_address": "0xab07dE353E15b80fa3B4224D5C8fDF3Ac9F50670",
-        "symbol": "SOL/WETH"
+        "pair_address": "0xD0e226f674bBf064f54aB47F42473fF80DB98CBA",
+        "symbol": "ETH/WBNB"
       }
     ],
     "candidate_probe_limit": 24,
     "candidate_quote_role": "Discovery-time quote used only to rank candidate markets; it is not the fresh quote used for bot entry decisions.",
     "candidate_quotes": [
       {
-        "liquidity_usd": 7816778.1,
+        "liquidity_usd": 7798251.93,
         "pair_address": "0xD0e226f674bBf064f54aB47F42473fF80DB98CBA",
-        "pool_route_price_gap_pct": 0.16255904603550345,
+        "pool_route_price_gap_pct": 0.17364587100622156,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 0.622538946672724,
+        "spread_pct": 0.6322344374838209,
         "symbol": "ETH/WBNB",
-        "volume_24h_usd": 15531861.98
+        "volume_24h_usd": 15555026.57
       },
       {
-        "liquidity_usd": 934901.02,
+        "liquidity_usd": 935574.98,
         "pair_address": "0xbFFEc96e8f3b5058B1817c14E4380758Fada01EF",
-        "pool_route_price_gap_pct": 0.10241564822038207,
+        "pool_route_price_gap_pct": 0.1898389694495213,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 0.7133110335948333,
+        "spread_pct": 0.683780023270075,
         "symbol": "SOL/WBNB",
-        "volume_24h_usd": 2628944.14
+        "volume_24h_usd": 2654157.82
       },
       {
-        "liquidity_usd": 717378.12,
+        "liquidity_usd": 717765.29,
         "pair_address": "0xab07dE353E15b80fa3B4224D5C8fDF3Ac9F50670",
-        "pool_route_price_gap_pct": 0.14525854091182402,
+        "pool_route_price_gap_pct": 0.2156916616856347,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 0.6103092208560127,
+        "spread_pct": 0.6333769999338964,
         "symbol": "SOL/WETH",
-        "volume_24h_usd": 7045884.33
+        "volume_24h_usd": 7101995.52
       },
       {
-        "liquidity_usd": 184065.37,
-        "pair_address": "0x9E7809C21BA130c1A51C112928eA6474D9a9Ae3C",
-        "pool_route_price_gap_pct": 1.7412997190338004,
-        "quote_status": "PASS",
-        "spread_eligible_bot_ids": [],
-        "spread_eligible_bots": 0,
-        "spread_pct": 3.5032214687147936,
-        "symbol": "BNB/WETH",
-        "volume_24h_usd": 28687.39
-      },
-      {
-        "liquidity_usd": 132866.71,
+        "liquidity_usd": 132449.83,
         "pair_address": "0xdaf544bCAB17E2dCD293C3Af28e67C7E8b5A49EE",
-        "pool_route_price_gap_pct": 0.7216326336898088,
+        "pool_route_price_gap_pct": 0.29359080393877,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 0.9048301514152004,
+        "spread_pct": 1.037122874304152,
         "symbol": "SOL/WETH",
-        "volume_24h_usd": 118232.38
+        "volume_24h_usd": 119551.55
       },
       {
-        "liquidity_usd": 130383.78,
+        "liquidity_usd": 130560.03,
         "pair_address": "0x019C29d5C97f8CBAa67013E2Cf4b6506a5cf183a",
-        "pool_route_price_gap_pct": 0.1110397578738984,
+        "pool_route_price_gap_pct": 0.19200036772857468,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 1.191660721348299,
+        "spread_pct": 1.1369163628954324,
         "symbol": "SOL/WETH",
-        "volume_24h_usd": 99541.96
+        "volume_24h_usd": 99704.89
       },
       {
-        "liquidity_usd": 108245.95,
+        "liquidity_usd": 108308.36,
         "pair_address": "0x90E8a5b881D211f418d77Ba8978788b62544914B",
-        "pool_route_price_gap_pct": 0.11016369052371436,
+        "pool_route_price_gap_pct": 0.04342734652532463,
         "quote_status": "PASS",
         "spread_eligible_bot_ids": [],
         "spread_eligible_bots": 0,
-        "spread_pct": 0.7738048308712165,
+        "spread_pct": 0.7715525281436241,
         "symbol": "WETH/USDC",
-        "volume_24h_usd": 176063.53
+        "volume_24h_usd": 174721.37
       }
     ],
     "candidate_selection_spread_eligible_bots": 0,
-    "candidate_selection_spread_pct": 0.6103092208560127,
-    "candidates_probed": 8,
+    "candidate_selection_spread_pct": 0.6322344374838209,
+    "candidates_probed": 7,
     "candle_candidates_probed": 1,
-    "candle_probe_limit": 4,
+    "candle_probe_limit": 8,
     "entry_snapshot_interpretation": "Only entry_snapshot_spread_pct and entry_snapshot_spread_eligible_bots represent the fresh quote and spread gate used to evaluate the 50 bots.",
     "entry_snapshot_quote_matches_candidate_quote": false,
     "entry_snapshot_spread_eligible_bots": 0,
-    "entry_snapshot_spread_pct": 0.6221543784970148,
-    "quoted_candidates": 7,
+    "entry_snapshot_spread_pct": 0.6409953247758936,
+    "quoted_candidates": 6,
     "rejected_candidates": [
       {
         "pair_address": "0x96d4b53a38337a5733179751781178a2613306063c511b78cd02684739288c0a",
@@ -148,47 +137,47 @@
         "symbol": "ETH/USDC"
       }
     ],
-    "selected_pair": "0xab07dE353E15b80fa3B4224D5C8fDF3Ac9F50670",
+    "selected_pair": "0xD0e226f674bBf064f54aB47F42473fF80DB98CBA",
     "selected_spread_eligible_bots": 0,
-    "selected_spread_pct": 0.6103092208560127,
-    "selected_symbol": "SOL/WETH",
+    "selected_spread_pct": 0.6322344374838209,
+    "selected_symbol": "ETH/WBNB",
     "selection_rule": "most bots passing unchanged spread ceilings using discovery-time candidate quotes only; final entry eligibility is recomputed from the fresh shared snapshot quote",
     "status": "PASS"
   },
   "market_snapshot": {
-    "first_tick_observed_at_utc": "2026-12-03T18:58:56.881476+00:00",
+    "first_tick_observed_at_utc": "2026-12-03T19:17:58.329947+00:00",
     "indicators": {
-      "adx": 32.26667962075654,
-      "atr_pct": 1.0550143647559584,
-      "bb_percent_b": 0.5123865517715473,
-      "breakout_pct": -2.237708768316704,
-      "close": 67.4355788521737,
-      "ema_fast": 67.53959210640397,
-      "ema_long": 70.03685036867125,
-      "ema_slow": 67.17428070775534,
-      "macd_hist": -0.09040914041014858,
-      "momentum_15m": 0.9631510077779293,
-      "momentum_1h": -1.1912497040811987,
-      "momentum_4h": 5.997074979629091,
-      "range_position": 0.7033695844033631,
-      "rsi": 53.697730702334475,
-      "spread_pct": 0.6221543784970148,
-      "trend_strength": 32.26667962075654,
-      "volume_ratio": 1.0913273938808317,
-      "vwap_gap_pct": 0.45244142252280906
+      "adx": 27.935582891626957,
+      "atr_pct": 0.8048261299019887,
+      "bb_percent_b": 0.22578266862668633,
+      "breakout_pct": -2.8245893397550237,
+      "close": 1576.5387638494599,
+      "ema_fast": 1587.7442930183063,
+      "ema_long": 1632.062459115811,
+      "ema_slow": 1585.5492523980074,
+      "macd_hist": -4.428528275522456,
+      "momentum_15m": -0.20941779753561596,
+      "momentum_1h": -1.2489999712010258,
+      "momentum_4h": 5.573766425479754,
+      "range_position": 0.3238534486773633,
+      "rsi": 45.766686872826384,
+      "spread_pct": 0.6409953247758936,
+      "trend_strength": 27.935582891626957,
+      "volume_ratio": 0.393992722651667,
+      "vwap_gap_pct": -0.9807251167551434
     },
     "interpretation": "Indicators are the exact shared market snapshot evaluated by all 50 bots.",
-    "second_tick_observed_at_utc": "2026-12-03T18:58:59.463532+00:00",
+    "second_tick_observed_at_utc": "2026-12-03T19:18:00.889767+00:00",
     "status": "PASS"
   },
   "mode": "read_only_provider_smoke",
   "oneinch": {
-    "ask": 67.2680204590101,
-    "bid": 66.85080737911821,
+    "ask": 1580.1136005851376,
+    "bid": 1570.017504032682,
     "market_identity": "aggregated token route; not a specific DexScreener pool quote",
     "notional_usd": 40.0,
     "provider": "1inch Classic Swap v6.1 (verified stable quote)",
-    "spread_pct": 0.6221543784970148,
+    "spread_pct": 0.6409953247758936,
     "status": "PASS"
   },
   "orders_sent": 0,
@@ -238,7 +227,7 @@
         "risk_per_trade_pct": 0.2,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -283,7 +272,7 @@
         "risk_per_trade_pct": 0.208,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -328,7 +317,7 @@
         "risk_per_trade_pct": 0.216,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
@@ -373,7 +362,7 @@
         "risk_per_trade_pct": 0.224,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
@@ -418,7 +407,7 @@
         "risk_per_trade_pct": 0.232,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       },
       {
@@ -463,7 +452,7 @@
         "risk_per_trade_pct": 0.28,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -508,7 +497,7 @@
         "risk_per_trade_pct": 0.288,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -553,7 +542,7 @@
         "risk_per_trade_pct": 0.296,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
@@ -598,7 +587,7 @@
         "risk_per_trade_pct": 0.304,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
@@ -643,7 +632,7 @@
         "risk_per_trade_pct": 0.312,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       },
       {
@@ -688,7 +677,7 @@
         "risk_per_trade_pct": 0.36,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -733,7 +722,7 @@
         "risk_per_trade_pct": 0.368,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -778,7 +767,7 @@
         "risk_per_trade_pct": 0.376,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
@@ -823,7 +812,7 @@
         "risk_per_trade_pct": 0.384,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
@@ -868,7 +857,7 @@
         "risk_per_trade_pct": 0.392,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       },
       {
@@ -913,7 +902,7 @@
         "risk_per_trade_pct": 0.44,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -958,7 +947,7 @@
         "risk_per_trade_pct": 0.448,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -1003,7 +992,7 @@
         "risk_per_trade_pct": 0.456,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
@@ -1048,19 +1037,19 @@
         "risk_per_trade_pct": 0.464,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Entry conditions not met"
+          "reason": "Spread ceiling exceeded; entry blocked"
         },
         "bot_id": "A50-20",
         "bot_name": "ForceField",
         "counterfactual_without_spread": {
-          "action": "HOLD",
-          "reason": "Entry conditions not met"
+          "action": "BUY",
+          "reason": "Oversold band re-entry candidate under range-regime filter"
         },
         "entry_rule": "rsi <= entry_rsi and bb_percent_b <= entry_bollinger_b and trend_strength <= max_trend",
         "family": "mean_reversion",
@@ -1093,7 +1082,7 @@
         "risk_per_trade_pct": 0.472,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       },
       {
@@ -1138,7 +1127,7 @@
         "risk_per_trade_pct": 0.52,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -1183,7 +1172,7 @@
         "risk_per_trade_pct": 0.528,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -1228,7 +1217,7 @@
         "risk_per_trade_pct": 0.536,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
@@ -1273,7 +1262,7 @@
         "risk_per_trade_pct": 0.544,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
@@ -1318,7 +1307,7 @@
         "risk_per_trade_pct": 0.552,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       },
       {
@@ -1363,7 +1352,7 @@
         "risk_per_trade_pct": 0.6,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -1408,7 +1397,7 @@
         "risk_per_trade_pct": 0.608,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -1453,7 +1442,7 @@
         "risk_per_trade_pct": 0.616,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
@@ -1498,7 +1487,7 @@
         "risk_per_trade_pct": 0.624,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
@@ -1543,7 +1532,7 @@
         "risk_per_trade_pct": 0.632,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       },
       {
@@ -1588,7 +1577,7 @@
         "risk_per_trade_pct": 0.68,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -1633,7 +1622,7 @@
         "risk_per_trade_pct": 0.688,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -1678,7 +1667,7 @@
         "risk_per_trade_pct": 0.696,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
@@ -1723,7 +1712,7 @@
         "risk_per_trade_pct": 0.704,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
@@ -1768,7 +1757,7 @@
         "risk_per_trade_pct": 0.712,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       },
       {
@@ -1813,7 +1802,7 @@
         "risk_per_trade_pct": 0.76,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -1858,7 +1847,7 @@
         "risk_per_trade_pct": 0.768,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -1903,7 +1892,7 @@
         "risk_per_trade_pct": 0.776,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
@@ -1948,7 +1937,7 @@
         "risk_per_trade_pct": 0.784,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
@@ -1993,7 +1982,7 @@
         "risk_per_trade_pct": 0.792,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       },
       {
@@ -2038,7 +2027,7 @@
         "risk_per_trade_pct": 0.84,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -2083,7 +2072,7 @@
         "risk_per_trade_pct": 0.848,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -2128,7 +2117,7 @@
         "risk_per_trade_pct": 0.856,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
@@ -2173,7 +2162,7 @@
         "risk_per_trade_pct": 0.864,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
@@ -2218,7 +2207,7 @@
         "risk_per_trade_pct": 0.872,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       },
       {
@@ -2263,7 +2252,7 @@
         "risk_per_trade_pct": 0.92,
         "spread_ceiling_pct": 0.15,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 1
       },
       {
@@ -2308,7 +2297,7 @@
         "risk_per_trade_pct": 0.928,
         "spread_ceiling_pct": 0.185,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 2
       },
       {
@@ -2353,19 +2342,19 @@
         "risk_per_trade_pct": 0.936,
         "spread_ceiling_pct": 0.22,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 3
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-49",
         "bot_name": "RegimeEnsemble",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Weighted trend, momentum, volume, and reversion score"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "weighted trend, momentum, volume, and mean-reversion score >= score_threshold",
         "family": "hybrid",
@@ -2398,19 +2387,19 @@
         "risk_per_trade_pct": 0.944,
         "spread_ceiling_pct": 0.255,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 4
       },
       {
         "actual_decision": {
           "action": "HOLD",
-          "reason": "Spread ceiling exceeded; entry blocked"
+          "reason": "Entry conditions not met"
         },
         "bot_id": "A50-50",
         "bot_name": "DrawdownGuardian",
         "counterfactual_without_spread": {
-          "action": "BUY",
-          "reason": "Weighted trend, momentum, volume, and reversion score"
+          "action": "HOLD",
+          "reason": "Entry conditions not met"
         },
         "entry_rule": "weighted trend, momentum, volume, and mean-reversion score >= score_threshold",
         "family": "hybrid",
@@ -2443,7 +2432,7 @@
         "risk_per_trade_pct": 0.952,
         "spread_ceiling_pct": 0.29,
         "spread_passed": false,
-        "spread_pct": 0.6221543784970148,
+        "spread_pct": 0.6409953247758936,
         "variant": 5
       }
     ],
@@ -2469,29 +2458,33 @@
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Spread ceiling exceeded; entry blocked": 5
+          "Entry conditions not met": 2,
+          "Spread ceiling exceeded; entry blocked": 3
         },
         "raw_buy_bot_ids_before_spread_filter": [
           "A50-46",
           "A50-47",
-          "A50-48",
-          "A50-49",
-          "A50-50"
+          "A50-48"
         ],
-        "raw_buys_before_spread_filter": 5,
-        "raw_hold_reasons_before_spread_filter": {}
+        "raw_buys_before_spread_filter": 3,
+        "raw_hold_reasons_before_spread_filter": {
+          "Entry conditions not met": 2
+        }
       },
       "mean_reversion": {
         "bots": 5,
         "buy_bot_ids": [],
         "buy_signals": 0,
         "hold_reasons": {
-          "Entry conditions not met": 5
+          "Entry conditions not met": 4,
+          "Spread ceiling exceeded; entry blocked": 1
         },
-        "raw_buy_bot_ids_before_spread_filter": [],
-        "raw_buys_before_spread_filter": 0,
+        "raw_buy_bot_ids_before_spread_filter": [
+          "A50-20"
+        ],
+        "raw_buys_before_spread_filter": 1,
         "raw_hold_reasons_before_spread_filter": {
-          "Entry conditions not met": 5
+          "Entry conditions not met": 4
         }
       },
       "momentum": {
@@ -2589,9 +2582,9 @@
     "first_tick_buy_signals": 0,
     "interpretation": "A zero-signal result is a market/strategy observation, not a provider failure. No strategy conditions are weakened and no trades are forced.",
     "paper_trades_created": 0,
-    "raw_strategy_buy_signals_before_spread_filter": 5,
+    "raw_strategy_buy_signals_before_spread_filter": 4,
     "second_tick_buy_signals": 0,
-    "spread_blocked_strategy_signals": 5,
+    "spread_blocked_strategy_signals": 4,
     "spread_gate": {
       "blocked_bot_ids": [
         "A50-01",
@@ -2647,9 +2640,9 @@
       ],
       "eligible_bot_ids": [],
       "eligible_bots": 0,
-      "quote_spread_pct": 0.6221543784970148,
-      "raw_buy_signals_before_spread": 5,
-      "raw_buy_signals_blocked_by_spread": 5,
+      "quote_spread_pct": 0.6409953247758936,
+      "raw_buy_signals_before_spread": 4,
+      "raw_buy_signals_blocked_by_spread": 4,
       "status": "BLOCKED"
     },
     "status": "PASS"
