@@ -94,6 +94,28 @@ class DashboardSyncTests(unittest.TestCase):
         self.assertEqual(latest["rounds"][0]["status"], "COMPLETED")
 
 
+    def test_merge_publishes_verified_opening_bracket_match_and_bye_outcomes(self):
+        bundle = make_bundle("R2a")
+        bundle["bracket_resolution"] = {
+            "bracket": {"round_id": "R2a", "match_count": 18, "bye_count": 14},
+            "resolution": {
+                "round_id": "R2a",
+                "match_outcomes": [{
+                    "match_id": "R2a-M01", "bot_a": "Bot14", "bot_b": "Bot49",
+                    "winner_id": "Bot14", "reason": "HIGHER_ROUND_PNL",
+                }],
+                "bye_outcomes": [{
+                    "bot_id": "Bot00", "seed": 1, "status": "ADVANCED_BYE",
+                }],
+                "advancing_count": 1,
+                "unresolved_matches": [],
+            },
+        }
+        latest = merge_dashboard(make_latest(), {"R2a": bundle})
+        self.assertEqual(latest["rounds"][0]["matchups"][0]["winner"], "Bot14")
+        self.assertEqual(latest["rounds"][0]["bye_outcomes"][0]["bot_id"], "Bot00")
+        self.assertEqual(latest["bracket_resolution"]["resolution"]["advancing_count"], 1)
+
     def test_merge_rejects_seed_order_fingerprint_mismatch(self):
         bundle = make_bundle("R2a")
         bundle["seed_identity"]["seeded_bot_ids"].reverse()
