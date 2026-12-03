@@ -141,6 +141,7 @@ class Arena50LiveRoundDriver:
         self.max_active_markets = max_active_markets
         self.max_candle_probe_candidates = max_candle_probe_candidates
         self.checkpoint_path = checkpoint_path
+        self.last_preflight_report: LivePreflightReport | None = None
         self.clock = clock
         self.selected_pair: Any | None = None
         self.selected_pairs: list[Any] = []
@@ -160,6 +161,9 @@ class Arena50LiveRoundDriver:
             raise RuntimeError("A round session is already attached")
         if session.round_id != "R1g" or session.seed_identity is not None:
             raise RuntimeError("R1g ranking requires a fresh unseeded R1g session")
+        if (self.last_preflight_report is None
+                or self.last_preflight_report.spread_eligible_bots < 1):
+            raise RuntimeError("R1g session cannot start before a live preflight passes the spread gate")
         self.session = session
         self.checkpoint_path = checkpoint_path
 
@@ -490,7 +494,7 @@ class Arena50LiveRoundDriver:
         # each bot decision now records the market selected from the full universe.
         bundle = bundles[0]
         buys = sum(row.action == "BUY" for row in decisions)
-        return LivePreflightReport(
+        report = LivePreflightReport(
             observed_at_utc=observed_at,
             symbol=bundle.symbol,
             chain_id=bundle.quote.chain_id,
@@ -530,6 +534,8 @@ class Arena50LiveRoundDriver:
             },
             decisions=decisions,
         )
+        self.last_preflight_report = report
+        return report
 
     def paper_tick(self) -> dict[str, Any]:
         """Process exactly one paper tick; never sends exchange orders."""
