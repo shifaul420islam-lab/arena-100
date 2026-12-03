@@ -85,6 +85,36 @@ class Arena50RoundRunnerTests(unittest.TestCase):
         valid, message = RoundLedger.verify_jsonl(self.session.ledger.to_jsonl())
         self.assertTrue(valid, message)
 
+    def test_settlement_carries_verified_seed_and_net_pnl_for_bracket_resolution(self):
+        seeded_ids = [bot.bot_id for bot in BOT_CATALOG]
+        self.session.seed_identity = {
+            "source_round": "R1g",
+            "source_artifact": "SYNTHETIC TEST FIXTURE ONLY",
+            "ranking_sha256": "0" * 64,
+            "source_file": "synthetic-test-fixture.json",
+            "source_file_sha256": "1" * 64,
+            "seeded_bot_ids": seeded_ids,
+        }
+        settlement = self.session.settle("2026-12-02T01:00:00+00:00", [])
+        by_bot = {row.bot_id: row for row in settlement.bot_results}
+        self.assertEqual(len(by_bot), 50)
+        self.assertEqual({row.seed for row in by_bot.values()}, set(range(1, 51)))
+        self.assertTrue(all(isinstance(row.pnl_usd, float) for row in by_bot.values()))
+        from arena50.bracket import resolve_opening_round
+        from arena50.seeding import validate_r1g_seed_payload
+        payload = {
+            "source_round": "R1g",
+            "source_artifact": "SYNTHETIC TEST FIXTURE ONLY",
+            "rankings": [
+                {"rank": rank, "bot_id": bot_id}
+                for rank, bot_id in enumerate(seeded_ids, 1)
+            ],
+        }
+        bracket = validate_r1g_seed_payload(payload)["bracket"]
+        resolved = resolve_opening_round(bracket, by_bot)
+        self.assertEqual(resolved["advancing_count"], 0)
+        self.assertEqual(len(resolved["unresolved_matches"]), 18)
+
     def test_settlement_requires_final_bid_for_every_open_position(self):
         valid = market(
             close=100.0, ema_fast=102.0, ema_slow=100.0, ema_long=95.0,
