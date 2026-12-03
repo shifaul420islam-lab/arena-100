@@ -53,6 +53,22 @@ def annotate_market_selection_with_entry_snapshot(
     })
     return market_selection
 
+def _supports_gecko(chain_id: str) -> bool:
+    try:
+        gecko_network_for_dex_chain(chain_id)
+        return True
+    except ValueError:
+        return False
+
+
+def _supports_oneinch(chain_id: str) -> bool:
+    try:
+        oneinch_chain_id(chain_id)
+        return True
+    except ValueError:
+        return False
+
+
 def main() -> None:
     discovery = MarketDiscovery(
         filters=PairFilters(
@@ -93,10 +109,21 @@ def main() -> None:
             for pair in discovery.observations
         })
         chains = sorted({str(pair.chain_id) for pair in discovery.observations})
+        eligible_market_matrix = [
+            {
+                "chain": str(pair.chain_id),
+                "base": str(pair.base_symbol),
+                "quote": str(pair.quote_symbol),
+                "gecko_supported": _supports_gecko(pair.chain_id),
+                "oneinch_supported": _supports_oneinch(pair.chain_id),
+            }
+            for pair in discovery.observations
+        ]
         raise SystemExit(
             "No eligible USDC pair has both provider network mappings; "
             f"raw={discovery.raw_pair_count}, eligible={discovery.eligible_pair_count}, "
-            f"eligible_quote_symbols={quote_symbols}, eligible_chains={chains}."
+            f"eligible_quote_symbols={quote_symbols}, eligible_chains={chains}, "
+            f"eligible_markets={eligible_market_matrix}."
         )
 
     result = {
