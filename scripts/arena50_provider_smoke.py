@@ -15,7 +15,6 @@ from arena50.live_data import Arena50CachedLiveMarketData, Arena50LiveMarketData
 from arena50.live_round import Arena50LiveRoundDriver
 from arena50.catalog import BOT_CATALOG
 from arena50.market import Arena50Market, STABLE_BASE_SYMBOLS
-from arena50.oneinch import Arena50OneInchQuoteProvider, USD_PEGGED_QUOTE_SYMBOLS
 
 
 def write_audit_report(result: dict[str, Any], output_path: str | Path) -> None:
@@ -77,20 +76,19 @@ def main() -> None:
             min_volume_24h_usd=10_000,
             min_h1_transactions=1,
             min_pair_age_minutes=60,
-            require_stable_quote=True,
+            require_stable_quote=False,
         ),
         # Do not hard-code coin tickers. Expand DexScreener's rolling
         # profile/boost token feeds into the broad available pool universe.
         # Search by quote asset only; base-coin selection remains unrestricted.
-        queries=USD_PEGGED_QUOTE_SYMBOLS,
+        # Profile/boost feeds are expanded without a base-coin or quote-symbol list.
+        queries=(),
         max_token_expansions=250,
     ).collect()
 
     has_1inch_key = bool(os.environ.get("ONEINCH_API_KEY", "").strip())
     candidates = []
     for pair in discovery.observations:
-        if pair.quote_symbol.upper() not in Arena50OneInchQuoteProvider.SUPPORTED_STABLE_QUOTES:
-            continue
         if pair.base_symbol.upper() in STABLE_BASE_SYMBOLS:
             continue
         try:
