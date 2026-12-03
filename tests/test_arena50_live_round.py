@@ -167,7 +167,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(driver.market_selection_diagnostics["active_market_count"], 4)
         self.assertEqual(
             {pair.pair_address for pair in driver.selected_pairs},
-            {pair.pair_address for pair in pairs[:2]},
+            {pair.pair_address for pair in pairs[:4]},
         )
 
     def test_deduplicates_same_base_token_across_different_pool_quote_assets(self):
