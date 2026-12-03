@@ -274,7 +274,7 @@ class Arena50LiveRoundDriver:
             "selected_spread_eligible_bots": selected_spread_eligible_bots,
             "candidate_quotes": quote_diagnostics,
             "rejected_candidates": rejected,
-            "selection_rule": "discovery-time candidate quote ranking only; final entry eligibility is recomputed from the fresh shared snapshot quote",
+            "selection_rule": "most bots passing unchanged spread ceilings using discovery-time candidate quotes only; final entry eligibility is recomputed from the fresh shared snapshot quote",
         }
         self.market.set_tracked_pairs([
             TrackedPair(self.selected_pair.chain_id, self.selected_pair.pair_address)
