@@ -26,9 +26,9 @@ from .live_data import CandleQuoteMismatchError
 
 # Probe a wider liquidity-ranked sample before choosing the tightest
 # reconciled executable route. This is a discovery cap, not a spread relaxation.
-MAX_EXECUTABLE_MARKET_CANDIDATES = 12
-MAX_CANDLE_PROBE_CANDIDATES = 3
-MAX_ACTIVE_MARKET_UNIVERSE = 3
+MAX_EXECUTABLE_MARKET_CANDIDATES = 8
+MAX_CANDLE_PROBE_CANDIDATES = 2
+MAX_ACTIVE_MARKET_UNIVERSE = 2
 
 
 @dataclass(frozen=True)
