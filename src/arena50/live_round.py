@@ -112,7 +112,7 @@ class Arena50LiveRoundDriver:
         self.r1g_ranking_run_confirmed = bool(r1g_ranking_run_confirmed)
         self.opening_bracket = None
         if self.r1g_ranking_run_confirmed and (
-            self.session is None or self.session.round_id != "R1g"
+            (self.session is not None and self.session.round_id != "R1g")
             or self.official_bracket_confirmed or seed_artifact_path is not None
         ):
             raise RuntimeError("R1g ranking mode requires an unseeded R1g session and no knockout authorization")
@@ -151,6 +151,17 @@ class Arena50LiveRoundDriver:
             "selected_pair": None,
             "rejected_candidates": [],
         }
+
+    def attach_r1g_session(self, session: Arena50RoundSession, checkpoint_path: str | None = None) -> None:
+        """Attach the newly created R1g session after the live entry preflight passes."""
+        if not self.r1g_ranking_run_confirmed or self.official_bracket_confirmed:
+            raise RuntimeError("R1g ranking mode was not explicitly authorized")
+        if self.session is not None:
+            raise RuntimeError("A round session is already attached")
+        if session.round_id != "R1g" or session.seed_identity is not None:
+            raise RuntimeError("R1g ranking requires a fresh unseeded R1g session")
+        self.session = session
+        self.checkpoint_path = checkpoint_path
 
     def discover_and_select(self) -> Any:
         if not self.market.discovered_pairs:
