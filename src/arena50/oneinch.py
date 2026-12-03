@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
 from urllib.request import Request
 
 from arena100.oneinch_quotes import (
