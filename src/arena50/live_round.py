@@ -21,6 +21,7 @@ from .seeding import load_r1g_seed_file
 from .checkpoint import save_checkpoint
 from .market import Arena50Market, TrackedPair, STABLE_BASE_SYMBOLS
 from .round_runner import Arena50RoundSession
+from .manager import _market_strength
 from .live_data import CandleQuoteMismatchError
 
 
@@ -441,20 +442,22 @@ class Arena50LiveRoundDriver:
                 signal = evaluate_entry(spec, candidate_bundle.snapshot)
                 raw_signal = evaluate_entry(spec, diagnostic_snapshot)
                 market_evaluations.append((candidate_bundle, signal, raw_signal))
-            # Choose the first market with a genuine BUY signal. If none qualifies,
-            # report the first market's HOLD reason; every market was still evaluated.
-            chosen = next(
-                (row for row in market_evaluations if row[1].action == "BUY"),
-                market_evaluations[0],
+            # Independently rank every genuine BUY using this bot's own strategy.
+            # If none qualifies, report its strongest raw diagnostic candidate.
+            qualifying = [row for row in market_evaluations if row[1].action == "BUY"]
+            chosen = (
+                max(qualifying, key=lambda row: _market_strength(spec, row[0].snapshot))
+                if qualifying else market_evaluations[0]
             )
             chosen_bundle, signal, _raw_signal = chosen
             spread_passed = any(
                 float(item.snapshot.spread_pct) <= float(spec.parameters["spread_ceiling_pct"])
                 for item in bundles
             )
-            raw_reference = next(
-                (row for row in market_evaluations if row[2].action == "BUY"),
-                chosen,
+            raw_qualifying = [row for row in market_evaluations if row[2].action == "BUY"]
+            raw_reference = (
+                max(raw_qualifying, key=lambda row: _market_strength(spec, row[0].snapshot))
+                if raw_qualifying else chosen
             )
             raw_signal = raw_reference[2]
             # evaluate_entry prioritizes the spread rejection message even when
