@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 
 from .ledger import RoundLedger
+from .bracket import build_opening_round_bracket, resolve_opening_round
+from .scoring import CompetitorResult
 
 OFFICIAL_SCOPE = ("R1g", "R2a", "R3a", "R4a", "R5a", "R6a", "R7b")
 KNOCKOUT_ROUNDS = OFFICIAL_SCOPE[1:]
@@ -135,6 +137,34 @@ def _verify_seed_identity(bundle: dict[str, Any], known_bot_ids: set[str]) -> No
         raise ValueError("R1g ranking fingerprint does not match the seeded bot order")
 
 
+def _verify_r2a_bracket_resolution(bundle: dict[str, Any], known_bot_ids: set[str]) -> None:
+    if bundle.get("round_id") != "R2a":
+        return
+    stored = bundle.get("bracket_resolution")
+    if not isinstance(stored, dict) or not isinstance(stored.get("bracket"), dict) or not isinstance(stored.get("resolution"), dict):
+        raise ValueError("R2a: official bracket resolution is missing or malformed")
+    identity = bundle["seed_identity"]
+    bracket = build_opening_round_bracket(identity["seeded_bot_ids"])
+    results = {}
+    for row in bundle.get("bot_results", []):
+        if not isinstance(row, dict) or row.get("bot_id") not in known_bot_ids:
+            raise ValueError("R2a: malformed bot result for bracket verification")
+        summary = row.get("summary", {})
+        results[row["bot_id"]] = CompetitorResult(
+            bot_id=row["bot_id"],
+            seed=row.get("seed"),
+            pnl_usd=row.get("round_pnl_usd"),
+            qualified=row.get("qualified"),
+            completed_round_trips=summary.get("completed_round_trips", 0),
+        )
+    expected = {
+        "bracket": bracket,
+        "resolution": resolve_opening_round(bracket, results),
+    }
+    if stored != expected:
+        raise ValueError("R2a: stored bracket outcomes do not match the verified seeds and settled results")
+
+
 def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
     root = Path(reports_dir)
     reports: dict[str, dict[str, Any]] = {}
@@ -153,6 +183,7 @@ def load_round_reports(reports_dir: str | Path) -> dict[str, dict[str, Any]]:
         if len(result_ids) != 50:
             raise ValueError(f"{path}: malformed bot result roster")
         _verify_seed_identity(bundle, result_ids)
+        _verify_r2a_bracket_resolution(bundle, result_ids)
         embedded_ledger = _verify_embedded_ledger(bundle, round_id)
         ledger_path = root / f"{round_id}-ledger.jsonl"
         if not ledger_path.is_file():
@@ -211,6 +242,7 @@ def merge_dashboard(latest: dict[str, Any],
         if bundle.get("schema_version") != 1:
             raise ValueError(f"{round_id}: report schema is invalid")
         _verify_seed_identity(bundle, known)
+        _verify_r2a_bracket_resolution(bundle, known)
         _verify_embedded_ledger(bundle, round_id)
         _verify_trade_rows(bundle, round_id)
         if len(bundle.get("bot_results", [])) != 50:
