@@ -75,10 +75,11 @@ class FakeMarket:
 
 
 class FakeLiveData:
-    def __init__(self, spread_by_pair=None, mismatched_pairs=(), unavailable_pairs=()):
+    def __init__(self, spread_by_pair=None, mismatched_pairs=(), unavailable_pairs=(), crossed_pairs=()):
         self.spread_by_pair = spread_by_pair or {}
         self.mismatched_pairs = set(mismatched_pairs)
         self.unavailable_pairs = set(unavailable_pairs)
+        self.crossed_pairs = set(crossed_pairs)
         self.fetch_calls = []
         self.quote_calls = []
 
@@ -86,6 +87,10 @@ class FakeLiveData:
         self.quote_calls.append(pair.pair_address)
         if pair.pair_address in self.unavailable_pairs:
             raise OneInchQuoteError("1inch HTTP 400")
+        if pair.pair_address in self.crossed_pairs:
+            raise OneInchQuoteError(
+                "1inch returned an invalid two-sided market: Ask cannot be below bid"
+            )
         spread = self.spread_by_pair.get(pair.pair_address, 0.20)
         mid = 100.0
         half = mid * spread / 200.0
@@ -229,6 +234,20 @@ class Arena50LiveRoundTests(unittest.TestCase):
             driver.market_selection_diagnostics["rejected_candidates"][0]["pair_address"],
             "pool-mismatch",
         )
+
+    def test_skips_candidate_with_crossed_1inch_quote_and_uses_next_market(self):
+        crossed = make_pair("pool-crossed-quote", 500_000, 900_000)
+        valid = make_pair("pool-valid-after-crossed", 300_000, 500_000)
+        live_data = FakeLiveData(crossed_pairs={"pool-crossed-quote"})
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([crossed, valid]), live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-valid-after-crossed")
+        rejected = driver.market_selection_diagnostics["rejected_candidates"]
+        self.assertEqual(rejected[0]["pair_address"], "pool-crossed-quote")
+        self.assertIn("Ask cannot be below bid", rejected[0]["reason"])
+        self.assertIn("pool-valid-after-crossed", live_data.fetch_calls)
 
     def test_skips_candidate_without_executable_1inch_route(self):
         no_route = make_pair("pool-no-route", 500_000, 900_000)
