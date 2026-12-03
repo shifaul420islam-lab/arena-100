@@ -435,6 +435,18 @@ class Arena50LiveRoundDriver:
                 chosen,
             )
             raw_signal = raw_reference[2]
+            # evaluate_entry prioritizes the spread rejection message even when
+            # the strategy's own conditions were not met. Keep the audit reason
+            # truthful: only call this a spread block when a real BUY would
+            # otherwise have occurred on a market whose quote failed its ceiling.
+            decision_reason = (
+                signal.reason if signal.action == "BUY"
+                else (
+                    "Spread ceiling exceeded; entry blocked"
+                    if raw_signal.action == "BUY"
+                    else raw_signal.reason
+                )
+            )
             decisions_list.append(StrategyPreflight(
                 bot_id=spec.bot_id,
                 bot_name=spec.name,
@@ -447,7 +459,7 @@ class Arena50LiveRoundDriver:
                 spread_ceiling_pct=float(spec.parameters["spread_ceiling_pct"]),
                 spread_passed=spread_passed,
                 action=(signal.action if signal.action == "BUY" else "HOLD"),
-                reason=signal.reason,
+                reason=decision_reason,
                 reference_price=float(chosen_bundle.snapshot.close),
                 raw_action_before_spread_filter=(
                     raw_signal.action if raw_signal.action == "BUY" else "HOLD"
