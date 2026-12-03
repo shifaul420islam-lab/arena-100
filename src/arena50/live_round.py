@@ -167,7 +167,6 @@ class Arena50LiveRoundDriver:
             route_key = (
                 str(pair.chain_id).lower(),
                 str(pair.base_address).lower(),
-                str(pair.quote_address).lower(),
             )
             if route_key in seen_routes:
                 continue
