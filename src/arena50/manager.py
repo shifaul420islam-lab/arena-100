@@ -38,6 +38,7 @@ class Arena50PaperManager:
         network_fee_usd: float = 0.0, *,
         quote: ExecutableQuote | None = None,
         market_id: str | None = None,
+        bot_ids: set[str] | None = None,
     ) -> list[BotTickResult]:
         if not symbol:
             raise ValueError("symbol is required")
@@ -57,7 +58,13 @@ class Arena50PaperManager:
             exit_market = replace(market, close=bid_price)
 
         results: list[BotTickResult] = []
+        selected_ids = {b.bot_id for b in BOT_CATALOG} if bot_ids is None else set(bot_ids)
+        known_ids = {b.bot_id for b in BOT_CATALOG}
+        if not selected_ids or not selected_ids.issubset(known_ids):
+            raise ValueError("bot_ids must contain known ARENA 50 bot IDs")
         for spec in BOT_CATALOG:
+            if spec.bot_id not in selected_ids:
+                continue
             account = self.accounts[spec.bot_id]
             if symbol in account.positions:
                 pos = account.positions[symbol]
@@ -110,4 +117,53 @@ class Arena50PaperManager:
             )
             results.append(BotTickResult(spec.bot_id, symbol, "BUY",
                                          signal.reason, trade.trade_id))
+        return results
+
+    def process_market_universe(
+        self, bundles: list[Any], timestamp: str,
+        network_fees_by_symbol: dict[str, float] | None = None,
+    ) -> list[BotTickResult]:
+        """Give every bot an independent choice across the supplied live markets.
+
+        Existing positions are managed only against their own market. Bots with
+        no open position evaluate every candidate and enter at most one market.
+        Candidate order is deterministic; the first qualifying BUY is selected.
+        """
+        if not bundles:
+            raise ValueError("At least one live market bundle is required")
+        by_symbol = {item.symbol: item for item in bundles}
+        if len(by_symbol) != len(bundles):
+            raise ValueError("Market universe contains duplicate symbols")
+        fees = network_fees_by_symbol or {}
+        assignments: dict[str, set[str]] = {}
+        for spec in BOT_CATALOG:
+            account = self.accounts[spec.bot_id]
+            if account.positions:
+                held = next(iter(account.positions))
+                if held not in by_symbol:
+                    raise ValueError(
+                        f"Live universe is missing open-position market {held} for {spec.bot_id}"
+                    )
+                assignments.setdefault(held, set()).add(spec.bot_id)
+                continue
+            chosen_symbol = bundles[0].symbol
+            for item in bundles:
+                if evaluate_entry(spec, item.snapshot).action == "BUY":
+                    chosen_symbol = item.symbol
+                    break
+            assignments.setdefault(chosen_symbol, set()).add(spec.bot_id)
+
+        results: list[BotTickResult] = []
+        for symbol, bot_ids in assignments.items():
+            item = by_symbol[symbol]
+            results.extend(self.process_snapshot(
+                item.symbol, item.snapshot, timestamp,
+                network_fee_usd=fees.get(item.symbol, 0.0),
+                quote=item.quote, market_id=item.quote_market_id,
+                bot_ids=bot_ids,
+            ))
+        if len(results) != len(BOT_CATALOG):
+            raise RuntimeError("Market-universe processing did not evaluate exactly 50 bots")
+        if len({row.bot_id for row in results}) != len(BOT_CATALOG):
+            raise RuntimeError("A bot received more than one market decision in this tick")
         return results
