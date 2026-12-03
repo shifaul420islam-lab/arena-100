@@ -2,9 +2,16 @@ name: ARENA 50 read-only provider smoke test
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
 
 permissions:
   contents: write
+
+# Share the publisher lock with the engine-branch workflow to prevent races.
+concurrency:
+  group: arena50-provider-smoke-audit-publisher
+  cancel-in-progress: false
 
 jobs:
   provider-smoke:
@@ -31,5 +38,6 @@ jobs:
             echo "Live preflight audit unchanged; no commit needed."
           else
             git commit -m "Publish latest ARENA 50 live decision audit"
+            git pull --rebase origin arena50-engine
             git push origin HEAD:arena50-engine
           fi
