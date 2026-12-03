@@ -251,12 +251,12 @@ class Arena50LiveDataTests(unittest.TestCase):
             cached.fetch(pair(), NOW, 40.0)
         self.assertEqual(cached._cache, {})
 
-    def test_rejects_unverified_stable_quote_before_fetching(self):
+    def test_injected_provider_without_usdc_resolver_rejects_unknown_quote(self):
         candle_client = FakeCandleClient()
         service = Arena50LiveMarketData(
             FakeQuoteProvider(), candle_client, clock=lambda: NOW
         )
-        with self.assertRaisesRegex(ValueError, "USD-pegged stable quote"):
+        with self.assertRaisesRegex(ValueError, "cannot resolve a USDC route"):
             service.fetch(pair("EURC"), NOW, 100.0)
         self.assertEqual(candle_client.calls, [])
 
