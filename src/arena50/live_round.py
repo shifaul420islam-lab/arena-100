@@ -138,10 +138,10 @@ class Arena50LiveRoundDriver:
 
     def discover_and_select(self) -> Any:
         if not self.market.discovered_pairs:
-            self.market.discover(filters=PairFilters(), queries=("USDC",))
+            self.market.discover(filters=PairFilters(), queries=("USDC", "USDT"))
         candidates = []
         for pair in self.market.discovered_pairs:
-            if str(pair.quote_symbol).upper() != "USDC":
+            if str(pair.quote_symbol).upper() not in {"USDC", "USDT"}:
                 continue
             if str(pair.base_symbol).upper() in STABLE_BASE_SYMBOLS:
                 continue
