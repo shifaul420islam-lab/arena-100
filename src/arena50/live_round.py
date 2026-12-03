@@ -22,6 +22,7 @@ from .checkpoint import save_checkpoint
 from .market import Arena50Market, TrackedPair, STABLE_BASE_SYMBOLS
 from .round_runner import Arena50RoundSession
 from .live_data import CandleQuoteMismatchError
+from .oneinch import USD_PEGGED_QUOTE_SYMBOLS, Arena50OneInchQuoteProvider
 
 
 # Probe a wider liquidity-ranked sample before choosing the tightest
@@ -138,10 +139,10 @@ class Arena50LiveRoundDriver:
 
     def discover_and_select(self) -> Any:
         if not self.market.discovered_pairs:
-            self.market.discover(filters=PairFilters(), queries=("USDC", "USDT"))
+            self.market.discover(filters=PairFilters(), queries=USD_PEGGED_QUOTE_SYMBOLS)
         candidates = []
         for pair in self.market.discovered_pairs:
-            if str(pair.quote_symbol).upper() not in {"USDC", "USDT"}:
+            if str(pair.quote_symbol).upper() not in Arena50OneInchQuoteProvider.SUPPORTED_STABLE_QUOTES:
                 continue
             if str(pair.base_symbol).upper() in STABLE_BASE_SYMBOLS:
                 continue
