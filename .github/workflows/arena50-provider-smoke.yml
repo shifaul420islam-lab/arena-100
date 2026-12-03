@@ -6,6 +6,7 @@ on:
     branches: [arena50-engine]
     paths:
       - "scripts/arena50_provider_smoke.py"
+      - "scripts/arena50_run_r1g.py"
       - "src/arena50/**"
       - "src/arena100/strategies.py"
       - "src/arena100/candles.py"
