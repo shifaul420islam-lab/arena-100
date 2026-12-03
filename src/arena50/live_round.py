@@ -195,6 +195,13 @@ class Arena50LiveRoundDriver:
                 candidate_rejection = (
                     "HTTP 400" in message
                     or "USDC source decimals must be six" in message
+                    or "1inch Token API HTTP 400" in message
+                    or "does not verify this token as USD-pegged" in message
+                    or "stable token symbol does not match" in message
+                    or "stable token decimals are invalid" in message
+                    or "stable token decimals are out of range" in message
+                    or "marks the stable quote token as unavailable" in message
+                    or "Fee-on-transfer stable quote tokens are unsupported" in message
                     # A crossed/inverted two-sided quote is unusable for this
                     # candidate. Reject it and continue discovery; never repair
                     # or reverse bid/ask values.
