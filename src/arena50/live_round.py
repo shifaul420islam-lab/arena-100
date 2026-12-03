@@ -1,8 +1,8 @@
 """Fail-closed live-data preflight and explicitly gated paper-tick adapter.
 
-The preflight observes one deterministic, liquid USDC market and evaluates all
-50 competitors against the same cached-candle/live-quote snapshot. It does not
-create trades. Paper processing requires two explicit authorization flags.
+The preflight observes a bounded universe of liquid, supported USD-pegged markets.
+Each paper tick evaluates all 50 competitors across that universe, then assigns
+each bot one independently selected market. No preflight creates trades.
 """
 from __future__ import annotations
 
@@ -79,11 +79,10 @@ class LivePreflightReport:
 
 
 class Arena50LiveRoundDriver:
-    """One-pair, 20-second tick adapter; candle history is supplied by a cache.
+    """Bounded multi-market 20-second adapter with independent bot selection.
 
-    A single common pair avoids the current manager's symbol-order bias: when
-    multiple symbols are passed to the legacy manager, the first symbol can
-    consume each bot's one-position slot before later symbols are considered.
+    Each bot evaluates the supplied market universe and receives one decision.
+    Open positions remain attached to their own chain/token identity.
     """
 
     def __init__(
@@ -359,7 +358,7 @@ class Arena50LiveRoundDriver:
         return bundles[0], observed_at
 
     def preflight(self) -> LivePreflightReport:
-        """Fetch one fresh market snapshot and evaluate 50 bots without trading."""
+        """Fetch the current market universe and evaluate 50 bots without trading."""
         bundle, observed_at = self._fetch_common_bundle()
         # Diagnostic-only counterfactual: reveal whether strategy conditions
         # pass when spread is neutralized. This never changes the live decision.
