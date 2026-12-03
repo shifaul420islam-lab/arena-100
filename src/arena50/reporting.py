@@ -155,8 +155,20 @@ def export_round_bundle(
         encoding="utf-8",
     )
     ledger_path.write_text(session.ledger.to_jsonl(), encoding="utf-8")
-    return {
+    files = {
         "round_report": str(round_path),
         "trades": str(trades_path),
         "ledger": str(ledger_path),
     }
+    if settlement.round_id == "R1g":
+        from .r1g_ranking import build_r1g_seed_payload
+        seed_payload = build_r1g_seed_payload(
+            settlement, source_artifact=round_path.name
+        )
+        seed_path = target / "r1g-seeds.json"
+        seed_path.write_text(
+            json.dumps(seed_payload, indent=2, sort_keys=True, allow_nan=False) + "\\n",
+            encoding="utf-8",
+        )
+        files["r1g_seeds"] = str(seed_path)
+    return files
