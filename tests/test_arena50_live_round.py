@@ -150,9 +150,9 @@ class Arena50LiveRoundTests(unittest.TestCase):
             driver.market_selection_diagnostics["selected_spread_pct"], 0.20
         )
 
-    def test_prefers_more_spread_eligible_bots_over_a_tighter_but_less_eligible_market(self):
-        tight = make_pair("pool-tight-but-fewer", 500_000, 900_000)
-        broader = make_pair("pool-broader-eligibility", 300_000, 600_000)
+    def test_market_selection_reports_spread_eligible_bot_coverage(self):
+        tight = make_pair("pool-tight-016", 500_000, 900_000)
+        broader = make_pair("pool-wide-028", 300_000, 600_000)
         live_data = FakeLiveData({
             "pool-tight-but-fewer": 0.16,
             "pool-broader-eligibility": 0.28,
