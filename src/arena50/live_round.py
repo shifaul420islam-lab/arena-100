@@ -95,6 +95,7 @@ class Arena50LiveRoundDriver:
         quote_notional_usd: float = 40.0,
         official_bracket_confirmed: bool = False,
         seed_artifact_path: str | None = None,
+        r1g_ranking_run_confirmed: bool = False,
         paper_enabled: bool = False,
         checkpoint_path: str | None = None,
         max_active_markets: int = MAX_ACTIVE_MARKET_UNIVERSE,
@@ -108,7 +109,13 @@ class Arena50LiveRoundDriver:
         self.session = session
         self.quote_notional_usd = quote_notional_usd
         self.official_bracket_confirmed = bool(official_bracket_confirmed)
+        self.r1g_ranking_run_confirmed = bool(r1g_ranking_run_confirmed)
         self.opening_bracket = None
+        if self.r1g_ranking_run_confirmed and (
+            self.session is None or self.session.round_id != "R1g"
+            or self.official_bracket_confirmed or seed_artifact_path is not None
+        ):
+            raise RuntimeError("R1g ranking mode requires an unseeded R1g session and no knockout authorization")
         if self.official_bracket_confirmed:
             if seed_artifact_path is None:
                 raise RuntimeError("R1g seed artifact is not loaded; paper round remains blocked")
@@ -515,9 +522,9 @@ class Arena50LiveRoundDriver:
 
     def paper_tick(self) -> dict[str, Any]:
         """Process exactly one paper tick; never sends exchange orders."""
-        if not self.official_bracket_confirmed:
+        if not (self.official_bracket_confirmed or self.r1g_ranking_run_confirmed):
             raise RuntimeError(
-                "Paper round blocked: R1g seed order is not verified"
+                "Paper round blocked: verify R1g seeds for knockout, or explicitly authorize a new R1g ranking run"
             )
         if not self.paper_enabled:
             raise RuntimeError("Paper tick blocked: paper_enabled must be explicitly true")
