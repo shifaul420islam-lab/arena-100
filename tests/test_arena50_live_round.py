@@ -161,7 +161,10 @@ class Arena50LiveRoundTests(unittest.TestCase):
             FakeMarket([tight, broader]), live_data, clock=lambda: NOW,
         )
         selected = driver.discover_and_select()
-        self.assertEqual(selected.pair_address, "pool-broader-eligibility")
+        self.assertEqual(
+            selected.pair_address, "pool-broader-eligibility",
+            msg=json.dumps(driver.market_selection_diagnostics["candidate_quotes"], sort_keys=True),
+        )
         self.assertEqual(driver.market_selection_diagnostics["selected_spread_eligible_bots"], 40)
         diagnostics = {
             row["pair_address"]: row
