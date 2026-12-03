@@ -171,7 +171,12 @@ class Arena50LiveMarketData:
             candle_set.candles_4h, quote, validation_now, quote.market_id
         )
         return LiveMarketBundle(
-            symbol=f"{pair.base_symbol}/{pair.quote_symbol}",
+            # Symbol identity includes chain and token address so two assets
+            # with the same ticker can never collide in paper positions/ledger.
+            symbol=(
+                f"{pair.base_symbol}/{pair.quote_symbol}"
+                f"@{pair.chain_id}:{str(pair.base_address).lower()}"
+            ),
             dex_pair_address=pair.pair_address,
             quote_market_id=quote.market_id,
             candle_token=candle_set.candle_token,
