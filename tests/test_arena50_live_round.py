@@ -114,6 +114,10 @@ class FakeLiveData:
             from arena50.live_data import CandleQuoteMismatchError
             raise CandleQuoteMismatchError("test candle/route mismatch")
         bundle = make_bundle(pair)
+        bundle.symbol = (
+            f"{pair.base_symbol}/{pair.quote_symbol}"
+            f"@{pair.chain_id}:{pair.base_address.lower()}"
+        )
         bundle.quote = self.quote(pair, now_seconds, quote_notional_usd)
         bundle.snapshot = MarketSnapshot(
             close=100.0, ema_fast=90.0, ema_slow=100.0, ema_long=110.0,
