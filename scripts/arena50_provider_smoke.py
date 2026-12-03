@@ -17,6 +17,16 @@ from arena50.catalog import BOT_CATALOG
 from arena50.market import Arena50Market, STABLE_BASE_SYMBOLS
 
 
+def write_audit_report(result: dict[str, Any], output_path: str | Path) -> None:
+    """Write a machine-readable audit JSON document with a normal trailing newline."""
+    destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
     discovery = MarketDiscovery(
         filters=PairFilters(
@@ -286,12 +296,7 @@ def main() -> None:
     result["generated_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     output_path = os.environ.get("ARENA50_AUDIT_OUTPUT", "").strip()
     if output_path:
-        destination = Path(output_path)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(
-            json.dumps(result, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
+        write_audit_report(result, output_path)
     print(json.dumps(result, indent=2, sort_keys=True), flush=True)
 
 
