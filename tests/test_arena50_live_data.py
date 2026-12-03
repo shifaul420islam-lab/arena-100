@@ -238,7 +238,7 @@ class Arena50LiveDataTests(unittest.TestCase):
         service = Arena50LiveMarketData(
             FakeQuoteProvider(), candle_client, clock=lambda: NOW
         )
-        with self.assertRaisesRegex(ValueError, "USDC or USDT"):
+        with self.assertRaisesRegex(ValueError, "USD-pegged stable quote"):
             service.fetch(pair("DAI"), NOW, 100.0)
         self.assertEqual(candle_client.calls, [])
 
