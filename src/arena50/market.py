@@ -39,7 +39,7 @@ class PriceObservation:
 STABLE_BASE_SYMBOLS = frozenset({
     "USDC", "USDT", "DAI", "USDE", "USDS", "FRAX", "TUSD",
     "FDUSD", "PYUSD", "LUSD", "USDP", "GUSD", "USDBC",
-    "USDC.E", "EURC", "USD0",
+    "USDC.E", "EURC", "USD0", "BUSD", "USD1",
 })
 
 class MarketObservationError(RuntimeError):
