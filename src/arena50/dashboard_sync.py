@@ -287,6 +287,30 @@ def merge_dashboard(latest: dict[str, Any],
         else:
             round_row["status"] = "PENDING"
 
+    r2a_bundle = reports.get("R2a")
+    r2a_bracket = r2a_bundle.get("bracket_resolution") if r2a_bundle else None
+    if r2a_bracket is not None:
+        if not isinstance(r2a_bracket, dict) or not isinstance(r2a_bracket.get("resolution"), dict):
+            raise ValueError("R2a bracket resolution is malformed")
+        resolution = r2a_bracket["resolution"]
+        if resolution.get("round_id") != "R2a":
+            raise ValueError("R2a bracket resolution has the wrong round identity")
+        opening_row = rounds_by_id["R2a"]
+        opening_row["matchups"] = [
+            {
+                "bot_a": row["bot_a"],
+                "bot_b": row["bot_b"],
+                "winner": row.get("winner_id"),
+                "reason": row.get("reason"),
+                "match_id": row.get("match_id"),
+            }
+            for row in resolution.get("match_outcomes", [])
+        ]
+        opening_row["bye_outcomes"] = resolution.get("bye_outcomes", [])
+        opening_row["advancing_count"] = resolution.get("advancing_count", 0)
+        opening_row["unresolved_matches"] = resolution.get("unresolved_matches", [])
+    latest["bracket_resolution"] = r2a_bracket
+
     latest["official_scope"] = list(OFFICIAL_SCOPE)
     latest["scope"] = list(OFFICIAL_SCOPE)
     latest["trades"] = all_trades
