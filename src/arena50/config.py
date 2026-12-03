@@ -2,7 +2,8 @@
 from dataclasses import dataclass
 
 OFFICIAL_SCOPE = ("R1g", "R2a", "R3a", "R4a", "R5a", "R6a", "R7b")
-RANKING_ROUNDS = ("R1g",)\nKNOCKOUT_ROUNDS = OFFICIAL_SCOPE[1:]
+RANKING_ROUNDS = ("R1g",)
+KNOCKOUT_ROUNDS = OFFICIAL_SCOPE[1:]
 # R2a is the 50-entry opening stage: 18 matches + 14 seeded byes = 32.
 ROUND_ENTRANTS = (50, 32, 16, 8, 4, 2)
 ROUND_ADVANCERS = (32, 16, 8, 4, 2, 1)
