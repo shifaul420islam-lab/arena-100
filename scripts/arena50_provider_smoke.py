@@ -27,6 +27,32 @@ def write_audit_report(result: dict[str, Any], output_path: str | Path) -> None:
     )
 
 
+
+def annotate_market_selection_with_entry_snapshot(
+    market_selection: dict[str, Any], entry_report: Any
+) -> dict[str, Any]:
+    """Separate discovery-time candidate quotes from the fresh entry quote."""
+    market_selection.update({
+        "candidate_quote_role": (
+            "Discovery-time quote used only to rank candidate markets; "
+            "it is not the fresh quote used for bot entry decisions."
+        ),
+        "candidate_selection_spread_pct": market_selection.get("selected_spread_pct"),
+        "candidate_selection_spread_eligible_bots": market_selection.get(
+            "selected_spread_eligible_bots", 0
+        ),
+        "entry_snapshot_spread_pct": entry_report.quote_spread_pct,
+        "entry_snapshot_spread_eligible_bots": entry_report.spread_eligible_bots,
+        "entry_snapshot_quote_matches_candidate_quote": (
+            market_selection.get("selected_spread_pct") == entry_report.quote_spread_pct
+        ),
+        "entry_snapshot_interpretation": (
+            "Only entry_snapshot_spread_pct and entry_snapshot_spread_eligible_bots "
+            "represent the fresh quote and spread gate used to evaluate the 50 bots."
+        ),
+    })
+    return market_selection
+
 def main() -> None:
     discovery = MarketDiscovery(
         filters=PairFilters(
@@ -94,7 +120,9 @@ def main() -> None:
         first = driver.preflight()
         # Capture diagnostics from the same first snapshot used by the bot decisions
         # and entry-readiness fields below. The second preflight is only a cache check.
-        result["market_selection"] = driver.market_selection_diagnostics
+        result["market_selection"] = annotate_market_selection_with_entry_snapshot(
+            driver.market_selection_diagnostics, first
+        )
         candle_requests_after_first = cached_data.service.candle_client.request_count
         second = driver.preflight()
         # Selection diagnostics include quote ranking and candle reconciliation.
