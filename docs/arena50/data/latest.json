@@ -23,14 +23,14 @@
   "rounds": [
     {
       "id": "R1g",
-      "name": "ACCEPTED SEEDING",
+      "name": "R1g SEED SOURCE REQUIRED",
       "entrants": 50,
       "advances": 50,
       "matches": 0,
       "byes": 0,
       "duration_minutes": null,
       "status": "NOT_STARTED",
-      "purpose": "Only source of canonical seed order",
+      "purpose": "Only permitted source of canonical seed order; waiting for original report and verification",
       "audit_gate_status": "FAIL"
     },
     {
@@ -1435,12 +1435,12 @@
   ],
   "seeding": {
     "source_round": "R1g",
-    "accepted": true,
+    "accepted": false,
     "audit_gate_status": "FAIL",
     "knockout_seed_count": 50,
     "known_competitor_count": 50,
     "unresolved_seed_slots": 0,
-    "note": "50 entrants are seeded from verified R1g rankings. Seeds 1–14 receive byes; seeds 15–50 are paired 15v50 through 32v33. No seed order is populated until the original R1g report is verified.",
+    "note": "R1g is the only permitted seed source, but its original report has not been supplied and verified. No official seed order exists yet; all 50 seed and rank fields remain null.",
     "opening_byes": 14,
     "opening_matches": 18,
     "opening_advancers": 32
