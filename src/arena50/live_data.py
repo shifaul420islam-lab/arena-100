@@ -70,7 +70,7 @@ class Arena50LiveMarketData:
     ) -> LiveCandleSet:
         """Fetch 15m first, verify token orientation, then fetch 1h/4h once."""
         if str(pair.quote_symbol).upper() not in Arena50OneInchQuoteProvider.SUPPORTED_STABLE_QUOTES:
-            raise ValueError("ARENA 50 live executable quote path requires verified USDC or USDT pairs")
+            raise ValueError("ARENA 50 live executable quote path requires a verified USD-pegged stable quote")
 
         c15 = self.candle_client.fetch_pool_ohlcv(
             pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds,
