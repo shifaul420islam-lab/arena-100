@@ -1,8 +1,8 @@
 """End-to-end read-only live market data adapter for ARENA 50.
 
 GeckoTerminal supplies completed OHLCV history; 1inch supplies an aggregated
-USDC executable bid/ask quote. The quote is an aggregated token route, not
-proof of execution in the specific DexScreener discovery pool.
+USDC/USDT executable bid/ask quote using verified stable-token metadata. The
+quote is an aggregated token route, not proof of execution in the DexScreener pool.
 """
 from __future__ import annotations
 
