@@ -221,6 +221,20 @@ def load_checkpoint(path: str | Path,
     if any(event.get("event_type") not in {"MARKET_TICK", "PAPER_TRADE"}
            for event in events):
         raise ValueError("Checkpoint ledger contains an unsupported event type")
+    # The hash chain proves the ledger is internally consistent, but the
+    # checkpoint also carries account trade history. Require both records to
+    # describe exactly the same fills before allowing a restart.
+    ledger_trades = sorted(
+        _canonical(event["payload"])
+        for event in events if event.get("event_type") == "PAPER_TRADE"
+    )
+    account_trades = sorted(
+        _canonical({"bot_id": bot_id, **vars(trade)})
+        for bot_id, account in accounts.items()
+        for trade in account.trades
+    )
+    if ledger_trades != account_trades:
+        raise ValueError("Checkpoint account trades do not match the paper-trade ledger")
     session.ledger.events = events
     session.last_tick = last_tick
     session.tick_count = tick_count
