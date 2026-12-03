@@ -27,8 +27,10 @@ class Arena50LiveRoundOrchestrator:
     ):
         if driver.session is not session:
             raise ValueError("Driver and orchestrator must use the same round session")
-        if not driver.official_bracket_confirmed or not driver.paper_enabled:
-            raise RuntimeError("Live round blocked until bracket and paper execution are explicitly enabled")
+        ranking_authorized = bool(getattr(driver, "r1g_ranking_run_confirmed", False))
+        bracket_authorized = bool(driver.official_bracket_confirmed)
+        if not (ranking_authorized or bracket_authorized) or not driver.paper_enabled:
+            raise RuntimeError("Live round blocked until R1g ranking or verified knockout bracket and paper execution are explicitly enabled")
         if session.settled:
             raise ValueError("Cannot orchestrate an already settled round")
         self.driver = driver
