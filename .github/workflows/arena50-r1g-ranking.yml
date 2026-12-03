@@ -41,6 +41,11 @@ jobs:
         run: python -m pip install -e .
       - name: Run live R1g paper ranking
         run: python scripts/arena50_run_r1g.py
+      - name: Verify generated seeds against the completed R1g report
+        run: |
+          PYTHONPATH=src python scripts/arena50_verify_r1g_artifacts.py \
+            --report data/arena50/r1g-output/R1g.json \
+            --seeds data/arena50/r1g-output/r1g-seeds.json
       - name: Preserve R1g audit artifacts
         if: always()
         uses: actions/upload-artifact@v4
