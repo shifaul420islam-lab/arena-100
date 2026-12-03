@@ -475,6 +475,13 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(report.buy_signals, 0)
         self.assertEqual(report.spread_blocked_raw_buy_signals, 0)
         self.assertTrue(all(not row.spread_passed for row in report.decisions))
+        # This fixture has no underlying BUY signals; a wide spread must not
+        # disguise ordinary strategy HOLDs as spread-blocked trades.
+        self.assertTrue(all(
+            row.raw_action_before_spread_filter == "HOLD"
+            and row.reason == "Entry conditions not met"
+            for row in report.decisions
+        ))
         self.assertEqual(report.paper_trades_created, 0)
         self.assertEqual(report.exchange_orders_sent, 0)
         self.assertEqual(report.quote_notional_usd, 40.0)
