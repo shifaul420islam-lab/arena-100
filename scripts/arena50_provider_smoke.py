@@ -64,7 +64,8 @@ def main() -> None:
         ),
         # Do not hard-code coin tickers. Expand DexScreener's rolling
         # profile/boost token feeds into the broad available pool universe.
-        queries=(),
+        # Search by quote asset only; base-coin selection remains unrestricted.
+        queries=("USDC",),
         max_token_expansions=250,
     ).collect()
 
