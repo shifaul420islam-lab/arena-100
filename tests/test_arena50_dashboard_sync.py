@@ -117,7 +117,7 @@ class DashboardSyncTests(unittest.TestCase):
         latest = merge_dashboard(make_latest(), {"R2a": bundle})
         self.assertEqual(latest["rounds"][0]["matchups"][0]["winner"], "A50-15")
         self.assertEqual(latest["rounds"][0]["bye_outcomes"][0]["bot_id"], "A50-01")
-        self.assertEqual(latest["bracket_resolution"]["resolution"]["advancing_count"], 1)
+        self.assertEqual(latest["bracket_resolution"]["resolution"]["advancing_count"], 32)
 
     def test_merge_rejects_fabricated_r2a_bracket_winner(self):
         bundle = make_bundle("R2a")
