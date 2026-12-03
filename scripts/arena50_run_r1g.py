@@ -48,8 +48,8 @@ def main() -> int:
         live_data,
         r1g_ranking_run_confirmed=True,
         paper_enabled=True,
-        max_active_markets=4,
-        max_candle_probe_candidates=4,
+        max_active_markets=8,
+        max_candle_probe_candidates=8,
     )
     preflight = preflight_driver.preflight()
     preflight_path = output_dir / "R1g-preflight.json"
