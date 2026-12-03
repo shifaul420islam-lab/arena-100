@@ -3,7 +3,7 @@ import unittest
 from arena100.quote_validation import ExecutableQuote
 from arena50.catalog import BOT_CATALOG
 from arena50.paper import new_round_accounts
-from arena50.manager import Arena50PaperManager
+from arena50.manager import Arena50PaperManager, _market_strength
 from arena100.strategies import MarketSnapshot
 
 
@@ -119,6 +119,28 @@ class Arena50ManagerTests(unittest.TestCase):
         self.assertTrue(all(row.symbol == "COIN-B/USDT" for row in rows
                             if row.action == "BUY"))
         self.assertTrue(any(row.action == "BUY" for row in rows))
+
+    def test_market_ranking_is_strategy_specific_not_shared(self):
+        trend_bot = next(bot for bot in BOT_CATALOG if bot.family == "trend")
+        momentum_bot = next(bot for bot in BOT_CATALOG if bot.family == "momentum")
+        trend_market = snap(
+            ema_fast=110, ema_slow=100, ema_long=90, adx=45,
+            momentum_15m=0.1, macd_hist=0.1, rsi=55,
+            volume_ratio=1.5, breakout_pct=0.4,
+        )
+        momentum_market = snap(
+            ema_fast=100.1, ema_slow=100, ema_long=90, adx=20,
+            momentum_15m=2.5, macd_hist=2.0, rsi=35,
+            volume_ratio=4.0, breakout_pct=1.5,
+        )
+        self.assertGreater(
+            _market_strength(trend_bot, trend_market),
+            _market_strength(trend_bot, momentum_market),
+        )
+        self.assertGreater(
+            _market_strength(momentum_bot, momentum_market),
+            _market_strength(momentum_bot, trend_market),
+        )
 
     def test_rejects_mismatched_market_quote(self):
         with self.assertRaisesRegex(ValueError, "market_id"):
