@@ -88,9 +88,15 @@ def main() -> None:
         item.chain_id, item.pair_address.lower(),
     ))
     if not candidates:
+        quote_symbols = sorted({
+            str(pair.quote_symbol).upper()
+            for pair in discovery.observations
+        })
+        chains = sorted({str(pair.chain_id) for pair in discovery.observations})
         raise SystemExit(
-            "No eligible USDC pair has the required provider network mappings "
-            f"(raw={discovery.raw_pair_count}, eligible={discovery.eligible_pair_count})."
+            "No eligible USDC pair has both provider network mappings; "
+            f"raw={discovery.raw_pair_count}, eligible={discovery.eligible_pair_count}, "
+            f"eligible_quote_symbols={quote_symbols}, eligible_chains={chains}."
         )
 
     result = {
