@@ -193,6 +193,7 @@ class Arena50LiveRoundDriver:
                     "HTTP 400" in message
                     or "USDC source decimals must be six" in message
                     or "1inch Token API HTTP 400" in message
+                    or "no unrestricted, USD-pegged USDC token route" in message
                     or "does not verify this token as USD-pegged" in message
                     or "stable token symbol does not match" in message
                     or "stable token decimals are invalid" in message
@@ -271,6 +272,7 @@ class Arena50LiveRoundDriver:
                 message = str(exc)
                 candidate_rejection = any(marker in message for marker in (
                     "HTTP 400",
+                    "no unrestricted, USD-pegged USDC token route",
                     "invalid two-sided market",
                     "does not verify this token as USD-pegged",
                     "stable token symbol does not match",
