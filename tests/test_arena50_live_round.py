@@ -135,7 +135,12 @@ class FakeLiveData:
 class Arena50LiveRoundTests(unittest.TestCase):
     def test_discovery_searches_quote_asset_not_a_base_coin_allowlist(self):
         pair = make_pair("pool-query", 200_000, 500_000)
-        market = FakeMarket([pair])
+        market = FakeMarket([])
+        def discover(filters=None, queries=()):
+            market.discovery_queries = tuple(queries)
+            market.discovered_pairs = [pair]
+            return []
+        market.discover = discover
         driver = Arena50LiveRoundDriver(
             market, FakeLiveData(), clock=lambda: NOW,
         )
