@@ -9,7 +9,7 @@ from pathlib import Path
 from arena100.candles import (
     GeckoTerminalClient, GeckoTerminalError, gecko_network_for_dex_chain,
 )
-from arena100.market_data import MarketDiscovery, PairFilters
+from arena100.market_data import MarketDiscovery, PairFilters, DISCOVERY_QUERIES
 from arena100.oneinch_quotes import oneinch_chain_id
 from arena50.live_data import Arena50CachedLiveMarketData, Arena50LiveMarketData
 from arena50.live_round import Arena50LiveRoundDriver
@@ -81,8 +81,8 @@ def main() -> None:
         # Do not hard-code coin tickers. Expand DexScreener's rolling
         # profile/boost token feeds into the broad available pool universe.
         # Search by quote asset only; base-coin selection remains unrestricted.
-        # Profile/boost feeds are expanded without a base-coin or quote-symbol list.
-        queries=(),
+        # Generic discovery seeds only; results are not restricted by base ticker.
+        queries=DISCOVERY_QUERIES,
         max_token_expansions=250,
     ).collect()
 
