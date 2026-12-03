@@ -10,7 +10,6 @@ from arena100.oneinch_quotes import OneInchQuoteError
 from arena100.strategies import MarketSnapshot
 from arena50.catalog import BOT_CATALOG
 from arena50.live_round import Arena50LiveRoundDriver
-from arena50.oneinch import USD_PEGGED_QUOTE_SYMBOLS
 
 NOW = 2_000_000_000
 BASE = "0x1111111111111111111111111111111111111111"
@@ -58,8 +57,10 @@ class FakeMarket:
         self.tracked = []
         self.last_observed = {}
         self.discovery_queries = None
+        self.discovery_filters = None
     def discover(self, filters=None, queries=()):
         self.discovery_queries = tuple(queries)
+        self.discovery_filters = filters
         return []
     def set_tracked_pairs(self, pairs):
         self.tracked = list(pairs)
@@ -139,6 +140,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         market = FakeMarket([])
         def discover(filters=None, queries=()):
             market.discovery_queries = tuple(queries)
+            market.discovery_filters = filters
             market.discovered_pairs = [pair]
             return []
         market.discover = discover
@@ -146,7 +148,8 @@ class Arena50LiveRoundTests(unittest.TestCase):
             market, FakeLiveData(), clock=lambda: NOW,
         )
         driver.discover_and_select()
-        self.assertEqual(market.discovery_queries, USD_PEGGED_QUOTE_SYMBOLS)
+        self.assertEqual(market.discovery_queries, ())
+        self.assertFalse(market.discovery_filters.require_stable_quote)
 
     def test_builds_bounded_multi_coin_universe_instead_of_one_shared_pair(self):
         pairs = [
