@@ -20,7 +20,8 @@ ROUTE = f"1inch-route:ethereum:{BASE}:{USDC}"
 def make_pair(address, liquidity, volume):
     return SimpleNamespace(
         chain_id="ethereum", pair_address=address,
-        base_address=BASE, quote_address=USDC,
+        base_address="0x" + format(sum(address.encode("utf-8")) % (1 << 160), "040x"),
+        quote_address=USDC,
         base_symbol="TOKEN", quote_symbol="USDC",
         liquidity_usd=liquidity, volume_24h_usd=volume,
     )
