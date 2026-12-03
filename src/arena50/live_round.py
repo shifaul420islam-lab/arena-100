@@ -67,6 +67,9 @@ class LivePreflightReport:
     bots_evaluated: int
     buy_signals: int
     hold_signals: int
+    spread_eligible_bots: int
+    raw_buy_signals_before_spread: int
+    spread_blocked_raw_buy_signals: int
     paper_trades_created: int
     exchange_orders_sent: int
     snapshot_diagnostics: dict[str, float]
@@ -340,6 +343,14 @@ class Arena50LiveRoundDriver:
             bots_evaluated=len(decisions),
             buy_signals=buys,
             hold_signals=len(decisions) - buys,
+            spread_eligible_bots=sum(row.spread_passed for row in decisions),
+            raw_buy_signals_before_spread=sum(
+                row.raw_action_before_spread_filter == "BUY" for row in decisions
+            ),
+            spread_blocked_raw_buy_signals=sum(
+                row.raw_action_before_spread_filter == "BUY" and not row.spread_passed
+                for row in decisions
+            ),
             paper_trades_created=0,
             exchange_orders_sent=0,
             snapshot_diagnostics={
