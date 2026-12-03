@@ -524,7 +524,7 @@ class Arena50LiveRoundDriver:
         """Process exactly one paper tick; never sends exchange orders."""
         if not (self.official_bracket_confirmed or self.r1g_ranking_run_confirmed):
             raise RuntimeError(
-                "Paper round blocked: verify R1g seeds for knockout, or explicitly authorize a new R1g ranking run"
+                "Paper round blocked: R1g seed order is not verified for knockout; explicitly authorize a new R1g ranking run instead"
             )
         if not self.paper_enabled:
             raise RuntimeError("Paper tick blocked: paper_enabled must be explicitly true")
