@@ -1,8 +1,8 @@
 """End-to-end read-only live market data adapter for ARENA 50.
 
 GeckoTerminal supplies completed OHLCV history; 1inch supplies an aggregated
-USDC/USDT executable bid/ask quote using verified stable-token metadata. The
-quote is an aggregated token route, not proof of execution in the DexScreener pool.
+USDC executable bid/ask route for any discovered base token. The quote is an
+aggregated route, not proof of execution in the DexScreener discovery pool.
 """
 from __future__ import annotations
 
@@ -57,11 +57,26 @@ class Arena50LiveMarketData:
         self.candle_client = candle_client or Arena50GeckoTerminalClient()
         self.clock = clock
 
+    def _route_quote_token(self, pair: Any) -> tuple[str, str]:
+        resolver = getattr(self.quote_provider, "get_usdc_token", None)
+        if callable(resolver):
+            token = resolver(pair.chain_id)
+            address = str(token.get("address", ""))
+            symbol = str(token.get("symbol", "")).upper()
+            if not address or symbol != "USDC":
+                raise ValueError("1inch did not resolve a verified USDC route token")
+            return address, symbol
+        # Lightweight injected providers in unit tests may support only the
+        # discovered stable-quoted market; production uses the resolver above.
+        if str(pair.quote_symbol).upper() in Arena50OneInchQuoteProvider.SUPPORTED_STABLE_QUOTES:
+            return str(pair.quote_address), str(pair.quote_symbol).upper()
+        raise ValueError("Quote provider cannot resolve a USDC route for this market")
+
     @staticmethod
-    def _market_id(pair: Any) -> str:
+    def _market_id(pair: Any, quote_address: str) -> str:
         return (
             f"1inch-route:{pair.chain_id}:"
-            f"{pair.base_address.lower()}:{pair.quote_address.lower()}"
+            f"{pair.base_address.lower()}:{quote_address.lower()}"
         )
 
     def fetch_candles(
@@ -69,9 +84,6 @@ class Arena50LiveMarketData:
         reference_price: float | None = None,
     ) -> LiveCandleSet:
         """Fetch 15m first, verify token orientation, then fetch 1h/4h once."""
-        if str(pair.quote_symbol).upper() not in Arena50OneInchQuoteProvider.SUPPORTED_STABLE_QUOTES:
-            raise ValueError("ARENA 50 live executable quote path requires a verified USD-pegged stable quote")
-
         c15 = self.candle_client.fetch_pool_ohlcv(
             pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds,
             token="base",
@@ -114,14 +126,13 @@ class Arena50LiveMarketData:
 
     def _quote(self, pair: Any, now_seconds: int,
                quote_notional_usd: float) -> tuple[ExecutableQuote, int]:
-        if str(pair.quote_symbol).upper() not in Arena50OneInchQuoteProvider.SUPPORTED_STABLE_QUOTES:
-            raise ValueError("ARENA 50 live executable quote path requires a verified USD-pegged stable quote")
         if quote_notional_usd <= 0 or not math.isfinite(quote_notional_usd):
             raise ValueError("Quote notional must be finite and positive")
-        market_id = self._market_id(pair)
+        route_quote_address, route_quote_symbol = self._route_quote_token(pair)
+        market_id = self._market_id(pair, route_quote_address)
         quote = self.quote_provider.fetch_executable_quote(
-            market_id, pair.chain_id, pair.base_address, pair.quote_address,
-            pair.base_symbol, pair.quote_symbol, quote_notional_usd,
+            market_id, pair.chain_id, pair.base_address, route_quote_address,
+            pair.base_symbol, route_quote_symbol, quote_notional_usd,
         )
         if not isinstance(quote, ExecutableQuote):
             raise ValueError("Quote provider returned an unsupported quote object")
@@ -129,9 +140,9 @@ class Arena50LiveMarketData:
             quote.market_id != market_id
             or quote.chain_id != pair.chain_id
             or quote.base_address.lower() != pair.base_address.lower()
-            or quote.quote_address.lower() != pair.quote_address.lower()
+            or quote.quote_address.lower() != route_quote_address.lower()
             or quote.base_symbol.upper() != pair.base_symbol.upper()
-            or quote.quote_symbol.upper() != pair.quote_symbol.upper()
+            or quote.quote_symbol.upper() != route_quote_symbol.upper()
         ):
             raise ValueError("Quote provider returned a different market or token pair")
         if not math.isclose(
@@ -174,7 +185,7 @@ class Arena50LiveMarketData:
             # Symbol identity includes chain and token address so two assets
             # with the same ticker can never collide in paper positions/ledger.
             symbol=(
-                f"{pair.base_symbol}/{pair.quote_symbol}"
+                f"{pair.base_symbol}/{quote.quote_symbol}"
                 f"@{pair.chain_id}:{str(pair.base_address).lower()}"
             ),
             dex_pair_address=pair.pair_address,
