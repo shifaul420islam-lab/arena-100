@@ -17,6 +17,87 @@ from .paper import PaperAccount
 from .signals import size_entry
 
 
+def _market_strength(spec: Any, market: Any) -> float:
+    """Bot-specific strength score used only to rank markets that already pass BUY.
+
+    Every bot uses its own family/parameters. This never turns a HOLD into a BUY.
+    """
+    p = spec.parameters
+    f = spec.family
+    close = max(float(market.close), 1e-12)
+    if f == "trend":
+        margins = [
+            (market.ema_fast - market.ema_slow) / close * 100.0,
+            (market.close - market.ema_long) / close * 100.0,
+            market.adx - p["min_adx"],
+        ]
+    elif f == "momentum":
+        margins = [
+            market.momentum_15m - p["min_m15"],
+            market.macd_hist - p["min_macd"],
+            p["max_rsi"] - market.rsi,
+        ]
+    elif f == "breakout":
+        margins = [
+            market.breakout_pct - p["breakout_threshold"],
+            market.volume_ratio - p["min_volume"],
+        ]
+    elif f == "mean_reversion":
+        margins = [
+            p["entry_rsi"] - market.rsi,
+            p["entry_bollinger_b"] - market.bb_percent_b,
+            p["max_trend"] - market.trend_strength,
+        ]
+    elif f == "volume":
+        margins = [
+            market.volume_ratio - p["min_volume"],
+            market.momentum_15m - p["min_m15"],
+            (market.close - market.ema_fast) / close * 100.0,
+        ]
+    elif f == "volatility":
+        margins = [
+            market.atr_pct - p["min_atr_pct"],
+            p["max_atr_pct"] - market.atr_pct,
+            market.breakout_pct - p["min_breakout"],
+        ]
+    elif f == "multi_timeframe":
+        margins = [
+            market.momentum_4h - p["min_m4h"],
+            market.momentum_1h - p["min_m1h"],
+            market.momentum_15m - p["min_m15"],
+        ]
+    elif f == "regime_adaptive":
+        if market.trend_strength >= p["trend_gate"]:
+            margins = [
+                (market.ema_fast - market.ema_slow) / close * 100.0,
+                market.momentum_1h,
+                market.trend_strength - p["trend_gate"],
+            ]
+        else:
+            margins = [
+                p["entry_rsi"] - market.rsi,
+                p["entry_bollinger_b"] - market.bb_percent_b,
+                p["trend_gate"] - market.trend_strength,
+            ]
+    elif f == "price_action":
+        margins = [
+            market.range_position - p["min_range_position"],
+            (market.close - market.ema_fast) / close * 100.0,
+            market.vwap_gap_pct - p["min_vwap_gap"],
+        ]
+    else:
+        # Hybrid bots use their own threshold; other feature margins break ties.
+        from arena100.strategies import _hybrid_score
+        margins = [
+            _hybrid_score(market) - p["score_threshold"],
+            market.momentum_15m,
+            market.volume_ratio - 1.0,
+        ]
+    # The weakest required condition determines robustness; use the mean as a
+    # small tie-break contribution. All values are strategy-specific margins.
+    return min(margins) + 0.1 * (sum(margins) / len(margins))
+
+
 @dataclass(frozen=True)
 class BotTickResult:
     bot_id: str
@@ -146,12 +227,18 @@ class Arena50PaperManager:
                     )
                 assignments.setdefault(held, set()).add(spec.bot_id)
                 continue
-            chosen_symbol = bundles[0].symbol
-            for item in bundles:
-                if evaluate_entry(spec, item.snapshot).action == "BUY":
-                    chosen_symbol = item.symbol
-                    break
-            assignments.setdefault(chosen_symbol, set()).add(spec.bot_id)
+            qualifying = [
+                item for item in bundles
+                if evaluate_entry(spec, item.snapshot).action == "BUY"
+            ]
+            # Each bot independently ranks every validated candidate using its
+            # own strategy family and parameter thresholds. No shared first-BUY
+            # market is imposed across the field.
+            chosen = (
+                max(qualifying, key=lambda item: _market_strength(spec, item.snapshot))
+                if qualifying else bundles[0]
+            )
+            assignments.setdefault(chosen.symbol, set()).add(spec.bot_id)
 
         results: list[BotTickResult] = []
         for symbol, bot_ids in assignments.items():
