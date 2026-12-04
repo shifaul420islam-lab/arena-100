@@ -277,5 +277,40 @@ class Arena50LiveDataTests(unittest.TestCase):
             service.fetch(pair(), NOW, 100.0)
 
 
+    def test_network_fee_map_uses_distinct_buy_and_sell_route_estimates(self):
+        from decimal import Decimal
+
+        class FakeFeeProvider:
+            def __init__(self):
+                self.input_calls = []
+                self.fee_calls = []
+            def get_inputs(self, chain, usdc_address):
+                self.input_calls.append((chain, usdc_address))
+                return SimpleNamespace(chain_id=1)
+            def fee_for_quote(self, quote, side, inputs, now_seconds):
+                self.fee_calls.append((quote.chain_id, side, now_seconds))
+                return Decimal("0.12") if side == "buy" else Decimal("0.23")
+
+        fee_provider = FakeFeeProvider()
+        service = Arena50LiveMarketData(
+            FakeUSDCResolverQuoteProvider(), FakeCandleClient(),
+            clock=lambda: NOW, network_fee_provider=fee_provider,
+        )
+        quote = SimpleNamespace(
+            chain_id="ethereum",
+            route_diagnostics={"ask": {"gas": "100000"}, "bid": {"gas": "120000"}},
+        )
+        bundle = SimpleNamespace(symbol="TOKEN/USDC@ethereum", quote=quote)
+        fees = service.network_fees_for_bundles([bundle], NOW)
+        self.assertEqual(fees, {
+            "TOKEN/USDC@ethereum": {"buy": 0.12, "sell": 0.23},
+        })
+        self.assertEqual(fee_provider.input_calls, [("ethereum", USDC)])
+        self.assertEqual(
+            fee_provider.fee_calls,
+            [("ethereum", "buy", NOW), ("ethereum", "sell", NOW)],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
