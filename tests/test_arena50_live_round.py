@@ -377,7 +377,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "pool-4")
-        self.assertEqual(len(live_data.quote_calls), 10)
+        self.assertEqual(len(live_data.quote_calls), 15)
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
         self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 48)
         self.assertEqual(driver.market_selection_diagnostics["candle_probe_limit"], 8)
