@@ -146,8 +146,8 @@ def main() -> None:
         cached_data = Arena50CachedLiveMarketData(Arena50LiveMarketData())
         driver = Arena50LiveRoundDriver(
             observer, cached_data, quote_notional_usd=40.0,
-            max_active_markets=1,
-            max_candle_probe_candidates=1,
+            max_active_markets=8,
+            max_candle_probe_candidates=8,
             clock=time.time,
         )
         first = driver.preflight()
@@ -240,12 +240,38 @@ def main() -> None:
                 family["raw_hold_reasons_before_spread_filter"][raw_reason] = (
                     family["raw_hold_reasons_before_spread_filter"].get(raw_reason, 0) + 1
                 )
+        market_spread_gates = {}
+        for row in first.decisions:
+            gate = market_spread_gates.setdefault(row.selected_market_symbol, {
+                "spread_pct": row.spread_pct,
+                "eligible_bot_ids": set(),
+                "raw_buy_bot_ids": set(),
+                "spread_blocked_raw_buy_bot_ids": set(),
+            })
+            if row.spread_passed:
+                gate["eligible_bot_ids"].add(row.bot_id)
+            if row.raw_action_before_spread_filter == "BUY":
+                gate["raw_buy_bot_ids"].add(row.bot_id)
+                if not row.spread_passed:
+                    gate["spread_blocked_raw_buy_bot_ids"].add(row.bot_id)
+        serialized_market_spread_gates = [
+            {
+                "symbol": symbol,
+                "spread_pct": gate["spread_pct"],
+                "eligible_bot_count": len(gate["eligible_bot_ids"]),
+                "eligible_bot_ids": sorted(gate["eligible_bot_ids"]),
+                "raw_buy_bot_count": len(gate["raw_buy_bot_ids"]),
+                "spread_blocked_raw_buy_bot_ids": sorted(gate["spread_blocked_raw_buy_bot_ids"]),
+            }
+            for symbol, gate in sorted(market_spread_gates.items())
+        ]
         result["strategy_preflight"] = {
             "status": "PASS",
             "bots_evaluated_each_tick": first.bots_evaluated,
             "first_tick_buy_signals": first.buy_signals,
             "second_tick_buy_signals": second.buy_signals,
             "family_diagnostics": family_diagnostics,
+            "market_spread_gates": serialized_market_spread_gates,
             "bot_decisions": [
                 {
                     "bot_id": row.bot_id,
@@ -256,7 +282,7 @@ def main() -> None:
                     "parameters": row.parameters,
                     "risk_per_trade_pct": row.risk_per_trade_pct,
                     "max_position_pct": row.max_position_pct,
-                    "spread_pct": first.quote_spread_pct,
+                    "spread_pct": row.spread_pct,
                     "spread_ceiling_pct": row.spread_ceiling_pct,
                     "spread_passed": row.spread_passed,
                     "actual_decision": {"action": row.action, "reason": row.reason},
@@ -270,15 +296,20 @@ def main() -> None:
             "spread_gate": {
                 "status": "PASS" if first.spread_eligible_bots else "BLOCKED",
                 "eligible_bots": first.spread_eligible_bots,
+                "eligible_bot_market_pairs": sum(row.spread_passed for row in first.decisions),
                 "raw_buy_signals_before_spread": first.raw_buy_signals_before_spread,
                 "raw_buy_signals_blocked_by_spread": first.spread_blocked_raw_buy_signals,
                 "quote_spread_pct": first.quote_spread_pct,
-                "eligible_bot_ids": [
+                "eligible_bot_ids": sorted({
                     row.bot_id for row in first.decisions if row.spread_passed
-                ],
-                "blocked_bot_ids": [
-                    row.bot_id for row in first.decisions if not row.spread_passed
-                ],
+                }),
+                "blocked_bot_ids": sorted({
+                    row.bot_id for row in first.decisions
+                    if not any(
+                        other.bot_id == row.bot_id and other.spread_passed
+                        for other in first.decisions
+                    )
+                }),
             },
             "raw_strategy_buy_signals_before_spread_filter": sum(
                 row["raw_buys_before_spread_filter"]
@@ -306,6 +337,7 @@ def main() -> None:
             ),
             "bots_evaluated": first.bots_evaluated,
             "spread_eligible_bots": first.spread_eligible_bots,
+            "eligible_bot_market_pairs": sum(row.spread_passed for row in first.decisions),
             "spread_pct": first.quote_spread_pct,
             "maximum_bot_spread_ceiling_pct": max(
                 row.spread_ceiling_pct for row in first.decisions
