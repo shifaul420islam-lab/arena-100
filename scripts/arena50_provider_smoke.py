@@ -53,6 +53,41 @@ def annotate_market_selection_with_entry_snapshot(
     })
     return market_selection
 
+def build_notional_spread_diagnostics(
+    quote_callable: Any, pair: Any, now_seconds: int,
+    notionals: tuple[float, ...] = (5.0, 10.0, 20.0, 40.0),
+) -> dict[str, Any]:
+    """Measure read-only 1inch spread at several realistic paper order sizes."""
+    rows = []
+    for notional in notionals:
+        quote = quote_callable(pair, now_seconds, notional)
+        quantity = notional / quote.ask_price
+        round_trip_proceeds = quantity * quote.bid_price
+        rows.append({
+            "notional_usd": notional,
+            "bid_price": quote.bid_price,
+            "ask_price": quote.ask_price,
+            "spread_pct": quote.spread_pct,
+            "same_quantity_round_trip_proceeds_usd": round_trip_proceeds,
+            "same_quantity_round_trip_cost_pct": (
+                (notional - round_trip_proceeds) / notional * 100.0
+            ),
+            "spread_ceiling_eligible_bots": sum(
+                1 for spec in BOT_CATALOG
+                if quote.spread_pct <= float(spec.parameters["spread_ceiling_pct"])
+            ),
+        })
+    return {
+        "status": "PASS",
+        "purpose": (
+            "Read-only quote-size sensitivity diagnostic. It does not change the "
+            "fixed $40 entry-gate notional, bot spread ceilings, or execution rules."
+        ),
+        "network_gas_included": False,
+        "rows": rows,
+    }
+
+
 def build_discovery_coverage_diagnostics(observations: list[Any]) -> dict[str, Any]:
     """Explain how eligible DexScreener pools narrow to provider-supported markets."""
     quote_counts: dict[str, int] = {}
@@ -249,6 +284,9 @@ def main() -> None:
             "candle_requests_second_tick": candle_requests_after_second,
             "cached_second_tick": "PASS",
         }
+        result["notional_spread_diagnostic"] = build_notional_spread_diagnostics(
+            cached_data.quote, selected, int(time.time())
+        )
         result["oneinch"] = {
             "status": "PASS",
             "provider": first.quote_provider,
