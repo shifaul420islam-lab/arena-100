@@ -342,18 +342,37 @@ class Arena50LiveRoundDriver:
         self.selected_pair = None
         self.selected_pairs = []
         accepted: list[tuple[int, float, Any]] = []
+        fresh_quote_diagnostics = []
         candle_candidates_probed = 0
-        for eligible_count, spread, candidate in quoted:
-            if (
-                len(accepted) >= self.max_active_markets
-                or candle_candidates_probed >= self.max_candle_probe_candidates
-            ):
+        for _discovery_eligible_count, _discovery_spread, candidate in quoted:
+            if candle_candidates_probed >= self.max_candle_probe_candidates:
                 break
             candle_candidates_probed += 1
             try:
-                self.live_data.fetch(
+                # Use the quote returned after candle retrieval for selection.
+                # Discovery-time spreads are only a shortlist hint; they must
+                # never determine the active-universe ranking.
+                validated_bundle = self.live_data.fetch(
                     candidate, int(self.clock()), self.quote_notional_usd
                 )
+                fresh_spread = float(validated_bundle.quote.spread_pct)
+                if not (fresh_spread >= 0.0 and fresh_spread < float("inf")):
+                    raise RuntimeError("Candle-validated candidate returned an invalid executable spread")
+                fresh_eligible_bot_ids = [
+                    spec.bot_id for spec in BOT_CATALOG
+                    if fresh_spread <= float(spec.parameters["spread_ceiling_pct"])
+                ]
+                fresh_quote_diagnostics.append({
+                    "chain_id": str(candidate.chain_id),
+                    "base_address": str(candidate.base_address).lower(),
+                    "pair_address": candidate.pair_address,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "fresh_spread_pct": fresh_spread,
+                    "fresh_spread_eligible_bots": len(fresh_eligible_bot_ids),
+                    "fresh_spread_eligible_bot_ids": fresh_eligible_bot_ids,
+                    "quote_observed_at_seconds": int(validated_bundle.quote.observed_at_seconds),
+                    "purpose": "Fresh post-candle quote used for active-universe ranking; final preflight re-quotes again",
+                })
             except CandleQuoteMismatchError as exc:
                 rejected.append({
                     "pair_address": candidate.pair_address,
@@ -382,7 +401,15 @@ class Arena50LiveRoundDriver:
                     "reason": f"Fresh executable route rejected: {exc}",
                 })
                 continue
-            accepted.append((eligible_count, spread, candidate))
+            accepted.append((len(fresh_eligible_bot_ids), fresh_spread, candidate))
+        # Candle-validated fresh quotes, not discovery-time quotes, decide
+        # which candidates occupy the bounded active market universe.
+        accepted.sort(key=lambda row: (
+            -row[0], row[1], -float(row[2].liquidity_usd),
+            -float(row[2].volume_24h_usd),
+            str(row[2].chain_id), str(row[2].pair_address).lower(),
+        ))
+        accepted = accepted[:self.max_active_markets]
         if accepted:
             self.selected_pairs = [row[2] for row in accepted]
             self.selected_pair = self.selected_pairs[0]
@@ -403,6 +430,7 @@ class Arena50LiveRoundDriver:
                 "max_spread_eligible_bots": max((row[0] for row in quoted), default=0),
                 "selected_pair": None,
                 "candidate_quotes": quote_diagnostics,
+                "fresh_candle_validated_quotes": fresh_quote_diagnostics,
                 "rejected_candidates": rejected,
             }
             rejection_summary = [
@@ -434,8 +462,9 @@ class Arena50LiveRoundDriver:
             "selected_spread_pct": selected_spread,
             "selected_spread_eligible_bots": selected_spread_eligible_bots,
             "candidate_quotes": quote_diagnostics,
+            "fresh_candle_validated_quotes": fresh_quote_diagnostics,
             "rejected_candidates": rejected,
-            "selection_rule": "most bots passing unchanged spread ceilings using discovery-time candidate quotes only; final entry eligibility is recomputed from the fresh shared snapshot quote",
+            "selection_rule": "rank candle-reconciled candidates by fresh post-candle executable quote and unchanged bot spread ceilings; final entry eligibility is re-quoted again from the shared live snapshot",
         }
         self.market.set_tracked_pairs([
             TrackedPair(pair.chain_id, pair.pair_address)
