@@ -250,6 +250,19 @@ class Arena50LiveRoundDriver:
             seen_routes.add(route_key)
             unique_candidates.append(pair)
         candidates = unique_candidates
+        discovery_diagnostics.update({
+            "unique_base_token_count_across_chains": len({
+                str(pair.base_address).lower() for pair in candidates
+            }),
+            "unique_chain_base_token_count": len(candidates),
+            "duplicate_pools_collapsed": len(self.market.discovered_pairs) - len(candidates),
+            "candidate_pool_count_after_chain_provider_filter": len(
+                self.market.discovered_pairs
+            ) - sum(
+                1 for pair in self.market.discovered_pairs
+                if str(pair.base_symbol).upper() in STABLE_BASE_SYMBOLS
+            ),
+        })
         shortlist = candidates[:MAX_EXECUTABLE_MARKET_CANDIDATES]
         quoted = []
         rejected = []
