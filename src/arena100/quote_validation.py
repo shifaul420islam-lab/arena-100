@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from typing import Protocol
+from typing import Any, Protocol
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,7 @@ class ExecutableQuote:
     notional_usd: float
     observed_at_seconds: int
     provider: str
+    route_diagnostics: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
         if (not self.market_id or not self.chain_id or not self.base_address
