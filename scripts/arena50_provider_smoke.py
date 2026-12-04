@@ -53,6 +53,51 @@ def annotate_market_selection_with_entry_snapshot(
     })
     return market_selection
 
+def build_discovery_coverage_diagnostics(observations: list[Any]) -> dict[str, Any]:
+    """Explain how eligible DexScreener pools narrow to provider-supported markets."""
+    quote_counts: dict[str, int] = {}
+    chain_counts: dict[str, int] = {}
+    unsupported_gecko: dict[str, int] = {}
+    unsupported_oneinch: dict[str, int] = {}
+    stable_base_excluded = 0
+    gecko_supported = 0
+    both_supported = 0
+    both_supported_usdc = 0
+    for pair in observations:
+        quote = str(pair.quote_symbol).upper()
+        chain = str(pair.chain_id).lower()
+        quote_counts[quote] = quote_counts.get(quote, 0) + 1
+        chain_counts[chain] = chain_counts.get(chain, 0) + 1
+        if str(pair.base_symbol).upper() in STABLE_BASE_SYMBOLS:
+            stable_base_excluded += 1
+            continue
+        try:
+            gecko_network_for_dex_chain(chain)
+            gecko_supported += 1
+        except ValueError:
+            unsupported_gecko[chain] = unsupported_gecko.get(chain, 0) + 1
+            continue
+        try:
+            oneinch_chain_id(chain)
+        except ValueError:
+            unsupported_oneinch[chain] = unsupported_oneinch.get(chain, 0) + 1
+            continue
+        both_supported += 1
+        if quote == "USDC":
+            both_supported_usdc += 1
+    return {
+        "eligible_observation_count": len(observations),
+        "quote_symbol_counts_before_provider_filter": dict(sorted(quote_counts.items())),
+        "chain_counts_before_provider_filter": dict(sorted(chain_counts.items())),
+        "stable_base_pairs_excluded": stable_base_excluded,
+        "gecko_supported_non_stable_pairs": gecko_supported,
+        "both_provider_supported_non_stable_pairs": both_supported,
+        "both_provider_supported_usdc_pairs": both_supported_usdc,
+        "unsupported_gecko_chain_counts": dict(sorted(unsupported_gecko.items())),
+        "unsupported_oneinch_chain_counts": dict(sorted(unsupported_oneinch.items())),
+    }
+
+
 def _supports_gecko(chain_id: str) -> bool:
     try:
         gecko_network_for_dex_chain(chain_id)
@@ -87,6 +132,7 @@ def main() -> None:
     ).collect()
 
     has_1inch_key = bool(os.environ.get("ONEINCH_API_KEY", "").strip())
+    discovery_coverage = build_discovery_coverage_diagnostics(discovery.observations)
     candidates = []
     for pair in discovery.observations:
         if pair.base_symbol.upper() in STABLE_BASE_SYMBOLS:
@@ -128,6 +174,7 @@ def main() -> None:
     result = {
         "status": "PASS",
         "mode": "read_only_provider_smoke",
+        "discovery_coverage": discovery_coverage,
         "dexscreener": {
             "status": "PASS",
             "raw_pairs": discovery.raw_pair_count,
