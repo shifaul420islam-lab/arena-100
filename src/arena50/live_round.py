@@ -172,45 +172,62 @@ class Arena50LiveRoundDriver:
     def discover_and_select(self) -> Any:
         if not self.market.discovered_pairs:
             self.market.discover(
-                filters=PairFilters(require_stable_quote=True),
+                # The execution adapter independently quotes every base token
+                # against verified canonical USDC. The DexScreener pool quote
+                # asset is only a discovery/candle source, not the execution
+                # quote; retain it and reconcile its USD price to 1inch below.
+                filters=PairFilters(require_stable_quote=False),
                 queries=DISCOVERY_QUERIES,
             )
         candidates = []
         quote_symbol_counts: dict[str, int] = {}
         usdc_candidates_before_chain_filter = 0
+        supported_usdc_candidates = 0
+        unsupported_candidate_chain_counts: dict[str, int] = {}
         unsupported_usdc_chain_counts: dict[str, int] = {}
         for pair in self.market.discovered_pairs:
             quote_symbol = str(pair.quote_symbol).upper()
             quote_symbol_counts[quote_symbol] = quote_symbol_counts.get(quote_symbol, 0) + 1
             if quote_symbol == "USDC" and str(pair.base_symbol).upper() not in STABLE_BASE_SYMBOLS:
                 usdc_candidates_before_chain_filter += 1
-            # The current 1inch execution adapter builds two-sided quotes only
-            # against USDC. Filter unsupported quote assets before liquidity
-            # sorting and base-token deduplication, otherwise a deeper WETH/WBNB
-            # pool can hide the same token's executable USDC pool.
-            if str(pair.quote_symbol).upper() != "USDC":
-                continue
             if str(pair.base_symbol).upper() in STABLE_BASE_SYMBOLS:
                 continue
+            # The live adapter obtains a verified USDC executable quote for
+            # every base token, even when DexScreener discovered it in a
+            # different pool quote asset. A strict <=10% USD price-gap check,
+            # executable two-sided quote, and candle reconciliation remain
+            # mandatory before a market can enter the active universe.
             try:
                 gecko_network_for_dex_chain(pair.chain_id)
                 oneinch_chain_id(pair.chain_id)
             except (KeyError, ValueError):
-                chain = str(pair.chain_id)
-                unsupported_usdc_chain_counts[chain] = unsupported_usdc_chain_counts.get(chain, 0) + 1
+                chain = str(pair.chain_id).lower()
+                unsupported_candidate_chain_counts[chain] = (
+                    unsupported_candidate_chain_counts.get(chain, 0) + 1
+                )
+                if quote_symbol == "USDC":
+                    unsupported_usdc_chain_counts[chain] = (
+                        unsupported_usdc_chain_counts.get(chain, 0) + 1
+                    )
                 continue
+            if quote_symbol == "USDC":
+                supported_usdc_candidates += 1
             candidates.append(pair)
         discovery_diagnostics = {
             "discovered_pair_count": len(self.market.discovered_pairs),
             "quote_symbol_counts": dict(sorted(quote_symbol_counts.items())),
             "non_stable_base_usdc_pairs_before_chain_filter": usdc_candidates_before_chain_filter,
-            "supported_usdc_candidates": len(candidates),
+            "supported_usdc_candidates": supported_usdc_candidates,
+            "supported_provider_candidates_any_quote": len(candidates),
+            "unsupported_candidate_chain_counts": dict(sorted(unsupported_candidate_chain_counts.items())),
             "unsupported_usdc_chain_counts": dict(sorted(unsupported_usdc_chain_counts.items())),
             "supported_candidate_chains": sorted({str(pair.chain_id) for pair in candidates}),
+            "execution_quote_asset": "USDC",
+            "pool_quote_asset_policy": "Any discovered pool quote; require executable USDC route and <=10% USD price reconciliation",
         }
         if not candidates:
             raise RuntimeError(
-                "No discovered USDC pair has both GeckoTerminal and 1inch chain support"
+                "No discovered non-stable base pair has both GeckoTerminal and 1inch chain support"
             )
         # Probe a bounded set of the strongest discovery candidates. Each must pass
         # candle/route reconciliation before it can be selected. Provider errors,
