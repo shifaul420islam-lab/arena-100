@@ -249,9 +249,23 @@ class Arena50LiveMarketData:
         return fees
 
     def quote(self, pair: Any, now_seconds: int,
-              quote_notional_usd: float = 100.0) -> ExecutableQuote:
+              quote_notional_usd: float = 100.0,
+              route_options: dict[str, int] | None = None) -> ExecutableQuote:
         """Validate a fresh route quote only; this deliberately makes no candle calls."""
-        quote, _ = self._quote(pair, now_seconds, quote_notional_usd)
+        if route_options is None:
+            quote, _ = self._quote(pair, now_seconds, quote_notional_usd)
+        else:
+            route_quote_address, route_quote_symbol = self._route_quote_token(pair)
+            market_id = self._market_id(pair, route_quote_address)
+            quote = self.quote_provider.fetch_executable_quote(
+                market_id, pair.chain_id, pair.base_address, route_quote_address,
+                pair.base_symbol, route_quote_symbol, quote_notional_usd,
+                route_options=route_options,
+            )
+            if not isinstance(quote, ExecutableQuote) or quote.market_id != market_id:
+                raise ValueError("1inch route diagnostic returned an invalid market quote")
+            validation_now = max(now_seconds, int(self.clock()))
+            quote.require_fresh(validation_now)
         return quote
 
     def fetch(
@@ -295,8 +309,9 @@ class Arena50CachedLiveMarketData:
         return self.service.network_fees_for_bundles(bundles, now_seconds)
 
     def quote(self, pair: Any, now_seconds: int,
-              quote_notional_usd: float = 100.0) -> ExecutableQuote:
-        return self.service.quote(pair, now_seconds, quote_notional_usd)
+              quote_notional_usd: float = 100.0,
+              route_options: dict[str, int] | None = None) -> ExecutableQuote:
+        return self.service.quote(pair, now_seconds, quote_notional_usd, route_options)
 
     def fetch(self, pair: Any, now_seconds: int,
               quote_notional_usd: float = 100.0) -> LiveMarketBundle:
