@@ -310,7 +310,7 @@ def main() -> None:
             raise SystemExit("Network-fee smoke did not cover every active market")
         result["network_fee_diagnostics"] = {
             "status": "PASS",
-            "source": "1inch Gas Price v1.6 + Spot Price v1.1 currency=USD",
+            "source": "1inch Gas Price v1.6 + Spot Price v1.1 native-wei ratio anchored to verified USDC",
             "observed_at_utc": fee_observed_at,
             "cache_max_age_seconds": 20,
             "markets": [
