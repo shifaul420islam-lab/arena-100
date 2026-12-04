@@ -309,6 +309,8 @@ class Arena50LiveRoundDriver:
                 if spread <= float(spec.parameters["spread_ceiling_pct"])
             ]
             quote_row = {
+                "chain_id": str(candidate.chain_id),
+                "base_address": str(candidate.base_address).lower(),
                 "pair_address": candidate.pair_address,
                 "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
                 "spread_pct": spread,
