@@ -115,10 +115,10 @@ class Arena50StableQuoteTests(unittest.TestCase):
         self.assertEqual(quote.route_diagnostics["ask"]["estimated_gas"], "190000")
         swap_urls = [url for url in opener.urls if "/swap/v6.1/" in url]
         self.assertEqual(len(swap_urls), 2)
-        self.assertEqual(
-            parse_qs(urlparse(swap_urls[0]).query)["amount"][0],
-            "40000000000000000000",
-        )
+        first_params = parse_qs(urlparse(swap_urls[0]).query)
+        self.assertEqual(first_params["amount"][0], "40000000000000000000")
+        self.assertEqual(first_params["includeProtocols"], ["true"])
+        self.assertEqual(first_params["includeGas"], ["true"])
 
     def test_rejects_unverified_usd_peg_metadata(self):
         opener = FakeOpener()
