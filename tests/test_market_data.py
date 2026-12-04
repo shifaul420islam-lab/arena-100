@@ -144,5 +144,44 @@ class MarketDiscoveryIdentityTests(unittest.TestCase):
         self.assertEqual(identities, {("ethereum", "pool-eth"), ("base", "pool-base")})
 
 
+class DexScreenerRetryTests(unittest.TestCase):
+    class _Response:
+        status = 200
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return b'{"pairs": []}'
+
+    def test_retries_transient_timeout_then_returns_payload(self):
+        from arena100.market_data import DexScreenerClient
+        calls = []
+        def opener(request, timeout):
+            calls.append((request.full_url, timeout))
+            if len(calls) == 1:
+                raise TimeoutError("temporary read timeout")
+            return self._Response()
+        sleeps = []
+        client = DexScreenerClient(opener=opener, sleeper=sleeps.append)
+        result = client.search_pairs("USDC")
+        self.assertEqual(result, [])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(client.request_count, 2)
+        self.assertIn(0.75, sleeps)
+
+    def test_fails_closed_after_bounded_transient_retries(self):
+        from arena100.market_data import DexScreenerClient, DexScreenerError
+        calls = []
+        def opener(request, timeout):
+            calls.append(request.full_url)
+            raise TimeoutError("provider remains unavailable")
+        client = DexScreenerClient(opener=opener, sleeper=lambda _: None)
+        with self.assertRaisesRegex(DexScreenerError, "after 3 attempts"):
+            client.search_pairs("USDC")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(client.request_count, 3)
+
+
 if __name__ == "__main__":
     unittest.main()
