@@ -213,6 +213,8 @@ class Arena50OneInchQuoteProvider(OneInchQuoteProvider):
         base_symbol: str,
         quote_symbol: str,
         notional_usd: float,
+        *,
+        route_options: dict[str, int] | None = None,
     ) -> ExecutableQuote:
         stable_symbol = quote_symbol.upper()
         if stable_symbol not in self.SUPPORTED_STABLE_QUOTES:
@@ -226,7 +228,10 @@ class Arena50OneInchQuoteProvider(OneInchQuoteProvider):
         from decimal import Decimal
         raw_quote_amount = self._raw_amount(Decimal(str(notional_usd)), quote_decimals)
 
-        ask = self._get_quote(chain, quote_address, base_address, raw_quote_amount)
+        ask = self._get_quote(
+            chain, quote_address, base_address, raw_quote_amount,
+            route_options=route_options,
+        )
         base_decimals, _ = self._token_info(ask, "dstToken", base_address)
         ask_quote_decimals, _ = self._token_info(ask, "srcToken", quote_address)
         if ask_quote_decimals != quote_decimals:
@@ -237,7 +242,10 @@ class Arena50OneInchQuoteProvider(OneInchQuoteProvider):
         if base_quantity <= 0:
             raise OneInchQuoteError("1inch ask quote returned zero base quantity")
 
-        bid = self._get_quote(chain, base_address, quote_address, base_raw)
+        bid = self._get_quote(
+            chain, base_address, quote_address, base_raw,
+            route_options=route_options,
+        )
         observed_at = int(self.clock())
         bid_base_decimals, _ = self._token_info(bid, "srcToken", base_address)
         bid_quote_decimals, _ = self._token_info(bid, "dstToken", quote_address)
