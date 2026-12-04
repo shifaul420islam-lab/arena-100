@@ -10,7 +10,7 @@ from arena100.candles import (
     GeckoTerminalClient, GeckoTerminalError, gecko_network_for_dex_chain,
 )
 from arena100.market_data import MarketDiscovery, PairFilters, DISCOVERY_QUERIES
-from arena100.oneinch_quotes import oneinch_chain_id
+from arena100.oneinch_quotes import OneInchQuoteError, oneinch_chain_id
 from arena50.live_data import Arena50CachedLiveMarketData, Arena50LiveMarketData
 from arena50.live_round import Arena50LiveRoundDriver
 from arena50.catalog import BOT_CATALOG
@@ -61,8 +61,18 @@ def build_notional_spread_diagnostics(
     markets = []
     for pair in pairs:
         rows = []
+        invalid_quotes = 0
         for notional in notionals:
-            quote = quote_callable(pair, now_seconds, notional)
+            try:
+                quote = quote_callable(pair, now_seconds, notional)
+            except OneInchQuoteError as exc:
+                invalid_quotes += 1
+                rows.append({
+                    "notional_usd": notional,
+                    "quote_status": "INVALID",
+                    "reason": str(exc),
+                })
+                continue
             quantity = notional / quote.ask_price
             round_trip_proceeds = quantity * quote.bid_price
             rows.append({
@@ -85,10 +95,12 @@ def build_notional_spread_diagnostics(
             "base_symbol": pair.base_symbol,
             "pool_quote_symbol": pair.quote_symbol,
             "pair_address": pair.pair_address,
+            "invalid_quote_count": invalid_quotes,
+            "valid_quote_count": len(rows) - invalid_quotes,
             "rows": rows,
         })
     return {
-        "status": "PASS",
+        "status": "PARTIAL" if any(market["invalid_quote_count"] for market in markets) else "PASS",
         "purpose": (
             "Read-only quote-size sensitivity across active candidate markets. "
             "It does not change the fixed $40 entry-gate notional, bot spread "
@@ -109,29 +121,43 @@ def build_route_complexity_diagnostics(
     markets = []
     for pair in pairs:
         rows = []
+        invalid_quotes = 0
         for level in levels:
-            quote = quote_callable(
-                pair, now_seconds, notional_usd,
-                {"complexityLevel": level},
-            )
+            try:
+                quote = quote_callable(
+                    pair, now_seconds, notional_usd,
+                    {"complexityLevel": level},
+                )
+            except OneInchQuoteError as exc:
+                invalid_quotes += 1
+                rows.append({
+                    "complexity_level": level,
+                    "quote_status": "INVALID",
+                    "reason": str(exc),
+                })
+                continue
             rows.append({
                 "complexity_level": level,
+                "quote_status": "VALID",
                 "bid_price": quote.bid_price,
                 "ask_price": quote.ask_price,
                 "spread_pct": quote.spread_pct,
                 "route_diagnostics": quote.route_diagnostics,
             })
-        best = min(rows, key=lambda row: row["spread_pct"])
+        valid_rows = [row for row in rows if row["quote_status"] == "VALID"]
+        best = min(valid_rows, key=lambda row: row["spread_pct"]) if valid_rows else None
         markets.append({
             "chain_id": pair.chain_id,
             "base_symbol": pair.base_symbol,
             "pair_address": pair.pair_address,
+            "invalid_quote_count": invalid_quotes,
+            "valid_quote_count": len(valid_rows),
             "rows": rows,
-            "best_complexity_level": best["complexity_level"],
-            "best_spread_pct": best["spread_pct"],
+            "best_complexity_level": best["complexity_level"] if best else None,
+            "best_spread_pct": best["spread_pct"] if best else None,
         })
     return {
-        "status": "PASS",
+        "status": "PARTIAL" if any(market["invalid_quote_count"] for market in markets) else "PASS",
         "purpose": (
             "Read-only comparison of documented 1inch complexityLevel values. "
             "No production route setting, spread ceiling, notional, or trading rule is changed."
