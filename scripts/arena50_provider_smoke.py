@@ -165,8 +165,10 @@ def build_route_complexity_diagnostics(
         "notional_usd": notional_usd,
         "levels_tested": list(levels),
         "best_market": min(
-            markets, key=lambda row: row["best_spread_pct"]
-        ) if markets else None,
+            (market for market in markets if market["best_spread_pct"] is not None),
+            key=lambda row: row["best_spread_pct"],
+            default=None,
+        ),
         "markets": markets,
     }
 
