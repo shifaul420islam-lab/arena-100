@@ -176,7 +176,14 @@ class Arena50LiveRoundDriver:
                 queries=DISCOVERY_QUERIES,
             )
         candidates = []
+        quote_symbol_counts: dict[str, int] = {}
+        usdc_candidates_before_chain_filter = 0
+        unsupported_usdc_chain_counts: dict[str, int] = {}
         for pair in self.market.discovered_pairs:
+            quote_symbol = str(pair.quote_symbol).upper()
+            quote_symbol_counts[quote_symbol] = quote_symbol_counts.get(quote_symbol, 0) + 1
+            if quote_symbol == "USDC" and str(pair.base_symbol).upper() not in STABLE_BASE_SYMBOLS:
+                usdc_candidates_before_chain_filter += 1
             # The current 1inch execution adapter builds two-sided quotes only
             # against USDC. Filter unsupported quote assets before liquidity
             # sorting and base-token deduplication, otherwise a deeper WETH/WBNB
@@ -189,8 +196,18 @@ class Arena50LiveRoundDriver:
                 gecko_network_for_dex_chain(pair.chain_id)
                 oneinch_chain_id(pair.chain_id)
             except (KeyError, ValueError):
+                chain = str(pair.chain_id)
+                unsupported_usdc_chain_counts[chain] = unsupported_usdc_chain_counts.get(chain, 0) + 1
                 continue
             candidates.append(pair)
+        discovery_diagnostics = {
+            "discovered_pair_count": len(self.market.discovered_pairs),
+            "quote_symbol_counts": dict(sorted(quote_symbol_counts.items())),
+            "non_stable_base_usdc_pairs_before_chain_filter": usdc_candidates_before_chain_filter,
+            "supported_usdc_candidates": len(candidates),
+            "unsupported_usdc_chain_counts": dict(sorted(unsupported_usdc_chain_counts.items())),
+            "supported_candidate_chains": sorted({str(pair.chain_id) for pair in candidates}),
+        }
         if not candidates:
             raise RuntimeError(
                 "No discovered USDC pair has both GeckoTerminal and 1inch chain support"
@@ -348,6 +365,7 @@ class Arena50LiveRoundDriver:
         if self.selected_pair is None:
             self.market_selection_diagnostics = {
                 "status": "NO_RECONCILED_CANDIDATE",
+                "discovery_diagnostics": discovery_diagnostics,
                 "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
                 "candle_probe_limit": self.max_candle_probe_candidates,
                 "candle_candidates_probed": candle_candidates_probed,
@@ -369,6 +387,7 @@ class Arena50LiveRoundDriver:
             )
         self.market_selection_diagnostics = {
             "status": "PASS",
+            "discovery_diagnostics": discovery_diagnostics,
             "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
             "candle_probe_limit": MAX_CANDLE_PROBE_CANDIDATES,
             "candle_candidates_probed": candle_candidates_probed,
