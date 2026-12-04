@@ -83,9 +83,10 @@ class FakeMarket:
 
 
 class FakeLiveData:
-    def __init__(self, spread_by_pair=None, mismatched_pairs=(), unavailable_pairs=(), crossed_pairs=(), fetch_spread_by_pair=None):
+    def __init__(self, spread_by_pair=None, mismatched_pairs=(), unavailable_pairs=(), crossed_pairs=(), fetch_spread_by_pair=None, recheck_spread_by_pair=None):
         self.spread_by_pair = spread_by_pair or {}
         self.fetch_spread_by_pair = fetch_spread_by_pair or {}
+        self.recheck_spread_by_pair = recheck_spread_by_pair or {}
         self.mismatched_pairs = set(mismatched_pairs)
         self.unavailable_pairs = set(unavailable_pairs)
         self.crossed_pairs = set(crossed_pairs)
@@ -100,7 +101,10 @@ class FakeLiveData:
             raise OneInchQuoteError(
                 "1inch returned an invalid two-sided market: Ask cannot be below bid"
             )
+        calls_for_pair = self.quote_calls.count(pair.pair_address)
         spread = self.spread_by_pair.get(pair.pair_address, 0.20)
+        if calls_for_pair >= 2 and pair.pair_address in self.recheck_spread_by_pair:
+            spread = self.recheck_spread_by_pair[pair.pair_address]
         mid = 100.0
         half = mid * spread / 200.0
         return ExecutableQuote(
@@ -281,6 +285,31 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertAlmostEqual(
             driver.market_selection_diagnostics["selected_spread_pct"], 0.20
         )
+
+    def test_fresh_revalidation_can_promote_candidate_before_candle_probe_cap(self):
+        stale_tight = make_pair("pool-stale-tight", 900_000, 900_000)
+        fresh_tight = make_pair("pool-fresh-tight", 500_000, 700_000)
+        live_data = FakeLiveData(
+            {"pool-stale-tight": 0.10, "pool-fresh-tight": 0.80},
+            recheck_spread_by_pair={
+                "pool-stale-tight": 0.80,
+                "pool-fresh-tight": 0.20,
+            },
+        )
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([stale_tight, fresh_tight]),
+            live_data, clock=lambda: NOW,
+            max_active_markets=1, max_candle_probe_candidates=1,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-fresh-tight")
+        self.assertEqual(live_data.fetch_calls, ["pool-fresh-tight"])
+        rows = {
+            row["pair_address"]: row
+            for row in driver.market_selection_diagnostics["fresh_shortlist_revalidation"]
+        }
+        self.assertAlmostEqual(rows["pool-stale-tight"]["spread_pct"], 0.80)
+        self.assertAlmostEqual(rows["pool-fresh-tight"]["spread_pct"], 0.20)
 
     def test_active_universe_ranking_uses_fresh_post_candle_quote_not_discovery_quote(self):
         discovery_winner = make_pair("pool-discovery-tight", 900_000, 900_000)
