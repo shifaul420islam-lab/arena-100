@@ -3,7 +3,6 @@ import json
 import tempfile
 from pathlib import Path
 from datetime import datetime
-from dataclasses import replace
 from types import SimpleNamespace
 
 from arena100.quote_validation import ExecutableQuote
