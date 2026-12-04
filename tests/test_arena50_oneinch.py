@@ -49,11 +49,17 @@ class FakeOpener:
                 "srcToken": {"address": USDT, "decimals": 18},
                 "dstToken": {"address": BASE, "decimals": 18},
                 "dstAmount": "200000000000000000",
+                "protocols": [[{"name": "Uniswap V3", "part": 100}]],
+                "gas": "180000",
+                "estimatedGas": "190000",
             })
         return FakeResponse({
             "srcToken": {"address": BASE, "decimals": 18},
             "dstToken": {"address": USDT, "decimals": 18},
             "dstAmount": "39800000000000000000",
+            "protocols": [[{"name": "PancakeSwap", "part": 100}]],
+            "gas": "175000",
+            "estimatedGas": "185000",
         })
 
 
@@ -100,6 +106,13 @@ class Arena50StableQuoteTests(unittest.TestCase):
         self.assertEqual(quote.quote_symbol, "USDT")
         self.assertAlmostEqual(quote.ask_price, 200.0)
         self.assertAlmostEqual(quote.bid_price, 199.0)
+        self.assertEqual(
+            quote.route_diagnostics["ask"]["protocols"],
+            [{"name": "Uniswap V3", "part": 100}],
+        )
+        self.assertEqual(quote.route_diagnostics["bid"]["protocols"],
+                         [{"name": "PancakeSwap", "part": 100}])
+        self.assertEqual(quote.route_diagnostics["ask"]["estimated_gas"], "190000")
         swap_urls = [url for url in opener.urls if "/swap/v6.1/" in url]
         self.assertEqual(len(swap_urls), 2)
         self.assertEqual(
