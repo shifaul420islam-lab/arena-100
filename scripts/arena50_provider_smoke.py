@@ -300,6 +300,34 @@ def main() -> None:
         result["notional_spread_diagnostic"] = build_notional_spread_diagnostics(
             cached_data.quote, list(driver.selected_pairs), int(time.time())
         )
+        # Exercise the same read-only fee path used by every live paper tick
+        # and final settlement. Missing/stale gas or USD price data fails smoke.
+        fee_bundles, fee_observed_at = driver._fetch_common_bundles()
+        fee_map = driver.network_fees_for_bundles(
+            fee_bundles, int(time.time())
+        )
+        if set(fee_map) != {bundle.symbol for bundle in fee_bundles}:
+            raise SystemExit("Network-fee smoke did not cover every active market")
+        result["network_fee_diagnostics"] = {
+            "status": "PASS",
+            "source": "1inch Gas Price v1.6 + Spot Price v1.1 currency=USD",
+            "observed_at_utc": fee_observed_at,
+            "cache_max_age_seconds": 20,
+            "markets": [
+                {
+                    "symbol": bundle.symbol,
+                    "chain_id": bundle.quote.chain_id,
+                    "buy_network_fee_usd": fee_map[bundle.symbol]["buy"],
+                    "sell_network_fee_usd": fee_map[bundle.symbol]["sell"],
+                    "route_gas_units": {
+                        "buy": bundle.quote.route_diagnostics["ask"]["gas"],
+                        "sell": bundle.quote.route_diagnostics["bid"]["gas"],
+                    },
+                }
+                for bundle in fee_bundles
+            ],
+            "note": "Modeled network fees are charged once per simulated paper transaction; no real transactions are sent.",
+        }
         result["oneinch"] = {
             "status": "PASS",
             "provider": first.quote_provider,
