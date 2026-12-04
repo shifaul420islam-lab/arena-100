@@ -23,6 +23,26 @@ class ProviderSmokeAuditOutputTests(unittest.TestCase):
             self.assertFalse(raw.endswith(b"\\n"))
             self.assertEqual(json.loads(raw.decode("utf-8")), expected)
 
+    def test_discovery_coverage_reports_quote_and_provider_filter_funnel(self):
+        from scripts.arena50_provider_smoke import build_discovery_coverage_diagnostics
+
+        observations = [
+            SimpleNamespace(chain_id="base", base_symbol="TOKEN", quote_symbol="USDC"),
+            SimpleNamespace(chain_id="linea", base_symbol="TOKEN2", quote_symbol="WETH"),
+            SimpleNamespace(chain_id="unknown-chain", base_symbol="TOKEN3", quote_symbol="USDC"),
+            SimpleNamespace(chain_id="base", base_symbol="USDT", quote_symbol="USDC"),
+        ]
+
+        result = build_discovery_coverage_diagnostics(observations)
+
+        self.assertEqual(result["eligible_observation_count"], 4)
+        self.assertEqual(result["quote_symbol_counts_before_provider_filter"], {"USDC": 3, "WETH": 1})
+        self.assertEqual(result["stable_base_pairs_excluded"], 1)
+        self.assertEqual(result["gecko_supported_non_stable_pairs"], 2)
+        self.assertEqual(result["both_provider_supported_non_stable_pairs"], 2)
+        self.assertEqual(result["both_provider_supported_usdc_pairs"], 1)
+        self.assertEqual(result["unsupported_gecko_chain_counts"], {"unknown-chain": 1})
+
     def test_candidate_quote_is_not_reported_as_entry_snapshot_eligibility(self):
         selection = {
             "selected_spread_pct": 0.0313,
