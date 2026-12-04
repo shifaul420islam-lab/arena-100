@@ -73,6 +73,43 @@ class ProviderSmokeAuditOutputTests(unittest.TestCase):
         self.assertFalse(result["network_gas_included"])
         self.assertIn("does not change", result["purpose"])
 
+    def test_fresh_candidate_scan_requotes_all_candidates_and_reports_gate_count(self):
+        from scripts.arena50_provider_smoke import build_fresh_candidate_quote_diagnostics
+
+        class Quote:
+            def __init__(self, spread, observed):
+                self.spread_pct = spread
+                self.observed_at_seconds = observed
+                self.notional_usd = 40.0
+
+        pairs = [
+            SimpleNamespace(chain_id="base", base_symbol="A", pair_address="p1"),
+            SimpleNamespace(chain_id="ethereum", base_symbol="B", pair_address="p2"),
+        ]
+        calls = []
+        def quote_callable(pair, now, notional):
+            calls.append((pair.pair_address, now, notional))
+            return Quote(0.20 if pair.pair_address == "p1" else 0.50, 456)
+
+        result = build_fresh_candidate_quote_diagnostics(quote_callable, pairs, 123)
+
+        self.assertEqual([call[0] for call in calls], ["p1", "p2"])
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertEqual(result["markets_at_or_below_0_29_pct"], 1)
+        self.assertEqual(result["best_market"]["pair_address"], "p1")
+        self.assertEqual(result["best_market"]["observed_at_seconds"], 456)
+
+    def test_fresh_candidate_scan_does_not_hide_provider_rate_limits(self):
+        from arena100.oneinch_quotes import OneInchQuoteError
+        from scripts.arena50_provider_smoke import build_fresh_candidate_quote_diagnostics
+
+        pair = SimpleNamespace(chain_id="base", base_symbol="A", pair_address="p1")
+        def quote_callable(*args):
+            raise OneInchQuoteError("1inch HTTP 429")
+
+        with self.assertRaisesRegex(OneInchQuoteError, "HTTP 429"):
+            build_fresh_candidate_quote_diagnostics(quote_callable, [pair], 123)
+
     def test_candidate_quote_is_not_reported_as_entry_snapshot_eligibility(self):
         selection = {
             "selected_spread_pct": 0.0313,
