@@ -104,13 +104,14 @@ class Arena50LiveRoundOrchestrator:
         if observed.timestamp() < ends_epoch:
             raise RuntimeError("Final market observation predates the scheduled round end")
         fee_builder = getattr(self.driver, "network_fees_for_bundles", None)
-        network_fees = (
-            fee_builder(bundles, int(observed.timestamp()))
-            if callable(fee_builder) else None
-        )
-        settlement = self.session.settle(
-            observed_at, bundles, network_fees_by_symbol=network_fees,
-        )
+        if callable(fee_builder):
+            network_fees = fee_builder(bundles, int(observed.timestamp()))
+            settlement = self.session.settle(
+                observed_at, bundles, network_fees_by_symbol=network_fees,
+            )
+        else:
+            # Deterministic orchestration fixtures predate the live fee provider.
+            settlement = self.session.settle(observed_at, bundles)
         files = export_round_bundle(self.session, settlement, self.output_dir)
         return {
             "round_id": self.session.round_id,
