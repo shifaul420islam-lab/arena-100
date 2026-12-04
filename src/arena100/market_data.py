@@ -66,11 +66,14 @@ class DexScreenerError(RuntimeError):
 
 class DexScreenerClient:
     """Public, unauthenticated client with separate endpoint-tier pacing."""
-    def __init__(self, timeout: float = 12.0,
+    def __init__(self, timeout: float = 12.0, max_retries: int = 2,
                  opener: Callable[..., Any] | None = None,
                  clock: Callable[[], float] = time.monotonic,
                  sleeper: Callable[[float], None] = time.sleep):
+        if timeout <= 0 or max_retries < 0:
+            raise ValueError("timeout must be positive and max_retries cannot be negative")
         self.timeout = timeout
+        self.max_retries = max_retries
         self.opener = opener or urlopen
         self.clock = clock
         self.sleeper = sleeper
@@ -79,31 +82,43 @@ class DexScreenerClient:
 
     def _get(self, path: str, params: dict[str, str] | None = None,
              tier: str = "dex") -> Any:
-        # Stay well below the published 300/min and 60/min ceilings.
+        # Pace every attempt, including retries, below the published limits.
         spacing = 0.22 if tier == "dex" else 1.05
-        previous = self._last_request.get(tier)
-        if previous is not None:
-            delay = spacing - (self.clock() - previous)
-            if delay > 0:
-                self.sleeper(delay)
         url = BASE_URL + path
         if params:
             url += "?" + urlencode(params)
         request = Request(url, headers={"Accept": "application/json",
                                          "User-Agent": "ARENA100-research/0.1"})
-        try:
-            with self.opener(request, timeout=self.timeout) as response:
-                status = getattr(response, "status", 200)
-                if status != 200:
-                    raise DexScreenerError(f"DexScreener HTTP {status}")
-                payload = json.loads(response.read().decode("utf-8"))
-        except HTTPError as exc:
-            raise DexScreenerError(f"DexScreener HTTP {exc.code}") from exc
-        except (URLError, TimeoutError, OSError, ValueError) as exc:
-            raise DexScreenerError(f"DexScreener request failed: {exc}") from exc
-        self._last_request[tier] = self.clock()
-        self.request_count += 1
-        return payload
+        last_error: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            previous = self._last_request.get(tier)
+            if previous is not None:
+                delay = spacing - (self.clock() - previous)
+                if delay > 0:
+                    self.sleeper(delay)
+            # Record the attempt before opening so a failed request is paced too.
+            self._last_request[tier] = self.clock()
+            self.request_count += 1
+            try:
+                with self.opener(request, timeout=self.timeout) as response:
+                    status = getattr(response, "status", 200)
+                    if status != 200:
+                        raise DexScreenerError(f"DexScreener HTTP {status}")
+                    return json.loads(response.read().decode("utf-8"))
+            except HTTPError as exc:
+                if exc.code != 429 and exc.code < 500:
+                    raise DexScreenerError(f"DexScreener HTTP {exc.code}") from exc
+                last_error = exc
+            except (URLError, TimeoutError, OSError) as exc:
+                last_error = exc
+            except ValueError as exc:
+                raise DexScreenerError(f"DexScreener returned invalid JSON: {exc}") from exc
+            if attempt < self.max_retries:
+                # Short bounded backoff; the next attempt also observes endpoint pacing.
+                self.sleeper(0.75 * (2 ** attempt))
+        raise DexScreenerError(
+            f"DexScreener request failed after {self.max_retries + 1} attempts: {last_error}"
+        ) from last_error
 
     def latest_profiles(self) -> list[dict[str, Any]]:
         data = self._get("/token-profiles/latest/v1", tier="slow")
