@@ -103,6 +103,7 @@ class OneInchNetworkFeeProvider:
         timeout: float = 15.0,
         min_request_interval: float = 1.05,
         cache_seconds: int = CACHE_SECONDS,
+        request_owner: Any | None = None,
     ):
         self.api_key = str(api_key).strip()
         if not self.api_key or any(ord(c) < 32 or ord(c) == 127 for c in self.api_key):
@@ -113,12 +114,14 @@ class OneInchNetworkFeeProvider:
         self.timeout = timeout
         self.min_request_interval = min_request_interval
         self.cache_seconds = cache_seconds
+        self.request_owner = request_owner
         self.last_request: float | None = None
         self.cache: dict[tuple[int, str], NetworkFeeInputs] = {}
 
     def _request_json(self, url: str, *, body: dict[str, Any] | None = None) -> Any:
-        if self.last_request is not None:
-            delay = self.min_request_interval - (self.clock() - self.last_request)
+        previous_request = getattr(self.request_owner, "last_request", self.last_request)
+        if previous_request is not None:
+            delay = self.min_request_interval - (self.clock() - previous_request)
             if delay > 0:
                 self.sleeper(delay)
         headers = {
@@ -143,6 +146,8 @@ class OneInchNetworkFeeProvider:
                 raise
             raise NetworkFeeProviderError(f"1inch network-fee API request failed: {exc}") from exc
         self.last_request = self.clock()
+        if self.request_owner is not None:
+            self.request_owner.last_request = self.last_request
         return result
 
     def get_inputs(self, chain: str | int, verified_usdc_address: str) -> NetworkFeeInputs:
@@ -177,7 +182,9 @@ class OneInchNetworkFeeProvider:
         self, quote: Any, side: str, inputs: NetworkFeeInputs, now_seconds: int,
     ) -> Decimal:
         try:
-            if int(quote.chain_id) != inputs.chain_id:
+            quote_chain = (int(quote.chain_id) if str(quote.chain_id).isdigit()
+                           else oneinch_chain_id(str(quote.chain_id)))
+            if quote_chain != inputs.chain_id:
                 raise NetworkFeeProviderError("Gas-price chain does not match executable quote")
             return estimate_quote_side_fee_usd(
                 quote, side, inputs.gas_price_wei, inputs.native_token_usd,
