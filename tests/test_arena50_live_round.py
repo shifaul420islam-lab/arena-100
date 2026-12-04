@@ -213,6 +213,11 @@ class Arena50LiveRoundTests(unittest.TestCase):
             [pair.pair_address for pair in driver.selected_pairs],
             ["pool-token-usdc-lower-liquidity"],
         )
+        discovery = driver.market_selection_diagnostics["discovery_diagnostics"]
+        self.assertEqual(discovery["discovered_pair_count"], 2)
+        self.assertEqual(discovery["quote_symbol_counts"], {"USDC": 1, "WETH": 1})
+        self.assertEqual(discovery["non_stable_base_usdc_pairs_before_chain_filter"], 1)
+        self.assertEqual(discovery["supported_usdc_candidates"], 1)
 
     def test_live_tick_bundle_fetches_every_active_market_with_unique_identity(self):
         pairs = [make_pair("pool-multi-a", 500_000, 900_000),
