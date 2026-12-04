@@ -117,6 +117,8 @@ class Arena50PaperManager:
     def process_snapshot(
         self, symbol: str, market: Any, timestamp: str,
         network_fee_usd: float = 0.0, *,
+        network_fee_buy_usd: float | None = None,
+        network_fee_sell_usd: float | None = None,
         quote: ExecutableQuote | None = None,
         market_id: str | None = None,
         bot_ids: set[str] | None = None,
@@ -124,6 +126,8 @@ class Arena50PaperManager:
         if not symbol:
             raise ValueError("symbol is required")
         now = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        buy_network_fee = network_fee_usd if network_fee_buy_usd is None else network_fee_buy_usd
+        sell_network_fee = network_fee_usd if network_fee_sell_usd is None else network_fee_sell_usd
         bid_price = ask_price = market.close
         exit_market = market
         if quote is not None:
@@ -164,7 +168,7 @@ class Arena50PaperManager:
                 )
                 if exit_now:
                     trade = account.sell(symbol, bid_price, timestamp,
-                                          network_fee_usd=network_fee_usd,
+                                          network_fee_usd=sell_network_fee,
                                           reason=reason)
                     results.append(BotTickResult(spec.bot_id, symbol, "SELL",
                                                  reason, trade.trade_id))
@@ -188,7 +192,7 @@ class Arena50PaperManager:
             target_price = ask_price * (1 + signal.target_distance_pct / 100)
             trade = account.buy(
                 symbol, ask_price, gross, timestamp,
-                network_fee_usd=network_fee_usd,
+                network_fee_usd=buy_network_fee,
                 reason=signal.reason, stop_price=stop_price,
                 target_price=target_price,
             )
@@ -198,7 +202,7 @@ class Arena50PaperManager:
 
     def process_market_universe(
         self, bundles: list[Any], timestamp: str,
-        network_fees_by_symbol: dict[str, float] | None = None,
+        network_fees_by_symbol: dict[str, Any] | None = None,
     ) -> list[BotTickResult]:
         """Give every bot an independent choice across the supplied live markets.
 
@@ -217,11 +221,23 @@ class Arena50PaperManager:
         # A bot may enter several different coins; multiple bots may enter the
         # same coin. Cash/risk sizing, not a one-coin rule, limits each wallet.
         for item in bundles:
-            results.extend(self.process_snapshot(
-                item.symbol, item.snapshot, timestamp,
-                network_fee_usd=fees.get(item.symbol, 0.0),
-                quote=item.quote, market_id=item.quote_market_id,
-            ))
+            fee_entry = fees.get(item.symbol, 0.0)
+            if isinstance(fee_entry, dict):
+                if "buy" not in fee_entry or "sell" not in fee_entry:
+                    raise ValueError(f"Both BUY and SELL network fees are required for {item.symbol}")
+                results.extend(self.process_snapshot(
+                    item.symbol, item.snapshot, timestamp,
+                    network_fee_buy_usd=fee_entry["buy"],
+                    network_fee_sell_usd=fee_entry["sell"],
+                    quote=item.quote, market_id=item.quote_market_id,
+                ))
+            else:
+                # Retain the scalar form for deterministic legacy unit fixtures.
+                results.extend(self.process_snapshot(
+                    item.symbol, item.snapshot, timestamp,
+                    network_fee_usd=fee_entry,
+                    quote=item.quote, market_id=item.quote_market_id,
+                ))
         expected_decisions = len(BOT_CATALOG) * len(bundles)
         if len(results) != expected_decisions:
             raise RuntimeError(
