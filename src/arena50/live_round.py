@@ -330,8 +330,69 @@ class Arena50LiveRoundDriver:
                 })
                 continue
             quoted.append((len(eligible_bot_ids), spread, candidate))
+        # Revalidate the entire bounded quote shortlist immediately before
+        # choosing the candle-probe slots. A market that was wide during the
+        # first discovery pass may have tightened; it must not be excluded
+        # merely because its earlier quote ranked below the candle-probe cap.
+        revalidated_quoted = []
+        revalidation_diagnostics = []
+        for _old_eligible, _old_spread, candidate in quoted:
+            try:
+                fresh_quote = self.live_data.quote(
+                    candidate, int(self.clock()), self.quote_notional_usd
+                )
+            except OneInchQuoteError as exc:
+                message = str(exc)
+                candidate_rejection = any(marker in message for marker in (
+                    "HTTP 400",
+                    "no unrestricted, USD-pegged USDC token route",
+                    "invalid two-sided market",
+                    "does not verify this token as USD-pegged",
+                    "stable token symbol does not match",
+                    "stable token decimals are invalid",
+                    "stable token decimals are out of range",
+                    "marks the stable quote token as unavailable",
+                    "Fee-on-transfer stable quote tokens are unsupported",
+                ))
+                if not candidate_rejection:
+                    raise
+                rejected.append({
+                    "pair_address": candidate.pair_address,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "reason": f"Fresh shortlist quote rejected: {exc}",
+                })
+                continue
+            fresh_spread = float(fresh_quote.spread_pct)
+            if not (fresh_spread >= 0.0 and fresh_spread < float("inf")):
+                raise RuntimeError("Fresh shortlist quote returned an invalid executable spread")
+            pool_price = float(getattr(candidate, "price_usd", fresh_quote.mid_price))
+            pool_gap = abs(pool_price - fresh_quote.mid_price) / fresh_quote.mid_price
+            if pool_gap > 0.10:
+                rejected.append({
+                    "pair_address": candidate.pair_address,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "reason": f"Fresh DexScreener pool/route price gap {pool_gap:.4%} exceeds 10%",
+                })
+                continue
+            fresh_eligible_ids = [
+                spec.bot_id for spec in BOT_CATALOG
+                if fresh_spread <= float(spec.parameters["spread_ceiling_pct"])
+            ]
+            revalidation_diagnostics.append({
+                "chain_id": str(candidate.chain_id),
+                "base_address": str(candidate.base_address).lower(),
+                "pair_address": candidate.pair_address,
+                "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                "spread_pct": fresh_spread,
+                "spread_eligible_bot_count": len(fresh_eligible_ids),
+                "spread_eligible_bot_ids": fresh_eligible_ids,
+                "observed_at_seconds": int(fresh_quote.observed_at_seconds),
+                "pool_route_price_gap_pct": pool_gap * 100.0,
+            })
+            revalidated_quoted.append((len(fresh_eligible_ids), fresh_spread, candidate))
+        quoted = revalidated_quoted
         # Prefer the candidate that admits the most bots under their unchanged
-        # individual spread ceilings. Tie-break on lower spread, then liquidity.
+        # individual spread ceilings. Tie-break on lower fresh spread, then liquidity.
         # If none admit any bot, the tightest reconciled route remains diagnostic
         # only; the spread gate still blocks every bot and no trade is forced.
         quoted.sort(key=lambda row: (
@@ -430,6 +491,7 @@ class Arena50LiveRoundDriver:
                 "max_spread_eligible_bots": max((row[0] for row in quoted), default=0),
                 "selected_pair": None,
                 "candidate_quotes": quote_diagnostics,
+                "fresh_shortlist_revalidation": revalidation_diagnostics,
                 "fresh_candle_validated_quotes": fresh_quote_diagnostics,
                 "rejected_candidates": rejected,
             }
@@ -462,9 +524,10 @@ class Arena50LiveRoundDriver:
             "selected_spread_pct": selected_spread,
             "selected_spread_eligible_bots": selected_spread_eligible_bots,
             "candidate_quotes": quote_diagnostics,
+            "fresh_shortlist_revalidation": revalidation_diagnostics,
             "fresh_candle_validated_quotes": fresh_quote_diagnostics,
             "rejected_candidates": rejected,
-            "selection_rule": "rank candle-reconciled candidates by fresh post-candle executable quote while preserving unchanged spread ceilings; final entry eligibility is re-quoted again from the shared live snapshot",
+            "selection_rule": "revalidate every bounded candidate quote before candle-probe ranking, then rank candle-reconciled candidates by fresh executable quote while preserving unchanged spread ceilings; final entry eligibility is re-quoted again from the shared live snapshot",
         }
         self.market.set_tracked_pairs([
             TrackedPair(pair.chain_id, pair.pair_address)
