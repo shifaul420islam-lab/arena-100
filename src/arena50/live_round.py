@@ -171,11 +171,17 @@ class Arena50LiveRoundDriver:
     def discover_and_select(self) -> Any:
         if not self.market.discovered_pairs:
             self.market.discover(
-                filters=PairFilters(require_stable_quote=False),
+                filters=PairFilters(require_stable_quote=True),
                 queries=DISCOVERY_QUERIES,
             )
         candidates = []
         for pair in self.market.discovered_pairs:
+            # The current 1inch execution adapter builds two-sided quotes only
+            # against USDC. Filter unsupported quote assets before liquidity
+            # sorting and base-token deduplication, otherwise a deeper WETH/WBNB
+            # pool can hide the same token's executable USDC pool.
+            if str(pair.quote_symbol).upper() != "USDC":
+                continue
             if str(pair.base_symbol).upper() in STABLE_BASE_SYMBOLS:
                 continue
             try:
