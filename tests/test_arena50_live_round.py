@@ -219,6 +219,9 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(discovery["non_stable_base_usdc_pairs_before_chain_filter"], 1)
         self.assertEqual(discovery["supported_usdc_candidates"], 1)
         self.assertEqual(discovery["supported_provider_candidates_any_quote"], 2)
+        self.assertEqual(discovery["unique_base_token_count_across_chains"], 1)
+        self.assertEqual(discovery["unique_chain_base_token_count"], 1)
+        self.assertEqual(discovery["duplicate_pools_collapsed"], 1)
         self.assertEqual(discovery["execution_quote_asset"], "USDC")
 
     def test_live_tick_bundle_fetches_every_active_market_with_unique_identity(self):
