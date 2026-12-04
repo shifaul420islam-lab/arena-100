@@ -3,6 +3,7 @@ import json
 import tempfile
 from pathlib import Path
 from datetime import datetime
+from dataclasses import replace
 from types import SimpleNamespace
 
 from arena100.quote_validation import ExecutableQuote
@@ -83,8 +84,9 @@ class FakeMarket:
 
 
 class FakeLiveData:
-    def __init__(self, spread_by_pair=None, mismatched_pairs=(), unavailable_pairs=(), crossed_pairs=()):
+    def __init__(self, spread_by_pair=None, mismatched_pairs=(), unavailable_pairs=(), crossed_pairs=(), fetch_spread_by_pair=None):
         self.spread_by_pair = spread_by_pair or {}
+        self.fetch_spread_by_pair = fetch_spread_by_pair or {}
         self.mismatched_pairs = set(mismatched_pairs)
         self.unavailable_pairs = set(unavailable_pairs)
         self.crossed_pairs = set(crossed_pairs)
@@ -124,6 +126,17 @@ class FakeLiveData:
             f"@{pair.chain_id}:{pair.base_address.lower()}"
         )
         bundle.quote = self.quote(pair, now_seconds, quote_notional_usd)
+        if pair.pair_address in self.fetch_spread_by_pair:
+            fresh_spread = self.fetch_spread_by_pair[pair.pair_address]
+            half = 100.0 * fresh_spread / 200.0
+            bundle.quote = ExecutableQuote(
+                market_id=ROUTE, chain_id="ethereum",
+                base_address=BASE, quote_address=USDC,
+                base_symbol="TOKEN", quote_symbol="USDC",
+                bid_price=100.0-half, ask_price=100.0+half,
+                notional_usd=quote_notional_usd,
+                observed_at_seconds=NOW, provider="test-aggregate",
+            )
         bundle.snapshot = MarketSnapshot(
             close=100.0, ema_fast=90.0, ema_slow=100.0, ema_long=110.0,
             rsi=95.0, volume_ratio=.1, adx=5.0, atr_pct=1.0,
@@ -269,6 +282,34 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertAlmostEqual(
             driver.market_selection_diagnostics["selected_spread_pct"], 0.20
         )
+
+    def test_active_universe_ranking_uses_fresh_post_candle_quote_not_discovery_quote(self):
+        discovery_winner = make_pair("pool-discovery-tight", 900_000, 900_000)
+        fresh_winner = make_pair("pool-fresh-tight", 500_000, 700_000)
+        live_data = FakeLiveData(
+            {"pool-discovery-tight": 0.10, "pool-fresh-tight": 0.80},
+            fetch_spread_by_pair={
+                "pool-discovery-tight": 0.80,
+                "pool-fresh-tight": 0.20,
+            },
+        )
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([discovery_winner, fresh_winner]),
+            live_data, clock=lambda: NOW, max_active_markets=1,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-fresh-tight")
+        self.assertAlmostEqual(
+            driver.market_selection_diagnostics["selected_spread_pct"], 0.20
+        )
+        fresh_rows = {
+            row["pair_address"]: row
+            for row in driver.market_selection_diagnostics["fresh_candle_validated_quotes"]
+        }
+        self.assertAlmostEqual(fresh_rows["pool-discovery-tight"]["fresh_spread_pct"], 0.80)
+        self.assertAlmostEqual(fresh_rows["pool-fresh-tight"]["fresh_spread_pct"], 0.20)
+        self.assertIn("fresh post-candle executable quote",
+                      driver.market_selection_diagnostics["selection_rule"])
 
     def test_market_selection_reports_spread_eligible_bot_coverage(self):
         tight = make_pair("pool-tight-016", 500_000, 900_000)
