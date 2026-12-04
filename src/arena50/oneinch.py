@@ -167,6 +167,43 @@ class Arena50OneInchQuoteProvider(OneInchQuoteProvider):
         self._stable_metadata[key] = result
         return result
 
+    @staticmethod
+    def _route_diagnostics(payload: dict[str, object]) -> dict[str, object]:
+        """Keep compact, non-executable route metadata for audit reports."""
+        protocols: list[dict[str, object]] = []
+        raw_protocols = payload.get("protocols", [])
+
+        def collect(value: object) -> None:
+            if isinstance(value, list):
+                for item in value:
+                    collect(item)
+            elif isinstance(value, dict):
+                name = value.get("name")
+                if name is not None:
+                    item: dict[str, object] = {"name": str(name)}
+                    if isinstance(value.get("part"), (int, float, str)):
+                        item["part"] = value["part"]
+                    protocols.append(item)
+                for key in ("hops", "protocols"):
+                    nested = value.get(key)
+                    if isinstance(nested, (list, dict)):
+                        collect(nested)
+
+        collect(raw_protocols)
+        result: dict[str, object] = {
+            "protocols": protocols,
+            "protocol_entry_count": len(protocols),
+        }
+        for source_key, output_key in (
+            ("gas", "gas"),
+            ("estimatedGas", "estimated_gas"),
+            ("gasPrice", "gas_price"),
+        ):
+            value = payload.get(source_key)
+            if isinstance(value, (int, float, str)):
+                result[output_key] = value
+        return result
+
     def fetch_executable_quote(
         self,
         market_id: str,
@@ -224,6 +261,10 @@ class Arena50OneInchQuoteProvider(OneInchQuoteProvider):
                 notional_usd=float(notional_usd),
                 observed_at_seconds=observed_at,
                 provider="1inch Classic Swap v6.1 (verified stable quote)",
+                route_diagnostics={
+                    "ask": self._route_diagnostics(ask),
+                    "bid": self._route_diagnostics(bid),
+                },
             )
         except ValueError as exc:
             raise OneInchQuoteError(f"1inch returned an invalid two-sided market: {exc}") from exc
