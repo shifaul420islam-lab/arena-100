@@ -574,7 +574,18 @@ class Arena50LiveRoundDriver:
         if self.session is None:
             raise RuntimeError("Paper tick requires an initialized 50-account round session")
         bundles, observed_at = self._fetch_common_bundles()
-        results = self.session.process_tick(observed_at, bundles)
+        fee_builder = getattr(self.live_data, "network_fees_for_bundles", None)
+        if not callable(fee_builder):
+            raise RuntimeError("Paper tick blocked: validated network-fee provider is unavailable")
+        observed_seconds = int(datetime.fromisoformat(
+            observed_at.replace("Z", "+00:00")
+        ).timestamp())
+        network_fees = fee_builder(bundles, observed_seconds)
+        if set(network_fees) != {bundle.symbol for bundle in bundles}:
+            raise RuntimeError("Paper tick blocked: network-fee estimates do not cover every active market")
+        results = self.session.process_tick(
+            observed_at, bundles, network_fees_by_symbol=network_fees,
+        )
         if self.checkpoint_path:
             save_checkpoint(self.session, self.checkpoint_path)
         return {
