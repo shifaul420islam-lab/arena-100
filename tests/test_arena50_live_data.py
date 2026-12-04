@@ -292,13 +292,20 @@ class Arena50LiveDataTests(unittest.TestCase):
                 return Decimal("0.12") if side == "buy" else Decimal("0.23")
 
         fee_provider = FakeFeeProvider()
+        current = [NOW]
+        def get_inputs(chain, usdc_address):
+            fee_provider.input_calls.append((chain, usdc_address))
+            current[0] += 2  # Provider requests finish after the earlier snapshot.
+            return SimpleNamespace(chain_id=1)
+        fee_provider.get_inputs = get_inputs
         service = Arena50LiveMarketData(
             FakeUSDCResolverQuoteProvider(), FakeCandleClient(),
-            clock=lambda: NOW, network_fee_provider=fee_provider,
+            clock=lambda: current[0], network_fee_provider=fee_provider,
         )
         quote = SimpleNamespace(
             chain_id="ethereum",
             route_diagnostics={"ask": {"gas": "100000"}, "bid": {"gas": "120000"}},
+            require_fresh=lambda now: None,
         )
         bundle = SimpleNamespace(symbol="TOKEN/USDC@ethereum", quote=quote)
         fees = service.network_fees_for_bundles([bundle], NOW)
@@ -308,7 +315,7 @@ class Arena50LiveDataTests(unittest.TestCase):
         self.assertEqual(fee_provider.input_calls, [("ethereum", USDC)])
         self.assertEqual(
             fee_provider.fee_calls,
-            [("ethereum", "buy", NOW), ("ethereum", "sell", NOW)],
+            [("ethereum", "buy", NOW + 2), ("ethereum", "sell", NOW + 2)],
         )
 
 
