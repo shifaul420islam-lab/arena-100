@@ -16,7 +16,9 @@ concurrency:
 jobs:
   provider-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Discovery expands up to 250 token feeds and probes provider quotes/candles.
+    # Five minutes caused the live read-only audit to be cancelled before completion.
+    timeout-minutes: 15
     steps:
       - name: Checkout ARENA 50 engine
         uses: actions/checkout@v4
