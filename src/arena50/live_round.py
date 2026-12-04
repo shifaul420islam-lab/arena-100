@@ -470,6 +470,12 @@ class Arena50LiveRoundDriver:
         # Retain the single-bundle interface for read-only preflight displays.
         return bundles[0], observed_at
 
+    def network_fees_for_bundles(self, bundles: list[Any], now_seconds: int) -> dict[str, dict[str, float]]:
+        fee_builder = getattr(self.live_data, "network_fees_for_bundles", None)
+        if not callable(fee_builder):
+            raise RuntimeError("Validated network-fee provider is unavailable")
+        return fee_builder(bundles, now_seconds)
+
     def preflight(self) -> LivePreflightReport:
         """Evaluate every bot independently across the complete active market universe."""
         bundles, observed_at = self._fetch_common_bundles()
