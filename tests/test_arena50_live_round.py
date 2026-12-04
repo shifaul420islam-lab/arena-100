@@ -453,7 +453,10 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertTrue(all(row.parameters and row.spread_ceiling_pct > 0 for row in report.decisions))
         self.assertTrue(all(row.action in {"BUY", "HOLD"} for row in report.decisions))
         self.assertTrue(all(row.raw_action_before_spread_filter in {"BUY", "HOLD"} for row in report.decisions))
-        self.assertEqual(report.spread_eligible_bots, sum(row.spread_passed for row in report.decisions))
+        self.assertEqual(
+            report.spread_eligible_bots,
+            len({row.bot_id for row in report.decisions if row.spread_passed}),
+        )
         self.assertEqual(
             report.raw_buy_signals_before_spread,
             sum(row.raw_action_before_spread_filter == "BUY" for row in report.decisions),
@@ -495,6 +498,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         self.assertEqual(report.paper_trades_created, 0)
         self.assertEqual(report.exchange_orders_sent, 0)
+        self.assertEqual(report.spread_eligible_bots, len({row.bot_id for row in report.decisions if row.spread_passed}))
 
     def test_preflight_explicitly_reports_when_spread_blocks_all_bots(self):
         pair = make_pair("pool-wide-spread", 500_000, 900_000)
