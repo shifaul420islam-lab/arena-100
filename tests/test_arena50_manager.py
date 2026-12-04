@@ -185,5 +185,28 @@ class Arena50ManagerTests(unittest.TestCase):
             )
 
 
+    def test_charges_distinct_buy_and_sell_network_fees(self):
+        ts1 = "2026-12-02T00:00:00+00:00"
+        ts2 = "2026-12-02T00:05:00+00:00"
+        q1 = quote(1796169600, bid=100.0, ask=100.03)
+        first = self.manager.process_snapshot(
+            "ABC/USDT", snap(spread_pct=q1.spread_pct), ts1,
+            network_fee_buy_usd=0.11, network_fee_sell_usd=0.23,
+            quote=q1, market_id="eth:pool",
+        )
+        bot = next(row.bot_id for row in first if row.action == "BUY")
+        buy_trade = self.accounts[bot].trades[0]
+        self.assertAlmostEqual(buy_trade.network_fee_usd, 0.11)
+        q2 = quote(1796169900, bid=103.0, ask=103.03)
+        second = self.manager.process_snapshot(
+            "ABC/USDT", snap(close=103.0, ema_fast=104.0,
+                              spread_pct=q2.spread_pct), ts2,
+            network_fee_buy_usd=0.11, network_fee_sell_usd=0.23,
+            quote=q2, market_id="eth:pool",
+        )
+        self.assertEqual(next(row.action for row in second if row.bot_id == bot), "SELL")
+        self.assertAlmostEqual(self.accounts[bot].trades[-1].network_fee_usd, 0.23)
+
+
 if __name__ == "__main__":
     unittest.main()
