@@ -17,6 +17,7 @@ from arena100.strategies import MarketSnapshot
 from .snapshot import build_arena50_snapshot
 from .gecko import Arena50GeckoTerminalClient
 from .oneinch import Arena50OneInchQuoteProvider
+from .network_fee_provider import OneInchNetworkFeeProvider, NetworkFeeProviderError
 
 
 @dataclass(frozen=True)
@@ -52,10 +53,24 @@ class Arena50LiveMarketData:
         quote_provider: Any | None = None,
         candle_client: Any | None = None,
         clock: Callable[[], float] = time.time,
+        network_fee_provider: Any | None = None,
     ):
         self.quote_provider = quote_provider or Arena50OneInchQuoteProvider()
         self.candle_client = candle_client or Arena50GeckoTerminalClient()
         self.clock = clock
+        if network_fee_provider is not None:
+            self.network_fee_provider = network_fee_provider
+        elif getattr(self.quote_provider, "api_key", None):
+            self.network_fee_provider = OneInchNetworkFeeProvider(
+                self.quote_provider.api_key,
+                opener=self.quote_provider.opener,
+                clock=self.clock,
+                sleeper=self.quote_provider.sleeper,
+                min_request_interval=self.quote_provider.min_request_interval,
+                request_owner=self.quote_provider,
+            )
+        else:
+            self.network_fee_provider = None
 
     def _route_quote_token(self, pair: Any) -> tuple[str, str]:
         resolver = getattr(self.quote_provider, "get_usdc_token", None)
@@ -197,6 +212,32 @@ class Arena50LiveMarketData:
             quote=quote,
             snapshot=snapshot,
         )
+
+    def network_fees_for_bundles(self, bundles: list[LiveMarketBundle], now_seconds: int) -> dict[str, dict[str, float]]:
+        """Return fresh, side-specific modeled gas fees for every active route."""
+        if self.network_fee_provider is None:
+            raise NetworkFeeProviderError("Network-fee provider is not configured")
+        fees: dict[str, dict[str, float]] = {}
+        inputs_by_chain: dict[tuple[str, str], Any] = {}
+        for bundle in bundles:
+            quote = bundle.quote
+            resolver = getattr(self.quote_provider, "get_usdc_token", None)
+            if not callable(resolver):
+                raise NetworkFeeProviderError("Cannot resolve verified USDC for network-fee pricing")
+            token = resolver(quote.chain_id)
+            usdc_address = str(token.get("address", ""))
+            if str(token.get("symbol", "")).upper() != "USDC" or not usdc_address:
+                raise NetworkFeeProviderError("1inch did not resolve verified USDC for gas-price anchor")
+            cache_key = (str(quote.chain_id), usdc_address.lower())
+            inputs = inputs_by_chain.get(cache_key)
+            if inputs is None:
+                inputs = self.network_fee_provider.get_inputs(quote.chain_id, usdc_address)
+                inputs_by_chain[cache_key] = inputs
+            fees[bundle.symbol] = {
+                "buy": float(self.network_fee_provider.fee_for_quote(quote, "buy", inputs, now_seconds)),
+                "sell": float(self.network_fee_provider.fee_for_quote(quote, "sell", inputs, now_seconds)),
+            }
+        return fees
 
     def quote(self, pair: Any, now_seconds: int,
               quote_notional_usd: float = 100.0) -> ExecutableQuote:
