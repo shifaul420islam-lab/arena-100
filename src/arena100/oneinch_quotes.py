@@ -81,12 +81,29 @@ class OneInchQuoteProvider:
         self.last_request: float | None = None
         self.request_count = 0
 
-    def _get_quote(self, chain: int, src: str, dst: str, amount: str) -> dict[str, Any]:
+    def _get_quote(
+        self, chain: int, src: str, dst: str, amount: str,
+        route_options: dict[str, int] | None = None,
+    ) -> dict[str, Any]:
         if self.last_request is not None:
             delay = self.min_request_interval - (self.clock() - self.last_request)
             if delay > 0:
                 self.sleeper(delay)
-        params = urlencode({"src": src, "dst": dst, "amount": amount, "includeTokensInfo": "true", "includeProtocols": "true", "includeGas": "true"})
+        options = route_options or {}
+        allowed_options = {"complexityLevel", "parts", "mainRouteParts"}
+        if any(key not in allowed_options for key in options):
+            raise ValueError("Unsupported 1inch route diagnostic option")
+        if any(
+            isinstance(value, bool) or not isinstance(value, int) or value < 1
+            for value in options.values()
+        ):
+            raise ValueError("1inch route diagnostic options must be positive integers")
+        params = urlencode({
+            "src": src, "dst": dst, "amount": amount,
+            "includeTokensInfo": "true", "includeProtocols": "true",
+            "includeGas": "true",
+            **{key: str(value) for key, value in options.items()},
+        })
         url = f"{BASE_URL}/swap/v6.1/{chain}/quote?{params}"
         request = Request(url, headers={
             "Authorization": f"Bearer {self.api_key}",
