@@ -17,6 +17,12 @@ def sample_pair():
     }
 
 class MarketDataTests(unittest.TestCase):
+    def test_discovery_queries_are_broad_seeds_not_a_market_whitelist(self):
+        from arena100.market_data import DISCOVERY_QUERIES
+        required = {"USDC", "USDT", "WETH", "BTC", "XRP", "DOGE", "LINK", "AVAX", "SUI", "AAVE", "NEAR", "ARB"}
+        self.assertTrue(required.issubset(set(DISCOVERY_QUERIES)))
+        self.assertGreaterEqual(len(DISCOVERY_QUERIES), 30)
+
     def test_accepts_liquid_stable_quote_pair(self):
         self.assertIsNone(pair_rejection(sample_pair(), PairFilters(), NOW))
 
