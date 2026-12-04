@@ -43,6 +43,7 @@ class StrategyPreflight:
     risk_per_trade_pct: float
     max_position_pct: float
     spread_ceiling_pct: float
+    spread_pct: float
     spread_passed: bool
     action: str
     reason: str
@@ -464,6 +465,7 @@ class Arena50LiveRoundDriver:
                     risk_per_trade_pct=float(spec.risk_per_trade_pct),
                     max_position_pct=float(spec.max_position_pct),
                     spread_ceiling_pct=float(spec.parameters["spread_ceiling_pct"]),
+                    spread_pct=float(candidate_bundle.snapshot.spread_pct),
                     spread_passed=(
                         float(candidate_bundle.snapshot.spread_pct)
                         <= float(spec.parameters["spread_ceiling_pct"])
@@ -500,7 +502,7 @@ class Arena50LiveRoundDriver:
             bots_evaluated=len({row.bot_id for row in decisions}),
             buy_signals=buys,
             hold_signals=len(decisions) - buys,
-            spread_eligible_bots=sum(row.spread_passed for row in decisions),
+            spread_eligible_bots=len({row.bot_id for row in decisions if row.spread_passed}),
             raw_buy_signals_before_spread=sum(
                 row.raw_action_before_spread_filter == "BUY" for row in decisions
             ),
