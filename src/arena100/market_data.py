@@ -20,7 +20,16 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 BASE_URL = "https://api.dexscreener.com"
-DISCOVERY_QUERIES = ("USDC", "USDT", "WETH", "SOL", "BNB", "ETH")
+# Search terms seed discovery only; token-profile/boost expansion remains dynamic.
+# This is not a trading whitelist: every eligible provider-supported market found
+# by the rolling feeds and searches is considered by the same quality and quote gates.
+DISCOVERY_QUERIES = (
+    "USDC", "USDT", "WETH", "SOL", "BNB", "ETH",
+    "BTC", "XRP", "DOGE", "ADA", "LINK", "AVAX", "TRX", "TON",
+    "SUI", "PEPE", "UNI", "AAVE", "NEAR", "ARB", "OP", "LTC",
+    "BCH", "DOT", "ATOM", "SHIB", "MATIC", "FET", "INJ", "APT",
+    "SEI", "TIA", "RENDER", "ONDO", "JUP", "WLD", "CRV", "MKR",
+)
 STABLE_QUOTES = frozenset({"USDC", "USDT", "USDE", "DAI", "FDUSD", "USDS", "TUSD", "USDP", "PYUSD", "BUSD", "USD1"})
 
 @dataclass(frozen=True)
