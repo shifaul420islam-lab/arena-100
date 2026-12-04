@@ -57,5 +57,10 @@ class NetworkFeeEstimateTests(unittest.TestCase):
             estimate_quote_side_fee_usd(quote, "entry", "1", "1", 100, 100)
 
 
+    def test_tiny_positive_network_cost_is_rounded_up_not_zero(self):
+        fee = estimate_network_fee_usd("1", "1", "1", 100, 100)
+        self.assertEqual(fee, Decimal("0.00000001"))
+
+
 if __name__ == "__main__":
     unittest.main()
