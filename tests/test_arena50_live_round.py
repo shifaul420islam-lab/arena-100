@@ -199,7 +199,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(len(driver.selected_pairs), 1)
         self.assertEqual(driver.selected_pairs[0].pair_address, "pool-token-usdc")
 
-    def test_non_usdc_pool_cannot_shadow_executable_usdc_pool_for_same_token(self):
+    def test_higher_liquidity_non_usdc_pool_can_supply_same_base_token(self):
         usdc = make_pair("pool-token-usdc-lower-liquidity", 200_000, 400_000)
         weth = make_pair("pool-token-weth-higher-liquidity", 900_000, 1_200_000)
         weth.base_address = usdc.base_address
@@ -211,13 +211,15 @@ class Arena50LiveRoundTests(unittest.TestCase):
         driver.discover_and_select()
         self.assertEqual(
             [pair.pair_address for pair in driver.selected_pairs],
-            ["pool-token-usdc-lower-liquidity"],
+            ["pool-token-weth-higher-liquidity"],
         )
         discovery = driver.market_selection_diagnostics["discovery_diagnostics"]
         self.assertEqual(discovery["discovered_pair_count"], 2)
         self.assertEqual(discovery["quote_symbol_counts"], {"USDC": 1, "WETH": 1})
         self.assertEqual(discovery["non_stable_base_usdc_pairs_before_chain_filter"], 1)
         self.assertEqual(discovery["supported_usdc_candidates"], 1)
+        self.assertEqual(discovery["supported_provider_candidates_any_quote"], 2)
+        self.assertEqual(discovery["execution_quote_asset"], "USDC")
 
     def test_live_tick_bundle_fetches_every_active_market_with_unique_identity(self):
         pairs = [make_pair("pool-multi-a", 500_000, 900_000),
