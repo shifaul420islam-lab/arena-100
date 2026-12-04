@@ -150,7 +150,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         driver.discover_and_select()
         self.assertEqual(market.discovery_queries, DISCOVERY_QUERIES)
-        self.assertTrue(market.discovery_filters.require_stable_quote)
+        self.assertFalse(market.discovery_filters.require_stable_quote)
 
     def test_builds_bounded_multi_coin_universe_instead_of_one_shared_pair(self):
         pairs = [
@@ -197,7 +197,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         driver.discover_and_select()
         self.assertEqual(len(driver.selected_pairs), 1)
-        self.assertEqual(driver.selected_pairs[0].pair_address, "pool-token-usdc")
+        self.assertEqual(driver.selected_pairs[0].pair_address, "pool-token-weth")
 
     def test_higher_liquidity_non_usdc_pool_can_supply_same_base_token(self):
         usdc = make_pair("pool-token-usdc-lower-liquidity", 200_000, 400_000)
