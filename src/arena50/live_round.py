@@ -464,7 +464,7 @@ class Arena50LiveRoundDriver:
             "candidate_quotes": quote_diagnostics,
             "fresh_candle_validated_quotes": fresh_quote_diagnostics,
             "rejected_candidates": rejected,
-            "selection_rule": "rank candle-reconciled candidates by fresh post-candle executable quote and unchanged bot spread ceilings; final entry eligibility is re-quoted again from the shared live snapshot",
+            "selection_rule": "rank candle-reconciled candidates by fresh post-candle executable quote while preserving unchanged spread ceilings; final entry eligibility is re-quoted again from the shared live snapshot",
         }
         self.market.set_tracked_pairs([
             TrackedPair(pair.chain_id, pair.pair_address)
