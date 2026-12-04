@@ -146,7 +146,7 @@ class Arena50RoundSession:
         self,
         timestamp: str,
         final_bundles: Iterable[Any],
-        network_fees_by_symbol: dict[str, float] | None = None,
+        network_fees_by_symbol: dict[str, Any] | None = None,
     ) -> RoundSettlement:
         if self.settled:
             raise ValueError("Round is already settled")
