@@ -233,9 +233,18 @@ class Arena50LiveMarketData:
             if inputs is None:
                 inputs = self.network_fee_provider.get_inputs(quote.chain_id, usdc_address)
                 inputs_by_chain[cache_key] = inputs
+            # Gas/spot lookups happen after the market snapshot. Validate
+            # response age against the clock after retrieval, not the earlier
+            # snapshot timestamp (otherwise fresh inputs appear future-dated).
+            fee_now_seconds = max(now_seconds, int(self.clock()))
+            quote.require_fresh(fee_now_seconds)
             fees[bundle.symbol] = {
-                "buy": float(self.network_fee_provider.fee_for_quote(quote, "buy", inputs, now_seconds)),
-                "sell": float(self.network_fee_provider.fee_for_quote(quote, "sell", inputs, now_seconds)),
+                "buy": float(self.network_fee_provider.fee_for_quote(
+                    quote, "buy", inputs, fee_now_seconds
+                )),
+                "sell": float(self.network_fee_provider.fee_for_quote(
+                    quote, "sell", inputs, fee_now_seconds
+                )),
             }
         return fees
 
