@@ -51,10 +51,10 @@ class NetworkFeeProviderTests(unittest.TestCase):
 
     def test_native_usd_price_derived_from_native_wei_usdc_ratio(self):
         price = _usd_price_from_spot_response({
-            NATIVE_TOKEN_SENTINEL: "3000000000000000000000",
-            USDC: "1000000000000000000",
+            NATIVE_TOKEN_SENTINEL: "1000000000000000000",
+            USDC: "333333333333333",
         }, NATIVE_TOKEN_SENTINEL, USDC)
-        self.assertEqual(price, Decimal("3000"))
+        self.assertAlmostEqual(float(price), 3000.0, places=8)
 
     def test_rejects_non_native_wei_spot_scale(self):
         with self.assertRaisesRegex(NetworkFeeProviderError, "sentinel"):
@@ -66,10 +66,10 @@ class NetworkFeeProviderTests(unittest.TestCase):
     def test_rejects_missing_or_bad_usdc_anchor(self):
         with self.assertRaisesRegex(NetworkFeeProviderError, "omitted"):
             _usd_price_from_spot_response({}, NATIVE_TOKEN_SENTINEL, USDC)
-        with self.assertRaisesRegex(NetworkFeeProviderError, "scale"):
+        with self.assertRaisesRegex(NetworkFeeProviderError, "sanity bounds"):
             _usd_price_from_spot_response({
                 NATIVE_TOKEN_SENTINEL: "1000000000000000000",
-                USDC: "900000000000000000",
+                USDC: "1",
             }, NATIVE_TOKEN_SENTINEL, USDC)
 
     def test_fetches_gas_and_usd_spot_inputs_then_caches_for_20_seconds(self):
