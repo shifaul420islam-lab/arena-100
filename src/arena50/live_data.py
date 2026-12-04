@@ -282,6 +282,9 @@ class Arena50CachedLiveMarketData:
         self.candle_refresh_seconds = candle_refresh_seconds
         self._cache: dict[tuple[str, str], LiveCandleSet] = {}
 
+    def network_fees_for_bundles(self, bundles: list[LiveMarketBundle], now_seconds: int) -> dict[str, dict[str, float]]:
+        return self.service.network_fees_for_bundles(bundles, now_seconds)
+
     def quote(self, pair: Any, now_seconds: int,
               quote_notional_usd: float = 100.0) -> ExecutableQuote:
         return self.service.quote(pair, now_seconds, quote_notional_usd)
