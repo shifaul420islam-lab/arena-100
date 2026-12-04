@@ -78,6 +78,7 @@ def build_notional_spread_diagnostics(
                     1 for spec in BOT_CATALOG
                     if quote.spread_pct <= float(spec.parameters["spread_ceiling_pct"])
                 ),
+                "route_diagnostics": getattr(quote, "route_diagnostics", None),
             })
         markets.append({
             "chain_id": pair.chain_id,
