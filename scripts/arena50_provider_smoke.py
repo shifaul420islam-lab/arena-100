@@ -101,6 +101,50 @@ def build_notional_spread_diagnostics(
 
 
 
+def build_route_complexity_diagnostics(
+    quote_callable: Any, pairs: list[Any], now_seconds: int,
+    notional_usd: float = 40.0, levels: tuple[int, ...] = (1, 2, 3),
+) -> dict[str, Any]:
+    """Compare read-only 1inch route-search complexity settings at the fixed $40 size."""
+    markets = []
+    for pair in pairs:
+        rows = []
+        for level in levels:
+            quote = quote_callable(
+                pair, now_seconds, notional_usd,
+                {"complexityLevel": level},
+            )
+            rows.append({
+                "complexity_level": level,
+                "bid_price": quote.bid_price,
+                "ask_price": quote.ask_price,
+                "spread_pct": quote.spread_pct,
+                "route_diagnostics": quote.route_diagnostics,
+            })
+        best = min(rows, key=lambda row: row["spread_pct"])
+        markets.append({
+            "chain_id": pair.chain_id,
+            "base_symbol": pair.base_symbol,
+            "pair_address": pair.pair_address,
+            "rows": rows,
+            "best_complexity_level": best["complexity_level"],
+            "best_spread_pct": best["spread_pct"],
+        })
+    return {
+        "status": "PASS",
+        "purpose": (
+            "Read-only comparison of documented 1inch complexityLevel values. "
+            "No production route setting, spread ceiling, notional, or trading rule is changed."
+        ),
+        "notional_usd": notional_usd,
+        "levels_tested": list(levels),
+        "best_market": min(
+            markets, key=lambda row: row["best_spread_pct"]
+        ) if markets else None,
+        "markets": markets,
+    }
+
+
 def build_discovery_coverage_diagnostics(observations: list[Any]) -> dict[str, Any]:
     """Explain how eligible DexScreener pools narrow to provider-supported markets."""
     quote_counts: dict[str, int] = {}
@@ -298,6 +342,9 @@ def main() -> None:
             "cached_second_tick": "PASS",
         }
         result["notional_spread_diagnostic"] = build_notional_spread_diagnostics(
+            cached_data.quote, list(driver.selected_pairs), int(time.time())
+        )
+        result["route_complexity_diagnostic"] = build_route_complexity_diagnostics(
             cached_data.quote, list(driver.selected_pairs), int(time.time())
         )
         # Exercise the same read-only fee path used by every live paper tick
