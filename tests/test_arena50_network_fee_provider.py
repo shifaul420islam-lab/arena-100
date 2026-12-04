@@ -30,8 +30,8 @@ class FakeOpener:
     def __init__(self, gas=None, spot=None):
         self.gas = gas or {"medium": {"maxFeePerGas": "20000000000"}}
         self.spot = spot or {
-            NATIVE_TOKEN_SENTINEL: "3000000000000000000000",
-            USDC: "1000000000000000000",
+            NATIVE_TOKEN_SENTINEL: "1000000000000000000",
+            USDC: "333333333333333",
         }
         self.calls = []
     def __call__(self, request, timeout=15):
@@ -49,26 +49,26 @@ class NetworkFeeProviderTests(unittest.TestCase):
         )
         self.assertEqual(_gas_price_wei({"fast": "1200000000"}), Decimal("1200000000"))
 
-    def test_usd_spot_price_accepts_fixed_point_only_after_usdc_anchor(self):
+    def test_native_usd_price_derived_from_native_wei_usdc_ratio(self):
         price = _usd_price_from_spot_response({
             NATIVE_TOKEN_SENTINEL: "3000000000000000000000",
             USDC: "1000000000000000000",
         }, NATIVE_TOKEN_SENTINEL, USDC)
         self.assertEqual(price, Decimal("3000"))
 
-    def test_usd_spot_price_accepts_plain_decimal_after_usdc_anchor(self):
-        price = _usd_price_from_spot_response({
-            NATIVE_TOKEN_SENTINEL: "3000.25",
-            USDC: "1.001",
-        }, NATIVE_TOKEN_SENTINEL, USDC)
-        self.assertEqual(price, Decimal("3000.25"))
+    def test_rejects_non_native_wei_spot_scale(self):
+        with self.assertRaisesRegex(NetworkFeeProviderError, "sentinel"):
+            _usd_price_from_spot_response({
+                NATIVE_TOKEN_SENTINEL: "3000.25",
+                USDC: "1.001",
+            }, NATIVE_TOKEN_SENTINEL, USDC)
 
     def test_rejects_missing_or_bad_usdc_anchor(self):
         with self.assertRaisesRegex(NetworkFeeProviderError, "omitted"):
             _usd_price_from_spot_response({}, NATIVE_TOKEN_SENTINEL, USDC)
         with self.assertRaisesRegex(NetworkFeeProviderError, "scale"):
             _usd_price_from_spot_response({
-                NATIVE_TOKEN_SENTINEL: "3000000000000000000000",
+                NATIVE_TOKEN_SENTINEL: "1000000000000000000",
                 USDC: "900000000000000000",
             }, NATIVE_TOKEN_SENTINEL, USDC)
 
@@ -84,11 +84,11 @@ class NetworkFeeProviderTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(first.chain_id, 1)
         self.assertEqual(first.gas_price_wei, Decimal("20000000000"))
-        self.assertEqual(first.native_token_usd, Decimal("3000"))
+        self.assertEqual(first.native_token_usd, Decimal(1) / (Decimal("333333333333333") / Decimal("1000000000000000000")) )
         self.assertEqual(len(opener.calls), 2)
         spot_request = opener.calls[1]
         self.assertEqual(json.loads(spot_request.data.decode()), {
-            "tokens": [NATIVE_TOKEN_SENTINEL, USDC], "currency": "USD",
+            "tokens": [NATIVE_TOKEN_SENTINEL, USDC],
         })
 
     def test_refreshes_after_cache_expiry(self):
