@@ -174,6 +174,13 @@ class Arena50RoundSession:
             final_prices[symbol] = item.quote.bid_price
 
         fees = network_fees_by_symbol or {}
+        if network_fees_by_symbol is not None:
+            missing_fee_symbols = required - set(fees)
+            if missing_fee_symbols:
+                raise ValueError(
+                    "Final network-fee estimates are missing for open positions: "
+                    + ", ".join(sorted(missing_fee_symbols))
+                )
         seed_by_bot_id: dict[str, int] = {}
         if self.seed_identity is not None:
             seeded_ids = self.seed_identity.get("seeded_bot_ids")
