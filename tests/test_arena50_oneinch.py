@@ -102,6 +102,7 @@ class Arena50StableQuoteTests(unittest.TestCase):
         quote = provider.fetch_executable_quote(
             "1inch-route:56:base:usdt", "bsc", BASE, USDT,
             "NaiWa", "USDT", 40.0,
+            route_options={"complexityLevel": 2},
         )
         self.assertEqual(quote.quote_symbol, "USDT")
         self.assertAlmostEqual(quote.ask_price, 200.0)
@@ -119,6 +120,20 @@ class Arena50StableQuoteTests(unittest.TestCase):
         self.assertEqual(first_params["amount"][0], "40000000000000000000")
         self.assertEqual(first_params["includeProtocols"], ["true"])
         self.assertEqual(first_params["includeGas"], ["true"])
+        self.assertEqual(first_params["complexityLevel"], ["2"])
+        second_params = parse_qs(urlparse(swap_urls[1]).query)
+        self.assertEqual(second_params["complexityLevel"], ["2"])
+
+    def test_rejects_unsupported_route_diagnostic_options(self):
+        provider = Arena50OneInchQuoteProvider(
+            api_key="test-key", opener=FakeOpener(),
+            clock=lambda: 2_000_000_000, sleeper=lambda _: None,
+        )
+        with self.assertRaisesRegex(ValueError, "Unsupported"):
+            provider.fetch_executable_quote(
+                "route", "bsc", BASE, USDT, "NaiWa", "USDT", 40.0,
+                route_options={"excludedProtocols": "PANCAKESWAP"},
+            )
 
     def test_rejects_unverified_usd_peg_metadata(self):
         opener = FakeOpener()
