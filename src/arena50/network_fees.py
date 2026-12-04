@@ -6,7 +6,7 @@ Missing or stale inputs raise; they are never silently treated as zero.
 """
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_UP
 from typing import Any
 
 WEI_PER_NATIVE = Decimal("1000000000000000000")
@@ -49,7 +49,7 @@ def estimate_network_fee_usd(
     if age > max_age_seconds:
         raise NetworkFeeEstimateError("Native-token USD price is stale")
     return (units * wei_per_gas / WEI_PER_NATIVE * native_usd).quantize(
-        Decimal("0.00000001")
+        Decimal("0.00000001"), rounding=ROUND_UP
     )
 
 
