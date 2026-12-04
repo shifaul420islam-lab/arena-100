@@ -43,6 +43,30 @@ class ProviderSmokeAuditOutputTests(unittest.TestCase):
         self.assertEqual(result["both_provider_supported_usdc_pairs"], 1)
         self.assertEqual(result["unsupported_gecko_chain_counts"], {"unknown-chain": 1})
 
+    def test_notional_spread_diagnostic_reports_cost_and_keeps_ceiling_gate(self):
+        from scripts.arena50_provider_smoke import build_notional_spread_diagnostics
+
+        class Quote:
+            def __init__(self, notional):
+                self.ask_price = 10.0
+                self.bid_price = 9.95 if notional <= 10 else 9.90
+                self.spread_pct = (self.ask_price - self.bid_price) / 9.975 * 100
+
+        calls = []
+        def quote_callable(pair, now_seconds, notional):
+            calls.append((pair, now_seconds, notional))
+            return Quote(notional)
+
+        result = build_notional_spread_diagnostics(
+            quote_callable, "market", 123, (5.0, 10.0, 40.0)
+        )
+
+        self.assertEqual([row["notional_usd"] for row in result["rows"]], [5.0, 10.0, 40.0])
+        self.assertEqual([call[2] for call in calls], [5.0, 10.0, 40.0])
+        self.assertAlmostEqual(result["rows"][0]["same_quantity_round_trip_proceeds_usd"], 4.975)
+        self.assertFalse(result["network_gas_included"])
+        self.assertIn("does not change", result["purpose"])
+
     def test_candidate_quote_is_not_reported_as_entry_snapshot_eligibility(self):
         selection = {
             "selected_spread_pct": 0.0313,
