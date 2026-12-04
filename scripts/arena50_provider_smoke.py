@@ -53,6 +53,66 @@ def annotate_market_selection_with_entry_snapshot(
     })
     return market_selection
 
+def build_fresh_candidate_quote_diagnostics(
+    quote_callable: Any, pairs: list[Any], now_seconds: int,
+    notional_usd: float = 40.0,
+) -> dict[str, Any]:
+    """Requote the bounded discovery shortlist at the fixed entry size."""
+    rows = []
+    for pair in pairs:
+        try:
+            quote = quote_callable(pair, now_seconds, notional_usd)
+        except OneInchQuoteError as exc:
+            message = str(exc)
+            # Transient provider failures must fail smoke, not look like bad routes.
+            if any(marker in message.lower() for marker in (
+                "http 429", "http 5", "timed out", "timeout",
+                "urlopen error", "quote request failed",
+            )):
+                raise
+            rows.append({
+                "chain_id": str(pair.chain_id),
+                "base_symbol": str(pair.base_symbol),
+                "pair_address": str(pair.pair_address),
+                "quote_status": "INVALID",
+                "reason": message,
+            })
+            continue
+        eligible = [
+            spec.bot_id for spec in BOT_CATALOG
+            if quote.spread_pct <= float(spec.parameters["spread_ceiling_pct"])
+        ]
+        rows.append({
+            "chain_id": str(pair.chain_id),
+            "base_symbol": str(pair.base_symbol),
+            "pair_address": str(pair.pair_address),
+            "quote_status": "VALID",
+            "spread_pct": float(quote.spread_pct),
+            "spread_eligible_bot_count": len(eligible),
+            "spread_eligible_bot_ids": eligible,
+            "observed_at_seconds": int(quote.observed_at_seconds),
+            "notional_usd": float(quote.notional_usd),
+        })
+    valid = [row for row in rows if row["quote_status"] == "VALID"]
+    best = min(valid, key=lambda row: row["spread_pct"]) if valid else None
+    return {
+        "status": "PARTIAL" if len(valid) != len(rows) else "PASS",
+        "purpose": (
+            "Fresh read-only $40 two-sided quote scan across the same bounded "
+            "discovery shortlist; diagnostic only, never an order or gate override."
+        ),
+        "notional_usd": notional_usd,
+        "candidate_count": len(rows),
+        "valid_quote_count": len(valid),
+        "invalid_quote_count": len(rows) - len(valid),
+        "markets_at_or_below_0_29_pct": sum(
+            row["spread_pct"] <= 0.29 for row in valid
+        ),
+        "best_market": best,
+        "markets": rows,
+    }
+
+
 def build_notional_spread_diagnostics(
     quote_callable: Any, pairs: list[Any], now_seconds: int,
     notionals: tuple[float, ...] = (5.0, 10.0, 20.0, 40.0),
@@ -322,6 +382,19 @@ def main() -> None:
         # and entry-readiness fields below. The second preflight is only a cache check.
         result["market_selection"] = annotate_market_selection_with_entry_snapshot(
             driver.market_selection_diagnostics, first
+        )
+        # Recheck every valid member of the same bounded shortlist after
+        # the active-market snapshot; this is diagnostic only.
+        candidate_addresses = {
+            str(row.get("pair_address", "")).lower()
+            for row in driver.market_selection_diagnostics.get("candidate_quotes", [])
+        }
+        shortlist_pairs = [
+            pair for pair in candidates
+            if str(pair.pair_address).lower() in candidate_addresses
+        ]
+        result["fresh_candidate_quote_scan"] = build_fresh_candidate_quote_diagnostics(
+            cached_data.quote, shortlist_pairs, int(time.time()), 40.0
         )
         candle_requests_after_first = cached_data.service.candle_client.request_count
         second = driver.preflight()
