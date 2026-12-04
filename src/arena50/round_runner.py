@@ -74,7 +74,7 @@ class Arena50RoundSession:
         self,
         timestamp: str,
         bundles: Iterable[Any],
-        network_fees_by_symbol: dict[str, float] | None = None,
+        network_fees_by_symbol: dict[str, Any] | None = None,
     ) -> list[BotTickResult]:
         if self.settled:
             raise ValueError("Round is already settled")
@@ -187,9 +187,16 @@ class Arena50RoundSession:
                               for bot_id, account in self.accounts.items()}
         for bot_id, account in self.accounts.items():
             for symbol in list(account.positions):
+                fee_entry = fees.get(symbol, 0.0)
+                if isinstance(fee_entry, dict):
+                    if "sell" not in fee_entry:
+                        raise ValueError(f"SELL network fee is missing for {symbol}")
+                    sell_network_fee = fee_entry["sell"]
+                else:
+                    sell_network_fee = fee_entry
                 account.sell(
                     symbol, final_prices[symbol], timestamp,
-                    network_fee_usd=fees.get(symbol, 0.0),
+                    network_fee_usd=sell_network_fee,
                     reason="ROUND_END",
                 )
             summary = account.summary()
