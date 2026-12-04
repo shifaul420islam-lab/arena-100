@@ -150,7 +150,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         driver.discover_and_select()
         self.assertEqual(market.discovery_queries, DISCOVERY_QUERIES)
-        self.assertFalse(market.discovery_filters.require_stable_quote)
+        self.assertTrue(market.discovery_filters.require_stable_quote)
 
     def test_builds_bounded_multi_coin_universe_instead_of_one_shared_pair(self):
         pairs = [
@@ -186,8 +186,8 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(len(bundles), 8)
 
     def test_deduplicates_same_base_token_across_different_pool_quote_assets(self):
-        primary = make_pair("pool-token-usdt", 500_000, 900_000)
-        duplicate = make_pair("pool-token-weth", 300_000, 500_000)
+        primary = make_pair("pool-token-usdc", 300_000, 500_000)
+        duplicate = make_pair("pool-token-weth", 500_000, 900_000)
         duplicate.base_address = primary.base_address
         duplicate.quote_symbol = "WETH"
         duplicate.quote_address = "0x4444444444444444444444444444444444444444"
@@ -197,7 +197,22 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         driver.discover_and_select()
         self.assertEqual(len(driver.selected_pairs), 1)
-        self.assertEqual(driver.selected_pairs[0].pair_address, "pool-token-usdt")
+        self.assertEqual(driver.selected_pairs[0].pair_address, "pool-token-usdc")
+
+    def test_non_usdc_pool_cannot_shadow_executable_usdc_pool_for_same_token(self):
+        usdc = make_pair("pool-token-usdc-lower-liquidity", 200_000, 400_000)
+        weth = make_pair("pool-token-weth-higher-liquidity", 900_000, 1_200_000)
+        weth.base_address = usdc.base_address
+        weth.quote_symbol = "WETH"
+        weth.quote_address = "0x4444444444444444444444444444444444444444"
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([weth, usdc]), FakeLiveData(), clock=lambda: NOW,
+        )
+        driver.discover_and_select()
+        self.assertEqual(
+            [pair.pair_address for pair in driver.selected_pairs],
+            ["pool-token-usdc-lower-liquidity"],
+        )
 
     def test_live_tick_bundle_fetches_every_active_market_with_unique_identity(self):
         pairs = [make_pair("pool-multi-a", 500_000, 900_000),
