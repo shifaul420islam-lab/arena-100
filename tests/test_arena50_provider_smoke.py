@@ -90,5 +90,59 @@ class ProviderSmokeAuditOutputTests(unittest.TestCase):
         self.assertIn("not the fresh quote", result["candidate_quote_role"])
 
 
+    def test_route_complexity_diagnostic_records_invalid_quote_and_continues(self):
+        from arena100.oneinch_quotes import OneInchQuoteError
+        from scripts.arena50_provider_smoke import build_route_complexity_diagnostics
+
+        class Quote:
+            bid_price = 9.9
+            ask_price = 10.0
+            spread_pct = 1.005
+            route_diagnostics = {}
+
+        calls = []
+        def quote_callable(pair, now_seconds, notional, options):
+            level = options["complexityLevel"]
+            calls.append(level)
+            if level == 2:
+                raise OneInchQuoteError("Ask cannot be below bid")
+            return Quote()
+
+        pair = SimpleNamespace(
+            chain_id="base", base_symbol="TOKEN", pair_address="pool-1"
+        )
+        result = build_route_complexity_diagnostics(
+            quote_callable, [pair], 123, levels=(1, 2, 3)
+        )
+
+        market = result["markets"][0]
+        self.assertEqual(calls, [1, 2, 3])
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(market["invalid_quote_count"], 1)
+        self.assertEqual(market["valid_quote_count"], 2)
+        self.assertEqual(market["best_complexity_level"], 1)
+        self.assertEqual(market["rows"][1]["quote_status"], "INVALID")
+
+    def test_route_complexity_diagnostic_handles_all_invalid_quotes(self):
+        from arena100.oneinch_quotes import OneInchQuoteError
+        from scripts.arena50_provider_smoke import build_route_complexity_diagnostics
+
+        def quote_callable(pair, now_seconds, notional, options):
+            raise OneInchQuoteError("invalid two-sided quote")
+
+        pair = SimpleNamespace(
+            chain_id="base", base_symbol="TOKEN", pair_address="pool-1"
+        )
+        result = build_route_complexity_diagnostics(
+            quote_callable, [pair], 123, levels=(1, 2)
+        )
+
+        market = result["markets"][0]
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(market["valid_quote_count"], 0)
+        self.assertIsNone(market["best_spread_pct"])
+        self.assertIsNone(result["best_market"])
+
+
 if __name__ == "__main__":
     unittest.main()
