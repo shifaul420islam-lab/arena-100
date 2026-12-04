@@ -31,7 +31,7 @@ class NetworkFeeInputs:
     gas_price_wei: Decimal
     native_token_usd: Decimal
     observed_at_seconds: int
-    source: str = "1inch Gas Price v1.6 + Spot Price v1.1 USD"
+    source: str = "1inch Gas Price v1.6 + Spot Price v1.1 native-wei ratio"
 
 
 def _decimal(value: Any, label: str) -> Decimal:
@@ -62,32 +62,37 @@ def _gas_price_wei(payload: Any) -> Decimal:
 def _usd_price_from_spot_response(
     payload: Any, native_address: str, usdc_address: str,
 ) -> Decimal:
+    """Derive native-token USD from 1inch's documented native-wei spot prices.
+
+    Spot Price v1.1 returns token prices denominated in native Wei when no
+    currency override is supplied. The native-token sentinel must therefore
+    equal 1e18, while the verified USD-pegged USDC value is native-token Wei
+    per USDC. One USDC is treated as $1 only because the caller resolves a
+    1inch-token-verified PEG:USD USDC contract.
+    """
     if not isinstance(payload, dict):
-        raise NetworkFeeProviderError("1inch USD spot-price response is malformed")
+        raise NetworkFeeProviderError("1inch native-wei spot-price response is malformed")
     normalized = {str(key).lower(): value for key, value in payload.items()}
     native_raw = normalized.get(native_address.lower())
     usdc_raw = normalized.get(usdc_address.lower())
     if native_raw is None or usdc_raw is None:
-        raise NetworkFeeProviderError("1inch USD spot-price response omitted native token or USDC")
-    native_value = _decimal(native_raw, "native-token USD spot value")
-    usdc_value = _decimal(usdc_raw, "USDC USD spot value")
-
-    # The API's generic examples use 1e18 fixed-point values. The USD request
-    # response is accepted only if its USDC anchor proves the returned scale.
-    direct_anchor = usdc_value
-    fixed_anchor = usdc_value / WEI_PER_NATIVE
-    if Decimal("0.95") <= direct_anchor <= Decimal("1.05"):
-        scale = Decimal(1)
-    elif Decimal("0.95") <= fixed_anchor <= Decimal("1.05"):
-        scale = WEI_PER_NATIVE
-    else:
+        raise NetworkFeeProviderError("1inch spot-price response omitted native token or USDC")
+    native_value = _decimal(native_raw, "native-token spot value")
+    usdc_value = _decimal(usdc_raw, "USDC native-wei spot value")
+    if native_value != WEI_PER_NATIVE:
         raise NetworkFeeProviderError(
-            "1inch USD price scale failed the verified-USDC $1.00 anchor"
+            "1inch native-token sentinel is not exactly 1e18 native Wei"
         )
-    native_usd = native_value / scale
+    usdc_native_units = usdc_value / WEI_PER_NATIVE
+    if not Decimal("0.0000000001") <= usdc_native_units <= Decimal("1000"):
+        raise NetworkFeeProviderError(
+            "Verified USDC/native spot ratio is outside conservative sanity bounds"
+        )
+    native_usd = Decimal(1) / usdc_native_units
     if not Decimal("0.001") <= native_usd <= Decimal("10000000"):
         raise NetworkFeeProviderError("Native-token USD price is outside sanity bounds")
     return native_usd
+
 
 
 class OneInchNetworkFeeProvider:
@@ -163,7 +168,7 @@ class OneInchNetworkFeeProvider:
         gas_price = _gas_price_wei(gas_payload)
         spot_payload = self._request_json(
             f"{BASE_URL}/price/v1.1/{chain_id}",
-            body={"tokens": [NATIVE_TOKEN_SENTINEL, verified_usdc_address], "currency": "USD"},
+            body={"tokens": [NATIVE_TOKEN_SENTINEL, verified_usdc_address]},
         )
         native_usd = _usd_price_from_spot_response(
             spot_payload, NATIVE_TOKEN_SENTINEL, verified_usdc_address,
