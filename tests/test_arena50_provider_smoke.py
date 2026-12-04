@@ -57,13 +57,19 @@ class ProviderSmokeAuditOutputTests(unittest.TestCase):
             calls.append((pair, now_seconds, notional))
             return Quote(notional)
 
+        pair = SimpleNamespace(
+            chain_id="base", base_symbol="TOKEN", quote_symbol="WETH",
+            pair_address="pool-1",
+        )
         result = build_notional_spread_diagnostics(
-            quote_callable, "market", 123, (5.0, 10.0, 40.0)
+            quote_callable, [pair], 123, (5.0, 10.0, 40.0)
         )
 
-        self.assertEqual([row["notional_usd"] for row in result["rows"]], [5.0, 10.0, 40.0])
+        rows = result["markets"][0]["rows"]
+        self.assertEqual([row["notional_usd"] for row in rows], [5.0, 10.0, 40.0])
         self.assertEqual([call[2] for call in calls], [5.0, 10.0, 40.0])
-        self.assertAlmostEqual(result["rows"][0]["same_quantity_round_trip_proceeds_usd"], 4.975)
+        self.assertAlmostEqual(rows[0]["same_quantity_round_trip_proceeds_usd"], 4.975)
+        self.assertEqual(result["markets_tested"], 1)
         self.assertFalse(result["network_gas_included"])
         self.assertIn("does not change", result["purpose"])
 
