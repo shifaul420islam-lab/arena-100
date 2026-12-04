@@ -28,7 +28,9 @@ concurrency:
 jobs:
   provider-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Discovery expands up to 250 token feeds and then probes provider quotes/candles.
+    # Five minutes was too short and caused GitHub to cancel the read-only audit.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
