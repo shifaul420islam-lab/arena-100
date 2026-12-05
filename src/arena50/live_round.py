@@ -443,6 +443,16 @@ class Arena50LiveRoundDriver:
                     "reason": str(exc),
                 })
                 continue
+            except ValueError as exc:
+                message = str(exc)
+                if "requires 201 completed candles for EMA200" not in message:
+                    raise
+                rejected.append({
+                    "pair_address": candidate.pair_address,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "reason": f"Insufficient completed 15m candle history: {message}",
+                })
+                continue
             except GeckoTerminalError as exc:
                 # A 404 means this discovered pool has no OHLCV endpoint on
                 # GeckoTerminal (e.g. stale/unindexed pool). Treat only that
