@@ -379,13 +379,13 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(selected.pair_address, "pool-4")
         self.assertEqual(len(live_data.quote_calls), 15)
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 5)
-        self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 64)
+        self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 96)
         self.assertEqual(driver.market_selection_diagnostics["candle_probe_limit"], 8)
         self.assertEqual(driver.market_selection_diagnostics["candle_candidates_probed"], 5)
 
-    def test_candidate_search_expands_to_64_without_expanding_candle_probe_cap(self):
+    def test_candidate_search_expands_to_96_without_expanding_candle_probe_cap(self):
         pairs = []
-        for index in range(1, 66):
+        for index in range(1, 98):
             pair = make_pair(
                 f"pool-expanded-{index:02d}",
                 1_000_000-index, 1_000_000-index,
@@ -399,10 +399,10 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         driver.discover_and_select()
         self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 64)
-        self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 64)
+        self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 96)
         self.assertEqual(driver.market_selection_diagnostics["candle_probe_limit"], 8)
         self.assertEqual(driver.market_selection_diagnostics["candle_candidates_probed"], 8)
-        self.assertNotIn("pool-expanded-65", live_data.quote_calls)
+        self.assertNotIn("pool-expanded-97", live_data.quote_calls)
         self.assertNotIn("pool-expanded-65", live_data.fetch_calls)
 
     def test_skips_unverified_stable_quote_metadata_and_tries_next_market(self):
