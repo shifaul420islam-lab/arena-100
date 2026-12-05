@@ -97,7 +97,7 @@ def build_market_snapshot(candles_15m: Sequence[Candle],
     closes = [c.close for c in candles_15m]
     last = candles_15m[-1]
     if len(candles_15m) < 201:
-        raise ValueError("15m strategy snapshot requires 201 completed candles for EMA200")
+        raise ValueError(f"15m strategy snapshot requires 201 completed candles for EMA200; received {len(candles_15m)}")
     if len(candles_15m) < 29:
         raise ValueError("Insufficient 15m history for MACD signal")
     macd_line = [_ema(closes[:i], 12) - _ema(closes[:i], 26)
