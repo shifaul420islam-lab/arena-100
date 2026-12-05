@@ -64,6 +64,20 @@ class OneInchQuoteTests(unittest.TestCase):
         self.assertEqual(ask_params["amount"], ["100000000"])
         self.assertEqual(bid_params["amount"], ["100000000000000000000"])
 
+    def test_route_options_are_applied_identically_to_both_quote_legs(self):
+        captured = []
+        provider = self.provider([ask_payload(), bid_payload()], captured)
+        provider.fetch_executable_quote(
+            "ethereum:pool-1", "ethereum", BASE, USDC, "TOKEN", "USDC", 100.0,
+            route_options={"complexityLevel": 2, "parts": 32, "mainRouteParts": 10},
+        )
+        self.assertEqual(len(captured), 2)
+        for request in captured:
+            params = parse_qs(urlparse(request.full_url).query)
+            self.assertEqual(params["complexityLevel"], ["2"])
+            self.assertEqual(params["parts"], ["32"])
+            self.assertEqual(params["mainRouteParts"], ["10"])
+
     def test_quote_timestamp_is_after_slow_two_sided_provider_responses(self):
         clock_state = {"now": 1_700_000_000}
         payloads = [ask_payload(), bid_payload()]
