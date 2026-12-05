@@ -560,7 +560,11 @@ class Arena50LiveRoundDriver:
             raise RuntimeError("DexScreener did not refresh every active market exactly once")
         health = self.market.health(max_age_seconds=45)
         if not health["healthy"] or health["fresh_pairs"] != len(pairs):
-            raise RuntimeError("One or more active DexScreener observations are stale or incomplete")
+            missing = health.get("missing_or_stale_pairs", [])
+            raise RuntimeError(
+                "One or more active DexScreener observations are stale or incomplete; "
+                f"missing_or_stale_pairs={missing}"
+            )
         bundles = []
         self.last_bundle_quote_rejections = []
         for pair in pairs:
