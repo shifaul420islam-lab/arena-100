@@ -23,6 +23,7 @@ from .market import Arena50Market, TrackedPair, STABLE_BASE_SYMBOLS
 from .round_runner import Arena50RoundSession
 from .manager import _market_strength
 from .live_data import CandleQuoteMismatchError
+from .gecko import GeckoTerminalError
 
 
 # Probe a broader liquidity-ranked sample before choosing the tightest
@@ -440,6 +441,19 @@ class Arena50LiveRoundDriver:
                     "pair_address": candidate.pair_address,
                     "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
                     "reason": str(exc),
+                })
+                continue
+            except GeckoTerminalError as exc:
+                # A 404 means this discovered pool has no OHLCV endpoint on
+                # GeckoTerminal (e.g. stale/unindexed pool). Treat only that
+                # deterministic candidate failure as a rejection; rate limits,
+                # timeouts and provider outages must still abort the preflight.
+                if "HTTP 404" not in str(exc):
+                    raise
+                rejected.append({
+                    "pair_address": candidate.pair_address,
+                    "symbol": f"{candidate.base_symbol}/{candidate.quote_symbol}",
+                    "reason": f"GeckoTerminal pool candles unavailable: {exc}",
                 })
                 continue
             except OneInchQuoteError as exc:
