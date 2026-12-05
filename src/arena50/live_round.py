@@ -629,10 +629,10 @@ class Arena50LiveRoundDriver:
             float(bundle.snapshot.spread_pct) <= max_spread_ceiling
             for bundle in bundles
         ):
-            self.market_selection_diagnostics["final_quote_reselection_attempts"] = 1
             self.selected_pairs = []
             self.selected_pair = None
             self.discover_and_select()
+            self.market_selection_diagnostics["final_quote_reselection_attempts"] = 1
             bundles, observed_at = self._fetch_common_bundles()
         else:
             self.market_selection_diagnostics["final_quote_reselection_attempts"] = 0
