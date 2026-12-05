@@ -147,6 +147,7 @@ class Arena50LiveRoundDriver:
         self.clock = clock
         self.selected_pair: Any | None = None
         self.selected_pairs: list[Any] = []
+        self.last_bundle_quote_rejections: list[dict[str, str]] = []
         self.market_selection_diagnostics: dict[str, Any] = {
             "status": "NOT_RUN",
             "candidate_probe_limit": MAX_EXECUTABLE_MARKET_CANDIDATES,
@@ -547,12 +548,35 @@ class Arena50LiveRoundDriver:
         if not health["healthy"] or health["fresh_pairs"] != len(pairs):
             raise RuntimeError("One or more active DexScreener observations are stale or incomplete")
         bundles = []
+        self.last_bundle_quote_rejections = []
         for pair in pairs:
             key = (pair.chain_id, pair.pair_address)
             matching = by_key.get(key)
             if matching is None:
                 raise RuntimeError(f"Active market missing from fresh observations: {pair.pair_address}")
-            bundle = self.live_data.fetch(pair, int(self.clock()), self.quote_notional_usd)
+            try:
+                bundle = self.live_data.fetch(pair, int(self.clock()), self.quote_notional_usd)
+            except OneInchQuoteError as exc:
+                message = str(exc)
+                deterministic_rejection = any(marker in message for marker in (
+                    "HTTP 400",
+                    "no unrestricted, USD-pegged USDC token route",
+                    "invalid two-sided market",
+                    "does not verify this token as USD-pegged",
+                    "stable token symbol does not match",
+                    "stable token decimals are invalid",
+                    "stable token decimals are out of range",
+                    "marks the stable quote token as unavailable",
+                    "Fee-on-transfer stable quote tokens are unsupported",
+                ))
+                if not deterministic_rejection:
+                    raise
+                self.last_bundle_quote_rejections.append({
+                    "pair_address": pair.pair_address,
+                    "symbol": f"{pair.base_symbol}/{pair.quote_symbol}",
+                    "reason": str(exc),
+                })
+                continue
             dex_price = float(matching.price_usd)
             route_mid = float(bundle.quote.mid_price)
             relative_gap = abs(dex_price - route_mid) / route_mid
@@ -561,6 +585,15 @@ class Arena50LiveRoundDriver:
                     f"DexScreener pool/1inch route divergence exceeds 10% for {pair.pair_address}"
                 )
             bundles.append(bundle)
+        if not bundles:
+            details = " | ".join(
+                f"{row['symbol']}: {row['reason']}"
+                for row in self.last_bundle_quote_rejections
+            )
+            raise RuntimeError(
+                "No active market has a valid executable quote; refusing preflight. "
+                + details
+            )
         observed_epoch = max(
             [self.clock(), *(bundle.quote.observed_at_seconds for bundle in bundles)]
         )
