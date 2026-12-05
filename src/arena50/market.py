@@ -118,29 +118,79 @@ class Arena50Market:
                         volume_24h_usd=pair.volume_24h_usd, source_url=pair.pair_url)
                     self.last_observed[key] = obs
                     observations.append(obs)
+        # The batch endpoint can occasionally omit one tracked pool even
+        # when the rest of the response is fresh. Retry only those missing
+        # pools individually once; never reuse an old cached observation as
+        # if it were refreshed in this cycle.
+        returned_keys = {(row.chain_id, row.pair_address) for row in observations}
+        for item in self.tracked:
+            key = (item.chain_id, item.pair_address)
+            if key in returned_keys:
+                continue
+            payload = self.client._get(
+                f"/latest/dex/pairs/{item.chain_id}/{item.pair_address}"
+            )
+            rows = payload.get("pairs", []) if isinstance(payload, dict) else []
+            row = next((
+                candidate for candidate in rows
+                if isinstance(candidate, dict)
+                and str(candidate.get("chainId")) == item.chain_id
+                and str(candidate.get("pairAddress")) == item.pair_address
+            ), None)
+            if row is None:
+                continue
+            try:
+                pair = normalize_pair(row, now, "tracked_pair_refresh_retry")
+            except (KeyError, TypeError, ValueError):
+                continue
+            obs = PriceObservation(
+                observed_at=now, chain_id=pair.chain_id,
+                pair_address=pair.pair_address,
+                base_symbol=pair.base_symbol, quote_symbol=pair.quote_symbol,
+                price_usd=pair.price_usd, liquidity_usd=pair.liquidity_usd,
+                volume_24h_usd=pair.volume_24h_usd, source_url=pair.pair_url)
+            self.last_observed[key] = obs
+            observations.append(obs)
+            returned_keys.add(key)
         if not observations:
             raise MarketObservationError("No tracked pair observations returned by DexScreener")
+        self.last_refresh_missing_pairs = [
+            {"chain_id": item.chain_id, "pair_address": item.pair_address}
+            for item in self.tracked
+            if (item.chain_id, item.pair_address) not in returned_keys
+        ]
         return observations
 
     def fresh_observations(self, max_age_seconds: int = 45) -> list[PriceObservation]:
         now = self.clock()
         fresh = []
-        for item in self.last_observed.values():
+        tracked_keys = {(item.chain_id, item.pair_address) for item in self.tracked}
+        for key in tracked_keys:
+            item = self.last_observed.get(key)
+            if item is None:
+                continue
             observed = datetime.fromisoformat(item.observed_at).timestamp()
-            if now - observed <= max_age_seconds:
+            if 0 <= now - observed <= max_age_seconds:
                 fresh.append(item)
         return fresh
 
     def health(self, max_age_seconds: int = 45) -> dict[str, Any]:
         fresh = self.fresh_observations(max_age_seconds)
+        fresh_keys = {(item.chain_id, item.pair_address) for item in fresh}
+        missing = [
+            {"chain_id": item.chain_id, "pair_address": item.pair_address}
+            for item in self.tracked
+            if (item.chain_id, item.pair_address) not in fresh_keys
+        ]
         return {
             "provider": "DexScreener",
             "target_interval_seconds": self.interval_seconds,
             "tracked_pairs": len(self.tracked),
             "last_observed_pairs": len(self.last_observed),
             "fresh_pairs": len(fresh),
-            "stale_pairs": max(0, len(self.last_observed) - len(fresh)),
-            "healthy": bool(fresh) and len(fresh) == len(self.last_observed),
+            "stale_pairs": len(missing),
+            "missing_or_stale_pairs": missing,
+            "healthy": bool(self.tracked) and not missing,
             "execution_enabled": False,
         }
 
