@@ -384,10 +384,14 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(driver.market_selection_diagnostics["candle_candidates_probed"], 5)
 
     def test_candidate_search_expands_to_64_without_expanding_candle_probe_cap(self):
-        pairs = [
-            make_pair(f"pool-expanded-{index:02d}", 1_000_000-index, 1_000_000-index)
-            for index in range(1, 66)
-        ]
+        pairs = []
+        for index in range(1, 66):
+            pair = make_pair(
+                f"pool-expanded-{index:02d}",
+                1_000_000-index, 1_000_000-index,
+            )
+            pair.base_address = "0x" + format(index, "040x")
+            pairs.append(pair)
         live_data = FakeLiveData()
         driver = Arena50LiveRoundDriver(
             FakeMarket(pairs), live_data, clock=lambda: NOW,
