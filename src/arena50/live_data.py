@@ -100,7 +100,7 @@ class Arena50LiveMarketData:
     ) -> LiveCandleSet:
         """Fetch 15m first, verify token orientation, then fetch 1h/4h once."""
         c15 = self.candle_client.fetch_pool_ohlcv(
-            pair.chain_id, pair.pair_address, "minute", 15, 250, now_seconds,
+            pair.chain_id, pair.pair_address, "minute", 15, 1000, now_seconds,
             token="base",
         )
         orientation = "base"
@@ -113,7 +113,7 @@ class Arena50LiveMarketData:
             )
             if base_gap > 0.10:
                 c15 = self.candle_client.fetch_pool_ohlcv(
-                    pair.chain_id, pair.pair_address, "minute", 15, 250,
+                    pair.chain_id, pair.pair_address, "minute", 15, 1000,
                     now_seconds, token="quote",
                 )
                 orientation = "quote"
@@ -339,7 +339,7 @@ class Arena50CachedLiveMarketData:
                 # in that orientation only after the 15m price reconciles.
                 alternate = "quote" if cached.candle_token == "base" else "base"
                 c15 = self.service.candle_client.fetch_pool_ohlcv(
-                    pair.chain_id, pair.pair_address, "minute", 15, 250,
+                    pair.chain_id, pair.pair_address, "minute", 15, 1000,
                     now_seconds, token=alternate,
                 )
                 alternate_gap = (
