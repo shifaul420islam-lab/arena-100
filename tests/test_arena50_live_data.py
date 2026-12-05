@@ -114,6 +114,10 @@ class Arena50LiveDataTests(unittest.TestCase):
         bundle = service.fetch(pair(), NOW, 100.0)
         self.assertEqual(len(candle_client.calls), 3)
         self.assertTrue(all(call[-1] == "base" for call in candle_client.calls))
+        self.assertEqual(
+            [call[4] for call in candle_client.calls],
+            [1000, 250, 250],
+        )
         self.assertEqual(bundle.candle_token, "base")
         self.assertTrue(all(call[-1] == "base" for call in candle_client.calls))
         self.assertEqual(bundle.candle_token, "base")
