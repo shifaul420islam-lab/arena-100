@@ -618,6 +618,24 @@ class Arena50LiveRoundDriver:
         bundles, observed_at = self._fetch_common_bundles()
         if not bundles:
             raise RuntimeError("Preflight requires at least one reconciled active market")
+        # A route can widen between post-candle selection and the final entry
+        # snapshot. If every selected route now fails every bot's unchanged
+        # spread ceiling, perform one fresh full-universe reselection before
+        # declaring the entry gate blocked. This is a retry, never a gate bypass.
+        max_spread_ceiling = max(
+            float(spec.parameters["spread_ceiling_pct"]) for spec in BOT_CATALOG
+        )
+        if not any(
+            float(bundle.snapshot.spread_pct) <= max_spread_ceiling
+            for bundle in bundles
+        ):
+            self.market_selection_diagnostics["final_quote_reselection_attempts"] = 1
+            self.selected_pairs = []
+            self.selected_pair = None
+            self.discover_and_select()
+            bundles, observed_at = self._fetch_common_bundles()
+        else:
+            self.market_selection_diagnostics["final_quote_reselection_attempts"] = 0
         decisions_list: list[StrategyPreflight] = []
         # Preflight mirrors execution: one independent strategy decision for
         # every bot/market pair, not one selected coin per bot.
