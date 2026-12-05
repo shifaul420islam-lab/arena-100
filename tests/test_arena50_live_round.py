@@ -405,6 +405,28 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertNotIn("pool-expanded-97", live_data.quote_calls)
         self.assertNotIn("pool-expanded-65", live_data.fetch_calls)
 
+    def test_skips_candidate_with_insufficient_ema200_history(self):
+        shallow = make_pair("pool-shallow-history", 500_000, 900_000)
+        valid = make_pair("pool-full-history", 300_000, 500_000)
+        live_data = FakeLiveData()
+        original_fetch = live_data.fetch
+
+        def fetch_with_shallow_history(pair, now_seconds, quote_notional_usd):
+            if pair.pair_address == "pool-shallow-history":
+                raise ValueError(
+                    "15m strategy snapshot requires 201 completed candles for EMA200; received 197"
+                )
+            return original_fetch(pair, now_seconds, quote_notional_usd)
+
+        live_data.fetch = fetch_with_shallow_history
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([shallow, valid]), live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-full-history")
+        rejected = driver.market_selection_diagnostics["rejected_candidates"]
+        self.assertIn("received 197", rejected[0]["reason"])
+
     def test_skips_unverified_stable_quote_metadata_and_tries_next_market(self):
         unverified = make_pair("pool-unverified-stable", 500_000, 900_000)
         valid = make_pair("pool-valid-stable", 300_000, 500_000)
