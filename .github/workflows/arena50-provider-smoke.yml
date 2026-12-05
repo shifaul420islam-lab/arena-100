@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     # Discovery expands up to 250 token feeds and then probes provider quotes/candles.
     # Five minutes was too short and caused GitHub to cancel the read-only audit.
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
