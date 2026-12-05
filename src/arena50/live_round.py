@@ -146,6 +146,7 @@ class Arena50LiveRoundDriver:
         self.checkpoint_path = checkpoint_path
         self.last_preflight_report: LivePreflightReport | None = None
         self.clock = clock
+        self._last_final_quote_reselection_seconds: int | None = None
         self.selected_pair: Any | None = None
         self.selected_pairs: list[Any] = []
         self.last_bundle_quote_rejections: list[dict[str, str]] = []
@@ -657,13 +658,33 @@ class Arena50LiveRoundDriver:
             float(bundle.snapshot.spread_pct) <= max_spread_ceiling
             for bundle in bundles
         ):
-            self.selected_pairs = []
-            self.selected_pair = None
-            self.discover_and_select()
-            self.market_selection_diagnostics["final_quote_reselection_attempts"] = 1
-            bundles, observed_at = self._fetch_common_bundles()
+            refresh_interval = int(
+                getattr(self.live_data, "candle_refresh_seconds", 900)
+            )
+            last_retry = self._last_final_quote_reselection_seconds
+            retry_due = (
+                last_retry is None
+                or int(self.clock()) - last_retry >= refresh_interval
+            )
+            if retry_due:
+                self.selected_pairs = []
+                self.selected_pair = None
+                self.discover_and_select()
+                self._last_final_quote_reselection_seconds = int(self.clock())
+                self.market_selection_diagnostics["final_quote_reselection_attempts"] = 1
+                bundles, observed_at = self._fetch_common_bundles()
+            else:
+                # Reuse the already validated market set during the candle-cache
+                # window. Fresh executable quotes are still obtained above.
+                self.market_selection_diagnostics["final_quote_reselection_attempts"] = 0
+                self.market_selection_diagnostics[
+                    "final_quote_reselection_skipped_due_to_cooldown"
+                ] = True
         else:
             self.market_selection_diagnostics["final_quote_reselection_attempts"] = 0
+            self.market_selection_diagnostics[
+                "final_quote_reselection_skipped_due_to_cooldown"
+            ] = False
         decisions_list: list[StrategyPreflight] = []
         # Preflight mirrors execution: one independent strategy decision for
         # every bot/market pair, not one selected coin per bot.
