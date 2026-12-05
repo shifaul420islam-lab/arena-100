@@ -54,6 +54,46 @@ class Arena50MarketTests(unittest.TestCase):
         self.assertFalse(market.health()["execution_enabled"])
         self.assertEqual(client.calls,["/latest/dex/pairs/ethereum/0xpair"])
 
+    def test_retries_only_missing_tracked_pair_after_batch_refresh(self):
+        now = 1_800_000_000.0
+        def make_row(address, symbol):
+            return {
+                "chainId": "ethereum", "dexId": "uniswap",
+                "pairAddress": address,
+                "url": f"https://dexscreener.com/ethereum/{address}",
+                "baseToken": {"address": f"0x{symbol.lower()}", "symbol": symbol},
+                "quoteToken": {"address": "0xusd", "symbol": "USDC"},
+                "priceUsd": "1.25", "liquidity": {"usd": 50000},
+                "volume": {"h24": 120000},
+                "txns": {"h1": {"buys": 10, "sells": 5}},
+                "priceChange": {"h1": 2.5},
+                "pairCreatedAt": now * 1000 - 86400000,
+            }
+        first = make_row("0xpair-a", "TOKA")
+        second = make_row("0xpair-b", "TOKB")
+        client = FakeClient([{"pairs": [first]}, {"pairs": [second]}])
+        market = Arena50Market(client=client, clock=lambda: now)
+        market.set_tracked_pairs([
+            TrackedPair("ethereum", "0xpair-a"),
+            TrackedPair("ethereum", "0xpair-b"),
+        ])
+
+        observations = market.refresh()
+
+        self.assertEqual(
+            {item.pair_address for item in observations},
+            {"0xpair-a", "0xpair-b"},
+        )
+        self.assertEqual(
+            client.calls,
+            [
+                "/latest/dex/pairs/ethereum/0xpair-a,0xpair-b",
+                "/latest/dex/pairs/ethereum/0xpair-b",
+            ],
+        )
+        self.assertTrue(market.health()["healthy"])
+        self.assertEqual(market.health()["fresh_pairs"], 2)
+
     def test_no_tracked_pairs_fails_closed(self):
         market=Arena50Market(client=FakeClient([]))
         with self.assertRaises(MarketObservationError):
