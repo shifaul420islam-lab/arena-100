@@ -299,17 +299,39 @@ class Arena50LiveDataTests(unittest.TestCase):
         current = [NOW]
         def get_inputs(chain, usdc_address):
             fee_provider.input_calls.append((chain, usdc_address))
-            current[0] += 2  # Provider requests finish after the earlier snapshot.
+            current[0] += 40  # Gas/spot lookups outlive the original quote.
             return SimpleNamespace(chain_id=1)
         fee_provider.get_inputs = get_inputs
+
+        class FreshAfterFeeLookupProvider(FakeUSDCResolverQuoteProvider):
+            def fetch_executable_quote(self, *args, **kwargs):
+                self.calls += 1
+                return ExecutableQuote(
+                    market_id=ROUTE_ID, chain_id="ethereum",
+                    base_address=BASE, quote_address=USDC,
+                    base_symbol="TOKEN", quote_symbol="USDC",
+                    bid_price=105.9, ask_price=106.0, notional_usd=args[-1],
+                    observed_at_seconds=current[0],
+                    provider="test-aggregated-route",
+                    route_diagnostics={
+                        "ask": {"gas": "100000"}, "bid": {"gas": "120000"},
+                    },
+                )
+
+        quote_provider = FreshAfterFeeLookupProvider()
         service = Arena50LiveMarketData(
-            FakeUSDCResolverQuoteProvider(), FakeCandleClient(),
+            quote_provider, FakeCandleClient(),
             clock=lambda: current[0], network_fee_provider=fee_provider,
         )
-        quote = SimpleNamespace(
-            chain_id="ethereum",
-            route_diagnostics={"ask": {"gas": "100000"}, "bid": {"gas": "120000"}},
-            require_fresh=lambda now: None,
+        quote = ExecutableQuote(
+            market_id=ROUTE_ID, chain_id="ethereum",
+            base_address=BASE, quote_address=USDC,
+            base_symbol="TOKEN", quote_symbol="USDC",
+            bid_price=105.9, ask_price=106.0, notional_usd=100.0,
+            observed_at_seconds=NOW - 5, provider="test-aggregated-route",
+            route_diagnostics={
+                "ask": {"gas": "100000"}, "bid": {"gas": "120000"},
+            },
         )
         bundle = SimpleNamespace(symbol="TOKEN/USDC@ethereum", quote=quote)
         fees = service.network_fees_for_bundles([bundle], NOW)
@@ -319,7 +341,7 @@ class Arena50LiveDataTests(unittest.TestCase):
         self.assertEqual(fee_provider.input_calls, [("ethereum", USDC)])
         self.assertEqual(
             fee_provider.fee_calls,
-            [("ethereum", "buy", NOW + 2), ("ethereum", "sell", NOW + 2)],
+            [("ethereum", "buy", NOW + 40), ("ethereum", "sell", NOW + 40)],
         )
 
 
