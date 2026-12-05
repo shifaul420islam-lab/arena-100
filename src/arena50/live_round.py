@@ -27,7 +27,7 @@ from .live_data import CandleQuoteMismatchError
 
 # Probe a broader liquidity-ranked sample before choosing the tightest
 # reconciled executable route. This remains bounded to control provider load; it does not relax any spread gate.
-MAX_EXECUTABLE_MARKET_CANDIDATES = 48
+MAX_EXECUTABLE_MARKET_CANDIDATES = 64
 MAX_CANDLE_PROBE_CANDIDATES = 8
 MAX_ACTIVE_MARKET_UNIVERSE = 8
 
