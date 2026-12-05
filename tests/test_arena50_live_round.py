@@ -579,6 +579,31 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertEqual(report.exchange_orders_sent, 0)
         self.assertEqual(report.spread_eligible_bots, len({row.bot_id for row in report.decisions if row.spread_passed}))
 
+    def test_preflight_skips_deterministic_crossed_quote_and_keeps_valid_markets(self):
+        first = make_pair("pool-crossed-active", 500_000, 900_000)
+        second = make_pair("pool-valid-active", 400_000, 800_000)
+        second.base_address = "0x3333333333333333333333333333333333333333"
+        live_data = FakeLiveData()
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([first, second]), live_data, clock=lambda: NOW,
+        )
+        driver.discover_and_select()
+        live_data.crossed_pairs.add(first.pair_address)
+
+        report = driver.preflight()
+
+        self.assertEqual(report.bots_evaluated, 50)
+        self.assertEqual(len(report.decisions), 50)
+        self.assertTrue(all(row.selected_market_symbol.startswith("TOKEN/USDC@ethereum:") for row in report.decisions))
+        self.assertTrue(all(row.selected_market_symbol.endswith(second.base_address.lower()) for row in report.decisions))
+        self.assertEqual(len(driver.last_bundle_quote_rejections), 1)
+        self.assertEqual(
+            driver.last_bundle_quote_rejections[0]["pair_address"],
+            first.pair_address,
+        )
+        self.assertEqual(report.paper_trades_created, 0)
+        self.assertEqual(report.exchange_orders_sent, 0)
+
     def test_preflight_explicitly_reports_when_spread_blocks_all_bots(self):
         pair = make_pair("pool-wide-spread", 500_000, 900_000)
         live_data = FakeLiveData({"pool-wide-spread": 2.0})
