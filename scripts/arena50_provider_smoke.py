@@ -414,7 +414,7 @@ def main() -> None:
         result["dexscreener"].update({
             "selected_chain": selected.chain_id,
             "selected_pair": selected.pair_address,
-            "selected_symbol": first.symbol,
+            "selected_symbol": f"{selected.base_symbol}/{selected.quote_symbol}",
             "active_market_count": len(driver.selected_pairs),
             "active_market_universe": [
                 {
@@ -604,15 +604,28 @@ def main() -> None:
                 "No strategy conditions are weakened and no trades are forced."
             ),
         }
+        eligible_bot_market_pairs = sum(row.spread_passed for row in first.decisions)
+        selected_symbol = f"{selected.base_symbol}/{selected.quote_symbol}"
+        selected_market_gate = next(
+            (gate for gate in serialized_market_spread_gates
+             if gate["symbol"] == selected_symbol),
+            None,
+        )
         result["entry_readiness"] = {
             "status": (
-                "ENTRY_GATE_OPEN" if first.spread_eligible_bots > 0
-                else "BLOCKED_NO_SPREAD_ELIGIBLE_BOTS"
+                "MARKET_ENTRY_AVAILABLE" if eligible_bot_market_pairs > 0
+                else "BLOCKED_NO_SPREAD_ELIGIBLE_BOT_MARKET_PAIRS"
             ),
             "bots_evaluated": first.bots_evaluated,
-            "spread_eligible_bots": first.spread_eligible_bots,
-            "eligible_bot_market_pairs": sum(row.spread_passed for row in first.decisions),
-            "spread_pct": first.quote_spread_pct,
+            "spread_eligible_bots_across_universe": first.spread_eligible_bots,
+            "eligible_bot_market_pairs": eligible_bot_market_pairs,
+            "selected_market_symbol": selected_symbol,
+            "selected_market_spread_pct": (
+                selected_market_gate["spread_pct"] if selected_market_gate else None
+            ),
+            "selected_market_eligible_bot_count": (
+                selected_market_gate["eligible_bot_count"] if selected_market_gate else 0
+            ),
             "maximum_bot_spread_ceiling_pct": max(
                 row.spread_ceiling_pct for row in first.decisions
             ),
