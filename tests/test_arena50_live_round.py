@@ -59,7 +59,9 @@ class FakeMarket:
         self.last_observed = {}
         self.discovery_queries = None
         self.discovery_filters = None
+        self.discover_calls = 0
     def discover(self, filters=None, queries=()):
+        self.discover_calls += 1
         self.discovery_queries = tuple(queries)
         self.discovery_filters = filters
         return []
@@ -584,6 +586,41 @@ class Arena50LiveRoundTests(unittest.TestCase):
         )
         selected = driver.discover_and_select()
         self.assertEqual(selected.pair_address, "volatile-pool")
+
+    def test_preflight_does_not_repeat_full_reselection_inside_candle_cache_window(self):
+        pairs = [
+            make_pair("pool-wide-a", 500_000, 900_000),
+            make_pair("pool-wide-b", 400_000, 800_000),
+        ]
+        market = FakeMarket(pairs)
+        live_data = FakeLiveData({
+            "pool-wide-a": 0.80,
+            "pool-wide-b": 0.90,
+        })
+        driver = Arena50LiveRoundDriver(
+            market, live_data, clock=lambda: NOW,
+        )
+
+        first = driver.preflight()
+        discovery_calls_after_first = market.discover_calls
+        self.assertEqual(
+            driver.market_selection_diagnostics["final_quote_reselection_attempts"],
+            1,
+        )
+
+        second = driver.preflight()
+
+        self.assertEqual(second.bots_evaluated, 50)
+        self.assertEqual(market.discover_calls, discovery_calls_after_first)
+        self.assertTrue(
+            driver.market_selection_diagnostics[
+                "final_quote_reselection_skipped_due_to_cooldown"
+            ]
+        )
+        self.assertEqual(
+            driver.market_selection_diagnostics["final_quote_reselection_attempts"],
+            0,
+        )
 
     def test_preflight_evaluates_all_50_without_creating_paper_trades(self):
         pair = make_pair("pool-1", 200_000, 500_000)
