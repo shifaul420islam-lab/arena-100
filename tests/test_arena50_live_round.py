@@ -635,6 +635,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
         report = driver.preflight()
         self.assertEqual(report.bots_evaluated, 50)
         self.assertEqual(report.spread_eligible_bots, 0)
+        self.assertEqual(driver.market_selection_diagnostics["final_quote_reselection_attempts"], 1)
         self.assertEqual(report.buy_signals, 0)
         self.assertEqual(report.spread_blocked_raw_buy_signals, 0)
         self.assertTrue(all(not row.spread_passed for row in report.decisions))
