@@ -233,17 +233,32 @@ class Arena50LiveMarketData:
             if inputs is None:
                 inputs = self.network_fee_provider.get_inputs(quote.chain_id, usdc_address)
                 inputs_by_chain[cache_key] = inputs
-            # Gas/spot lookups happen after the market snapshot. Validate
-            # response age against the clock after retrieval, not the earlier
-            # snapshot timestamp (otherwise fresh inputs appear future-dated).
+            # Gas/spot lookups can take longer than the 30-second executable
+            # quote lifetime. Fetch a new exact-market quote AFTER those calls;
+            # never extend the old quote's timestamp or use stale route gas.
             fee_now_seconds = max(now_seconds, int(self.clock()))
-            quote.require_fresh(fee_now_seconds)
+            fresh_quote = self.quote_provider.fetch_executable_quote(
+                quote.market_id, quote.chain_id, quote.base_address,
+                quote.quote_address, quote.base_symbol, quote.quote_symbol,
+                quote.notional_usd,
+            )
+            if not isinstance(fresh_quote, ExecutableQuote):
+                raise ValueError("Network-fee pricing requires a refreshed executable quote")
+            if (
+                fresh_quote.market_id != quote.market_id
+                or fresh_quote.chain_id != quote.chain_id
+                or fresh_quote.base_address.lower() != quote.base_address.lower()
+                or fresh_quote.quote_address.lower() != quote.quote_address.lower()
+                or fresh_quote.notional_usd != quote.notional_usd
+            ):
+                raise ValueError("Refreshed network-fee quote does not match the original market")
+            fresh_quote.require_fresh(fee_now_seconds)
             fees[bundle.symbol] = {
                 "buy": float(self.network_fee_provider.fee_for_quote(
-                    quote, "buy", inputs, fee_now_seconds
+                    fresh_quote, "buy", inputs, fee_now_seconds
                 )),
                 "sell": float(self.network_fee_provider.fee_for_quote(
-                    quote, "sell", inputs, fee_now_seconds
+                    fresh_quote, "sell", inputs, fee_now_seconds
                 )),
             }
         return fees
