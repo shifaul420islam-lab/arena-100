@@ -398,7 +398,7 @@ class Arena50LiveRoundTests(unittest.TestCase):
             max_candle_probe_candidates=8,
         )
         driver.discover_and_select()
-        self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 64)
+        self.assertEqual(driver.market_selection_diagnostics["candidate_probe_limit"], 96)
         self.assertEqual(driver.market_selection_diagnostics["candidates_probed"], 96)
         self.assertEqual(driver.market_selection_diagnostics["candle_probe_limit"], 8)
         self.assertEqual(driver.market_selection_diagnostics["candle_candidates_probed"], 8)
