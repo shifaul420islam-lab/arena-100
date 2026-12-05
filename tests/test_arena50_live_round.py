@@ -499,6 +499,29 @@ class Arena50LiveRoundTests(unittest.TestCase):
         self.assertIn("Fresh executable route rejected",
                       driver.market_selection_diagnostics["rejected_candidates"][0]["reason"])
 
+    def test_skips_candidate_when_geckoterminal_returns_pool_404(self):
+        from arena50.gecko import GeckoTerminalError
+
+        missing = make_pair("pool-gecko-404", 500_000, 900_000)
+        valid = make_pair("pool-valid-after-gecko-404", 300_000, 500_000)
+        live_data = FakeLiveData()
+        original_fetch = live_data.fetch
+
+        def fetch_with_missing_pool(pair, now_seconds, quote_notional_usd):
+            if pair.pair_address == "pool-gecko-404":
+                raise GeckoTerminalError("GeckoTerminal HTTP 404")
+            return original_fetch(pair, now_seconds, quote_notional_usd)
+
+        live_data.fetch = fetch_with_missing_pool
+        driver = Arena50LiveRoundDriver(
+            FakeMarket([missing, valid]), live_data, clock=lambda: NOW,
+        )
+        selected = driver.discover_and_select()
+        self.assertEqual(selected.pair_address, "pool-valid-after-gecko-404")
+        rejected = driver.market_selection_diagnostics["rejected_candidates"]
+        self.assertEqual(rejected[0]["pair_address"], "pool-gecko-404")
+        self.assertIn("GeckoTerminal pool candles unavailable", rejected[0]["reason"])
+
     def test_skips_candidate_without_executable_1inch_route(self):
         no_route = make_pair("pool-no-route", 500_000, 900_000)
         valid = make_pair("pool-valid-route", 300_000, 500_000)
