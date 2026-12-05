@@ -169,6 +169,7 @@ class OneInchQuoteProvider:
         base_symbol: str,
         quote_symbol: str,
         notional_usd: float,
+        route_options: dict[str, int] | None = None,
     ) -> ExecutableQuote:
         if quote_symbol.upper() != "USDC":
             raise ValueError("1inch adapter currently requires a USDC-quoted market")
@@ -179,7 +180,9 @@ class OneInchQuoteProvider:
         stable_raw = self._raw_amount(notional, USDC_DECIMALS)
 
         # Ask: spend the requested USDC notional to acquire the base token.
-        ask = self._get_quote(chain, quote_address, base_address, stable_raw)
+        ask = self._get_quote(
+            chain, quote_address, base_address, stable_raw, route_options
+        )
         base_decimals, _ = self._token_info(ask, "dstToken", base_address)
         ask_usdc_decimals, _ = self._token_info(ask, "srcToken", quote_address)
         if ask_usdc_decimals != USDC_DECIMALS:
@@ -191,7 +194,9 @@ class OneInchQuoteProvider:
             raise OneInchQuoteError("1inch ask quote returned zero base quantity")
 
         # Bid: sell exactly the same base-token quantity back into USDC.
-        bid = self._get_quote(chain, base_address, quote_address, base_raw)
+        bid = self._get_quote(
+            chain, base_address, quote_address, base_raw, route_options
+        )
         # A two-sided quote is not complete until the bid response arrives.
         # Timestamping before both sequential API calls can make a perfectly
         # fresh response appear stale when either request is slow.
